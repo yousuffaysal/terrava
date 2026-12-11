@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SlideToConfirm } from '@/components/SlideToConfirm';
+import { SLIDER_SOS, SlideToConfirm } from '@/components/SlideToConfirm';
 import { Txt } from '@/components/Txt';
 import { Avatar, AvatarStack, IconButton } from '@/components/ui';
 import { sosContacts, sosLocation } from '@/data/demo';
@@ -120,7 +120,7 @@ export default function Sos() {
               {t(sosLocation)}
             </Txt>
           </View>
-          <SlideToConfirm label={t('স্লাইড করে SOS পাঠান')} icon={Phone} onConfirm={send} />
+          <SlideToConfirm label={t('স্লাইড করে SOS পাঠান')} icon={Phone} onConfirm={send} palette={SLIDER_SOS} />
         </View>
       )}
     </View>

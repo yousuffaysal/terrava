@@ -1,7 +1,8 @@
 /**
- * S01 Splash. Handoff §2 Motion: lime rings pulse out, logo scales in with a
- * rotation, wordmark letters rise one by one, tagline fades up, progress bar
- * fills (~2.6 s). Tap replays. Then → onboarding.
+ * S01 Splash, matched to `TERRAVA App v3.dc.html` #S01 and its playSplash():
+ * three lime rings pulse out, the logo tile bounces in with a rotation, the
+ * Melons-style wordmark (an image, tinted white) rises, the tagline fades up
+ * and the progress bar fills. Tap replays. Then → onboarding.
  */
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -13,32 +14,31 @@ import { Txt } from '@/components/Txt';
 import { useT } from '@/i18n';
 import { colors } from '@/theme/tokens';
 
-const WORD = 'TERRAVA'.split('');
-const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
+const E = Easing.bezier(0.2, 0.8, 0.2, 1);
+const RINGS = [0, 1, 2];
 
 export default function Welcome() {
   const { t } = useT();
   const insets = useSafeAreaInsets();
   const [v] = useState(() => ({
-    ring: new Animated.Value(0),
-    logo: new Animated.Value(0),
-    letters: WORD.map(() => new Animated.Value(0)),
-    tagline: new Animated.Value(0),
+    rings: RINGS.map(() => new Animated.Value(0)),
+    mark: new Animated.Value(0),
+    word: new Animated.Value(0),
+    tag: new Animated.Value(0),
     bar: new Animated.Value(0),
   }));
 
   const play = useCallback(
     (onDone?: () => void) => {
-      [v.ring, v.logo, v.tagline, v.bar, ...v.letters].forEach((a) => a.setValue(0));
-      Animated.loop(Animated.timing(v.ring, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true })).start();
+      [...v.rings, v.mark, v.word, v.tag, v.bar].forEach((a) => a.setValue(0));
+      const timing = (a: Animated.Value, duration: number, delay: number, easing = E) =>
+        Animated.timing(a, { toValue: 1, duration, delay, easing, useNativeDriver: a !== v.bar });
       Animated.parallel([
-        Animated.timing(v.logo, { toValue: 1, duration: 700, easing: ease, useNativeDriver: true }),
-        Animated.stagger(
-          70,
-          v.letters.map((l) => Animated.timing(l, { toValue: 1, duration: 420, delay: 600, easing: ease, useNativeDriver: true })),
-        ),
-        Animated.timing(v.tagline, { toValue: 1, duration: 500, delay: 1500, easing: ease, useNativeDriver: true }),
-        Animated.timing(v.bar, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+        ...v.rings.map((r, i) => timing(r, 2400, 500 + i * 340)),
+        timing(v.mark, 850, 200),
+        timing(v.word, 650, 980),
+        timing(v.tag, 700, 1550),
+        timing(v.bar, 2600, 400, Easing.bezier(0.6, 0, 0.2, 1)),
       ]).start(({ finished }) => finished && onDone?.());
     },
     [v],
@@ -56,83 +56,102 @@ export default function Welcome() {
     };
   }, [play]);
 
-  const ringScale = v.ring.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.6] });
-  const ringOpacity = v.ring.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] });
-
   return (
     <Pressable
       onPress={() => play(() => router.replace('/onboarding'))}
       accessibilityRole="button"
       accessibilityLabel="TERRAVA"
-      style={{ flex: 1, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' }}
+      style={{ flex: 1, backgroundColor: colors.ink, overflow: 'hidden' }}
     >
-      <View style={{ alignItems: 'center', justifyContent: 'center', width: 220, height: 220 }}>
-        <Animated.View
-          style={{
-            position: 'absolute',
-            width: 200,
-            height: 200,
-            borderRadius: 100,
-            borderWidth: 3,
-            borderColor: colors.lime,
-            opacity: ringOpacity,
-            transform: [{ scale: ringScale }],
-          }}
-        />
-        <Animated.View
-          style={{
-            opacity: v.logo,
-            transform: [
-              { scale: v.logo.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) },
-              { rotate: v.logo.interpolate({ inputRange: [0, 1], outputRange: ['-25deg', '0deg'] }) },
-            ],
-          }}
-        >
-          <Image source={require('../../assets/brand/terrava-icon.webp')} style={{ width: 120, height: 120, borderRadius: 30 }} />
-        </Animated.View>
-      </View>
-
-      <View style={{ flexDirection: 'row', marginTop: 18 }}>
-        {WORD.map((ch, i) => (
+      {/* Rings: 340px, centred at 45% of the height */}
+      <View style={{ position: 'absolute', left: 0, right: 0, top: '45%', alignItems: 'center' }} pointerEvents="none">
+        {v.rings.map((r, i) => (
           <Animated.View
             key={i}
             style={{
-              opacity: v.letters[i],
-              transform: [{ translateY: v.letters[i].interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }],
+              position: 'absolute',
+              top: -170,
+              width: 340,
+              height: 340,
+              borderRadius: 170,
+              borderWidth: 2,
+              borderColor: colors.lime,
+              opacity: r.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.55, 0] }),
+              transform: [{ scale: r.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1.7] }) }],
             }}
-          >
-            <Txt font="label" size={40} weight={800} color={colors.white} style={{ letterSpacing: 2 }}>
-              {ch}
-            </Txt>
-          </Animated.View>
+          />
         ))}
       </View>
 
-      <Animated.View
-        style={{
-          opacity: v.tagline,
-          transform: [{ translateY: v.tagline.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
-        }}
-      >
-        <Txt size={18} color={colors.lime} style={{ marginTop: 6 }}>
-          {t('ঘুরে আসুন, নিশ্চিন্তে')}
-        </Txt>
-      </Animated.View>
+      {/* Mark, wordmark and tagline, gap 28, centred on the 45% line */}
+      <View style={{ position: 'absolute', left: 0, right: 0, top: '45%', alignItems: 'center', transform: [{ translateY: -132 }] }}>
+        <Animated.View
+          style={{
+            transform: [
+              { scale: v.mark.interpolate({ inputRange: [0, 0.62, 1], outputRange: [0, 1.12, 1] }) },
+              { rotate: v.mark.interpolate({ inputRange: [0, 0.62, 1], outputRange: ['-24deg', '6deg', '0deg'] }) },
+            ],
+          }}
+        >
+          {/* box-shadow: 0 9px 0 #93A92B */}
+          <View style={{ position: 'absolute', top: 9, left: 0, width: 132, height: 132, borderRadius: 38, backgroundColor: colors.limeDark }} />
+          <View style={{ width: 132, height: 132, borderRadius: 38, overflow: 'hidden', backgroundColor: '#E0E83A' }}>
+            <Image
+              source={require('../../assets/brand/terrava-icon.webp')}
+              style={{ width: 132, height: 132, transform: [{ scale: 1.05 }] }}
+              contentFit="cover"
+              accessibilityLabel="TERRAVA"
+            />
+          </View>
+        </Animated.View>
 
+        <View style={{ marginTop: 28, overflow: 'hidden', paddingVertical: 6 }}>
+          <Animated.View
+            style={{
+              opacity: v.word,
+              transform: [{ translateY: v.word.interpolate({ inputRange: [0, 1], outputRange: [55, 0] }) }],
+            }}
+          >
+            <Image
+              source={require('../../assets/brand/terrava-wordmark.png')}
+              style={{ width: 209, height: 52 }}
+              contentFit="contain"
+              tintColor={colors.white}
+              accessibilityLabel="TERRAVA"
+            />
+          </Animated.View>
+        </View>
+
+        <Animated.View
+          style={{
+            marginTop: 22,
+            opacity: v.tag,
+            transform: [{ translateY: v.tag.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
+          }}
+        >
+          <Txt size={19} weight={500} color="#B4B7BD">
+            {t('ঘুরে আসুন, নিশ্চিন্তে')}
+          </Txt>
+        </Animated.View>
+      </View>
+
+      {/* Progress bar: 132 × 6, 72px above the bottom edge */}
       <View
         style={{
           position: 'absolute',
-          bottom: insets.bottom + 48,
-          width: 140,
-          height: 4,
-          borderRadius: 2,
-          backgroundColor: colors.darkRaised,
+          bottom: Math.max(insets.bottom, 34) + 38,
+          alignSelf: 'center',
+          width: 132,
+          height: 6,
+          borderRadius: 99,
+          backgroundColor: '#2C2E33',
           overflow: 'hidden',
         }}
       >
         <Animated.View
           style={{
             height: '100%',
+            borderRadius: 99,
             backgroundColor: colors.lime,
             width: v.bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
           }}

@@ -1,29 +1,49 @@
 /**
- * Slide-to-act control (onboarding "next", SOS "send").
- * Handoff §2 Motion: drag the knob right; release past 80% to confirm,
- * otherwise it springs back. Never fires on a tap.
+ * Slide-to-act control, matched to the S02 onboarding and S10 SOS sliders in
+ * `TERRAVA App v3.dc.html`: 72px pill track, 6px padding, 60px knob, a fill
+ * that grows behind the knob, and a centred label that fades as you drag.
+ * Release past 80% to confirm, otherwise it springs back. Never fires on a tap.
  */
-import type { LucideIcon } from 'lucide-react-native';
+import type { ComponentType } from 'react';
 import { useMemo, useState } from 'react';
 import { AccessibilityInfo, Animated, PanResponder, View, type LayoutChangeEvent } from 'react-native';
 
-import { colors, radius } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 
 import { Txt } from './Txt';
 
-const KNOB = 64;
+const KNOB = 60;
 const PAD = 6;
 const THRESHOLD = 0.8;
 
-type Props = {
-  label: string;
-  icon: LucideIcon;
-  onConfirm: () => void;
-  tone?: 'dark' | 'light';
-  knobColor?: string;
+export type SliderPalette = { track: string; fill: string; label: string; knob: string; icon: string; glow: string };
+
+export const SLIDER_ONBOARDING: SliderPalette = {
+  track: colors.ink,
+  fill: '#2E3226',
+  label: '#8E9197',
+  knob: colors.teal,
+  icon: colors.limeBright,
+  glow: 'rgba(205,232,74,0.35)',
 };
 
-export function SlideToConfirm({ label, icon: Icon, onConfirm, tone = 'dark', knobColor = colors.red }: Props) {
+export const SLIDER_SOS: SliderPalette = {
+  track: colors.darkRaised,
+  fill: '#4A1D1F',
+  label: '#9A9DA3',
+  knob: colors.red,
+  icon: colors.white,
+  glow: 'rgba(229,72,77,0.45)',
+};
+
+type Props = {
+  label: string;
+  icon: ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+  onConfirm: () => void;
+  palette?: SliderPalette;
+};
+
+export function SlideToConfirm({ label, icon: Icon, onConfirm, palette = SLIDER_SOS }: Props) {
   const [x] = useState(() => new Animated.Value(0));
   const [track, setTrack] = useState(0);
   const max = Math.max(0, track - KNOB - PAD * 2);
@@ -37,21 +57,20 @@ export function SlideToConfirm({ label, icon: Icon, onConfirm, tone = 'dark', kn
         onPanResponderMove: (_, g) => x.setValue(Math.min(Math.max(g.dx, 0), max)),
         onPanResponderRelease: (_, g) => {
           if (max > 0 && g.dx >= max * THRESHOLD) {
-            Animated.timing(x, { toValue: max, duration: 120, useNativeDriver: true }).start(() => {
+            Animated.timing(x, { toValue: max, duration: 120, useNativeDriver: false }).start(() => {
               onConfirm();
               x.setValue(0);
             });
           } else {
-            Animated.spring(x, { toValue: 0, useNativeDriver: true, bounciness: 8 }).start();
+            Animated.spring(x, { toValue: 0, useNativeDriver: false, bounciness: 8 }).start();
           }
         },
-        onPanResponderTerminate: () => Animated.spring(x, { toValue: 0, useNativeDriver: true }).start(),
+        onPanResponderTerminate: () => Animated.spring(x, { toValue: 0, useNativeDriver: false }).start(),
       }),
     [x, max, onConfirm],
   );
 
   const labelOpacity = x.interpolate({ inputRange: [0, Math.max(1, max * 0.6)], outputRange: [1, 0], extrapolate: 'clamp' });
-  const dark = tone === 'dark';
 
   return (
     <View
@@ -67,17 +86,21 @@ export function SlideToConfirm({ label, icon: Icon, onConfirm, tone = 'dark', kn
           onConfirm();
         }
       }}
-      style={{
-        height: KNOB + PAD * 2,
-        borderRadius: radius.pill,
-        backgroundColor: dark ? colors.darkRaised : colors.white,
-        borderWidth: dark ? 0 : 2,
-        borderColor: colors.border,
-        justifyContent: 'center',
-      }}
+      style={{ height: KNOB + PAD * 2, borderRadius: 999, backgroundColor: palette.track, overflow: 'hidden', justifyContent: 'center' }}
     >
-      <Animated.View style={{ position: 'absolute', left: KNOB + PAD, right: 0, opacity: labelOpacity }}>
-        <Txt size={18} weight={700} align="center" color={dark ? colors.text5 : colors.text2}>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: PAD,
+          top: PAD,
+          bottom: PAD,
+          borderRadius: 999,
+          backgroundColor: palette.fill,
+          width: Animated.add(x, KNOB),
+        }}
+      />
+      <Animated.View style={{ position: 'absolute', left: 0, right: 0, paddingLeft: 58, opacity: labelOpacity }} pointerEvents="none">
+        <Txt size={19} weight={600} align="center" color={palette.label} numberOfLines={1}>
           {label}
         </Txt>
       </Animated.View>
@@ -89,18 +112,18 @@ export function SlideToConfirm({ label, icon: Icon, onConfirm, tone = 'dark', kn
           width: KNOB,
           height: KNOB,
           borderRadius: KNOB / 2,
-          backgroundColor: knobColor,
+          backgroundColor: palette.knob,
           alignItems: 'center',
           justifyContent: 'center',
           transform: [{ translateX: x }],
-          shadowColor: knobColor,
-          shadowOpacity: 0.5,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: 0 },
+          shadowColor: palette.glow,
+          shadowOpacity: 1,
+          shadowRadius: 18,
+          shadowOffset: { width: 0, height: 6 },
           elevation: 6,
         }}
       >
-        <Icon size={26} color={knobColor === colors.red ? colors.white : colors.ink} strokeWidth={2.2} />
+        <Icon size={26} color={palette.icon} strokeWidth={2.4} />
       </Animated.View>
     </View>
   );

@@ -1,15 +1,19 @@
-/** S03 Preferences: interests (multi-select tiles) + who you travel with. Feeds "For you" and the planner. */
+/**
+ * S03 Preferences, matched to `TERRAVA App v3.dc.html` #S03: back button and
+ * teal progress bar, 2×3 interest tiles (selected = lime tint, olive border,
+ * lime icon circle and a black check), a segmented "who with" control, and
+ * the teal 3D continue button. Saved to user_preferences when signed in.
+ */
 import { router } from 'expo-router';
-import { Check, Coffee, Landmark, Leaf, Mountain, Soup, Waves, type LucideIcon } from 'lucide-react-native';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BackIcon, CheckIcon, INTEREST_ICONS, INTEREST_TINTS } from '@/components/icons';
 import { Txt } from '@/components/Txt';
+import { Button3D } from '@/components/ui';
 import { useT } from '@/i18n';
 import { COMPANIONS, INTERESTS, usePrefs } from '@/store/prefs';
-import { colors, radius, space } from '@/theme/tokens';
-
-const ICONS: Record<(typeof INTERESTS)[number]['icon'], LucideIcon> = { Mountain, Waves, Leaf, Landmark, Coffee, Soup };
+import { colors } from '@/theme/tokens';
 
 export default function Preferences() {
   const { t } = useT();
@@ -24,12 +28,28 @@ export default function Preferences() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: space.screenX, paddingBottom: 140, gap: 18 }}>
-        <View style={{ gap: 4 }}>
-          <Txt size={30} weight={800}>
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/onboarding'))}
+          accessibilityRole="button"
+          accessibilityLabel={t('ফিরে যান')}
+          style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }] })}
+        >
+          <BackIcon size={22} color={colors.ink} strokeWidth={2.2} />
+        </Pressable>
+        <View style={{ flex: 1, height: 14, borderRadius: 99, backgroundColor: '#E1DFD7', overflow: 'hidden' }}>
+          <View style={{ height: '100%', width: onboarded ? '100%' : '66%', borderRadius: 99, backgroundColor: colors.teal, overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: 'rgba(0,0,0,0.1)' }} />
+          </View>
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={{ paddingTop: 20, paddingHorizontal: 22, paddingBottom: 150, gap: 18 }}>
+        <View style={{ gap: 6 }}>
+          <Txt size={31} weight={700} style={{ lineHeight: 40 }}>
             {t('কোন ধরনের ভ্রমণ ভালো লাগে?')}
           </Txt>
-          <Txt size={15} color={colors.text2}>
+          <Txt size={17} color={colors.text2}>
             {t('যতগুলো খুশি বেছে নিন। পরে বদলানো যাবে।')}
           </Txt>
         </View>
@@ -37,85 +57,83 @@ export default function Preferences() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           {INTERESTS.map((it) => {
             const on = interests.includes(it.key);
-            const Icon = ICONS[it.icon];
+            const Icon = INTEREST_ICONS[it.key];
             return (
               <Pressable
                 key={it.key}
                 onPress={() => toggleInterest(it.key)}
                 accessibilityRole="checkbox"
+                accessibilityLabel={t(it.label)}
                 accessibilityState={{ checked: on }}
                 style={({ pressed }) => ({
-                  flexBasis: '47%',
+                  width: '48.2%',
                   flexGrow: 1,
-                  height: 120,
-                  borderRadius: radius.lg,
+                  height: 112,
+                  borderRadius: 24,
                   padding: 16,
                   justifyContent: 'space-between',
-                  backgroundColor: on ? colors.ink : colors.white,
+                  backgroundColor: on ? '#EEF7C9' : colors.white,
                   borderWidth: 2,
-                  borderBottomWidth: 6,
-                  borderColor: on ? colors.ink : colors.border,
-                  transform: [{ scale: pressed ? 0.97 : 1 }],
+                  borderBottomWidth: 5,
+                  borderColor: on ? colors.limeDark : colors.border,
+                  transform: [{ translateY: pressed ? 2 : 0 }],
                 })}
               >
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Icon size={28} color={on ? colors.lime : colors.ink} />
-                  {on ? (
-                    <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
-                      <Check size={16} color={colors.ink} strokeWidth={3} />
-                    </View>
-                  ) : null}
+                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: on ? colors.lime : INTEREST_TINTS[it.key], alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon size={24} color={colors.ink} />
                 </View>
-                <Txt size={17} weight={700} color={on ? colors.white : colors.ink}>
+                <Txt size={18} weight={700} numberOfLines={1} style={{ lineHeight: 22 }}>
                   {t(it.label)}
                 </Txt>
+                {on ? (
+                  <View style={{ position: 'absolute', right: 14, top: 14, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+                    <CheckIcon size={18} color={colors.lime} strokeWidth={2.6} />
+                  </View>
+                ) : null}
               </Pressable>
             );
           })}
         </View>
 
-        <Txt size={20} weight={800} style={{ marginTop: 8 }}>
-          {t('সাধারণত কার সাথে যান?')}
-        </Txt>
-        <View style={{ flexDirection: 'row', backgroundColor: colors.white, borderRadius: radius.lg, padding: 6, gap: 6 }}>
-          {COMPANIONS.map((c) => {
-            const on = companions === c.key;
-            return (
-              <Pressable
-                key={c.key}
-                onPress={() => setCompanions(c.key)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                style={{ flex: 1, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.lime : 'transparent' }}
-              >
-                <Txt size={16} weight={700}>
-                  {t(c.label)}
-                </Txt>
-              </Pressable>
-            );
-          })}
+        <View style={{ gap: 10 }}>
+          <Txt size={18} weight={700}>
+            {t('সাধারণত কার সাথে যান?')}
+          </Txt>
+          <View style={{ flexDirection: 'row', gap: 6, backgroundColor: '#E9E7E0', borderRadius: 20, padding: 5 }}>
+            {COMPANIONS.map((c) => {
+              const on = companions === c.key;
+              return (
+                <Pressable
+                  key={c.key}
+                  onPress={() => setCompanions(c.key)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  style={{
+                    flex: 1,
+                    height: 48,
+                    borderRadius: 16,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: on ? colors.white : 'transparent',
+                    shadowColor: '#D3D0C6',
+                    shadowOpacity: on ? 1 : 0,
+                    shadowRadius: 0,
+                    shadowOffset: { width: 0, height: 3 },
+                    elevation: on ? 2 : 0,
+                  }}
+                >
+                  <Txt size={17} weight={600}>
+                    {t(c.label)}
+                  </Txt>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: space.screenX, right: space.screenX, bottom: insets.bottom + 16 }}>
-        <Pressable
-          onPress={done}
-          accessibilityRole="button"
-          style={({ pressed }) => ({
-            height: 62,
-            borderRadius: 24,
-            backgroundColor: colors.ink,
-            borderBottomWidth: 5,
-            borderBottomColor: '#000',
-            alignItems: 'center',
-            justifyContent: 'center',
-            transform: [{ scale: pressed ? 0.98 : 1 }],
-          })}
-        >
-          <Txt size={18} weight={800} color={colors.white}>
-            {t('চালিয়ে যান')}
-          </Txt>
-        </Pressable>
+      <View style={{ position: 'absolute', left: 22, right: 22, bottom: Math.max(insets.bottom, 34) + 12 }}>
+        <Button3D label={t('চালিয়ে যান')} onPress={done} tone="teal" />
       </View>
     </View>
   );

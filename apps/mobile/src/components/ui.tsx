@@ -4,7 +4,7 @@
  */
 import { Image } from 'expo-image';
 import type { LucideIcon } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -230,5 +230,87 @@ export function AvatarStack({ ids, diameter = 40, ring = colors.white }: { ids: 
         </View>
       ))}
     </View>
+  );
+}
+
+/**
+ * Chunky 3D button from the design: a solid face on a darker base
+ * (box-shadow 0 6px 0). Pressing sinks the face 4px, like the design's
+ * style-active rule.
+ */
+export const BUTTON_TONES = {
+  teal: { face: colors.teal, base: colors.deepGreen, text: colors.limeBright },
+  ink: { face: colors.ink, base: '#000000', text: colors.white },
+  lime: { face: colors.lime, base: colors.limeDark, text: colors.ink },
+  white: { face: colors.white, base: colors.borderStrong, text: colors.ink },
+  red: { face: colors.red, base: '#A92F33', text: colors.white },
+} as const;
+
+export function Button3D({
+  label,
+  onPress,
+  tone = 'teal',
+  icon: Icon,
+  height = 62,
+  depth = 6,
+  radius: r = 20,
+  disabled,
+  busy,
+  style,
+  fontSize = 20,
+}: {
+  label: string;
+  onPress?: () => void;
+  tone?: keyof typeof BUTTON_TONES;
+  icon?: ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+  height?: number;
+  depth?: number;
+  radius?: number;
+  disabled?: boolean;
+  busy?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  fontSize?: number;
+}) {
+  const c = BUTTON_TONES[tone];
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      style={[{ height: height + depth, opacity: disabled ? 0.55 : 1 }, style]}
+    >
+      {({ pressed }) => (
+        <>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height, borderRadius: r, backgroundColor: c.base }} />
+          <View
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: pressed ? depth - 2 : 0,
+              height,
+              borderRadius: r,
+              backgroundColor: c.face,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 10,
+              paddingHorizontal: 16,
+            }}
+          >
+            {busy ?? (
+              <>
+                {Icon ? <Icon size={22} color={c.text} strokeWidth={2.3} /> : null}
+                <Txt size={fontSize} weight={700} color={c.text} numberOfLines={1}>
+                  {label}
+                </Txt>
+              </>
+            )}
+          </View>
+        </>
+      )}
+    </Pressable>
   );
 }
