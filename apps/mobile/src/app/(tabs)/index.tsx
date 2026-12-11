@@ -28,16 +28,16 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Pad, TabScreen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { Avatar, Card, IconButton, SectionHeader, StatusPill } from '@/components/ui';
-import { Carousel, CommunityCard, ForYouCard, HolidayCard, MiniCard, NearbyRow } from '@/components/home';
-import { categories, demoUser, nextTrip, safetyUpdates } from '@/data/demo';
+import { Carousel, CommunityCard, ForYouCard, HolidayCard, MiniCard, NearbyRow, NextTripCard } from '@/components/home';
+import { categories, demoUser, safetyUpdates } from '@/data/demo';
 import { formatKm, useLangStore, useT } from '@/i18n';
 import { destinationImages } from '@/data/images';
 import { distanceKm, isInSeason, useDestinations, type Destination } from '@/services/destinations';
 import { uiFont } from '@/theme/fonts';
 import { colors, radius, space } from '@/theme/tokens';
+import { usePrefs } from '@/store/prefs';
+import { BN_MONTHS, EN_MONTHS } from '@/utils/dates';
 
-const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
-const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const categoryIcons: Record<(typeof categories)[number]['icon'], LucideIcon> = {
   Mountain,
@@ -49,13 +49,19 @@ const categoryIcons: Record<(typeof categories)[number]['icon'], LucideIcon> = {
 };
 
 export default function Home() {
-  const { t, n, lang } = useT();
+  const { t, lang } = useT();
   const toggleLang = useLangStore((s) => s.toggle);
   const { data } = useDestinations();
   const all = data?.items ?? [];
   const bySlug = (slug: string) => all.find((d) => d.slug === slug);
   // Rules-based picks until recommendations exist (TRD §4.4).
-  const forYou = ['nilgiri', 'sajek-valley', 'lawachara'].map(bySlug).filter((d) => d !== undefined);
+  // For you: destinations matching the user's interests (S03), photos first; fallback to editor picks.
+  const interests = usePrefs((st) => st.interests);
+  const matched = all.filter((d) => d.categories.some((c) => (interests as string[]).includes(c)) && !d.hiddenGem);
+  const forYou = (matched.length >= 2 ? matched : ['nilgiri', 'sajek-valley', 'lawachara'].map(bySlug).filter((d) => d !== undefined))
+    .slice()
+    .sort((a, b) => Number(!destinationImages[a.slug]) - Number(!destinationImages[b.slug]))
+    .slice(0, 5);
   // Carousels lead with places that have a photo.
   const photoFirst = (a: Destination, b: Destination) => Number(!destinationImages[a.slug]) - Number(!destinationImages[b.slug]);
   const bestThisMonth = all.filter((d) => isInSeason(d) && !d.hiddenGem && !forYou.includes(d)).sort(photoFirst).slice(0, 5);
@@ -201,7 +207,7 @@ export default function Home() {
       {/* 05 Quick actions + Create group trip */}
       <Pad gap={12}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          <QuickAction icon={Bot} title={t('AI প্ল্যানার')} sub={t('এক মিনিটে পুরো ট্রিপ')} bg={colors.lime} />
+          <QuickAction icon={Bot} title={t('AI প্ল্যানার')} sub={t('এক মিনিটে পুরো ট্রিপ')} bg={colors.lime} onPress={() => router.push('/plan/new')} />
           <QuickAction icon={Navigation} title={t('কাছাকাছি')} sub={t('আশপাশের জায়গা')} bg={colors.white} />
           <QuickAction
             icon={ShieldCheck}
@@ -318,67 +324,7 @@ export default function Home() {
       {/* 12 Your next trip */}
       <Pad gap={14}>
         <SectionHeader title={t('আপনার পরবর্তী ট্রিপ')} />
-        <Card style={{ gap: 14 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <View style={{ flex: 1 }}>
-              <Txt size={20} weight={700}>
-                {t(nextTrip.name)}
-              </Txt>
-              <Txt size={13} color={colors.text3}>
-                {t(nextTrip.meta)}
-              </Txt>
-            </View>
-            <View
-              style={{
-                backgroundColor: colors.lime,
-                borderRadius: 18,
-                paddingHorizontal: 14,
-                paddingVertical: 8,
-                alignItems: 'center',
-              }}
-            >
-              <Txt font="label" size={24} weight={800}>
-                {n(nextTrip.daysLeft)}
-              </Txt>
-              <Txt size={12} weight={600}>
-                {t('দিন বাকি')}
-              </Txt>
-            </View>
-          </View>
-          <View style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Txt size={13} weight={600} color={colors.text2}>
-                {t('প্যাকিং চেকলিস্ট')}
-              </Txt>
-              <Txt font="label" size={13} weight={700}>
-                {`${n(nextTrip.packed)} / ${n(nextTrip.packTotal)}`}
-              </Txt>
-            </View>
-            <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.paper, overflow: 'hidden' }}>
-              <View
-                style={{
-                  width: `${(nextTrip.packed / nextTrip.packTotal) * 100}%`,
-                  height: '100%',
-                  backgroundColor: colors.teal,
-                }}
-              />
-            </View>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            style={{
-              height: 52,
-              borderRadius: radius.pill,
-              backgroundColor: colors.ink,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Txt size={16} weight={700} color={colors.lime}>
-              {t('প্ল্যান খুলুন')}
-            </Txt>
-          </Pressable>
-        </Card>
+        <NextTripCard />
       </Pad>
     </TabScreen>
   );

@@ -180,7 +180,7 @@ export default function DestinationDetail() {
         }}
       >
         <Pressable
-          onPress={() => router.push('/assistant')}
+          onPress={() => router.push({ pathname: '/plan/new', params: { slug: d.slug } })}
           accessibilityRole="button"
           style={({ pressed }) => ({
             height: 64,

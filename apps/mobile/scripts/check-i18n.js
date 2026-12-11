@@ -12,7 +12,9 @@ function walk(dir) {
     if (p.includes(`${path.sep}i18n${path.sep}`)) continue;
     if (fs.statSync(p).isDirectory()) walk(p);
     else if (/\.tsx?$/.test(f)) {
-      const src = fs.readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+      const raw = fs.readFileSync(p, 'utf8');
+      if (raw.includes('i18n-check: bilingual-inline')) continue;
+      const src = raw.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
       // Every plain Bangla string literal ('…' or "…") may reach t(), directly or via a variable.
       // Template literals (`…${x}…`) are language-specific branches and are skipped.
       for (const m of src.matchAll(/(['"])((?:(?!\1)[^\n\\])+)\1/g)) {

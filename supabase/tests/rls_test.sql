@@ -124,6 +124,28 @@ do $$ begin
   if exists (select 1 from public.trips) then raise exception 'FAIL removed member can still read trip'; end if;
 end $$;
 
+-- ── Planner: A creates a planned trip atomically; B (unrelated) sees none of it ──
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+do $$ declare tid uuid; begin
+  tid := public.create_planned_trip(
+    '{"title":"Plan test","start_date":"2026-12-12","end_date":"2026-12-14","party_size":4,"companions":"friends","plan_source":"draft"}',
+    '[{"title":"Arrive","item_date":"2026-12-12","start_time":"06:00","kind":"travel"},{"title":"Sunset","item_date":"2026-12-12","start_time":"17:15","kind":"sight"}]',
+    '["Jacket","Power bank"]');
+  if (select count(*) from public.itinerary_items where trip_id = tid) <> 2 then raise exception 'FAIL planner items not created'; end if;
+  if (select count(*) from public.trip_packing_items where trip_id = tid) <> 2 then raise exception 'FAIL planner packing not created'; end if;
+  perform set_config('test.plan_trip', tid::text, true);
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+do $$ declare n int; begin
+  if exists (select 1 from public.trip_packing_items) then raise exception 'FAIL B can read A''s packing list'; end if;
+  if exists (select 1 from public.itinerary_items) then raise exception 'FAIL B can read A''s itinerary'; end if;
+  update public.trip_packing_items set packed = true;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL B ticked A''s packing list'; end if;
+end $$;
+
 -- ── Anonymous: reads published destinations only ──
 reset role;
 set local role anon;
@@ -131,6 +153,11 @@ set local request.jwt.claims = '{"role":"anon"}';
 do $$ begin
   if (select count(*) from public.destination_cards) = 0 then raise exception 'FAIL anon cannot read published destinations'; end if;
   if exists (select 1 from public.profiles) then raise exception 'FAIL anon can read profiles'; end if;
+  begin
+    perform public.create_planned_trip('{"title":"x"}', '[]', '[]');
+    raise exception 'FAIL anon could call create_planned_trip';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 reset role;

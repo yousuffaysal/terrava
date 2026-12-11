@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 
 import { useLangStore } from '@/i18n';
 import { useAuthListener } from '@/services/auth';
+import { usePrefsSync } from '@/services/trips';
+import { usePrefs } from '@/store/prefs';
 import { fontAssets } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
 
@@ -16,15 +18,22 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } 
 
 export default function RootLayout() {
   useAuthListener();
+  usePrefsSync();
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const [langReady, setLangReady] = useState(useLangStore.persist.hasHydrated());
+  const [prefsReady, setPrefsReady] = useState(usePrefs.persist.hasHydrated());
 
   useEffect(() => {
     if (langReady) return;
     return useLangStore.persist.onFinishHydration(() => setLangReady(true));
   }, [langReady]);
 
-  const ready = (fontsLoaded || !!fontError) && langReady;
+  useEffect(() => {
+    if (prefsReady) return;
+    return usePrefs.persist.onFinishHydration(() => setPrefsReady(true));
+  }, [prefsReady]);
+
+  const ready = (fontsLoaded || !!fontError) && langReady && prefsReady;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -42,6 +51,11 @@ export default function RootLayout() {
         <Stack.Screen name="destination/[slug]" />
         <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
         <Stack.Screen name="auth-callback" />
+        <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+        <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+        <Stack.Screen name="preferences" />
+        <Stack.Screen name="plan/new" />
+        <Stack.Screen name="trip/[id]" />
       </Stack>
     </QueryClientProvider>
   );

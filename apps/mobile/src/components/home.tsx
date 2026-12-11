@@ -7,6 +7,9 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { destinationImages } from '@/data/images';
 import { useT } from '@/i18n';
+import { useSession } from '@/services/auth';
+import { useMyTrips, useTrip } from '@/services/trips';
+import { dateRange, daysUntil } from '@/utils/dates';
 import type { Destination } from '@/services/destinations';
 import { colors, radius, space } from '@/theme/tokens';
 
@@ -237,6 +240,86 @@ export function CommunityCard() {
           </Txt>
         </View>
       </View>
+    </View>
+  );
+}
+
+/** 12 Your next trip: the soonest upcoming trip, or a prompt to plan one. */
+export function NextTripCard() {
+  const { t, n, lang } = useT();
+  const session = useSession();
+  const trips = useMyTrips();
+  const next = (trips.data ?? []).find((tr) => tr.start_date && daysUntil(tr.end_date ?? tr.start_date) >= 0);
+  const detail = useTrip(next?.id);
+
+  if (!session || !next) {
+    return (
+      <Pressable
+        onPress={() => router.push('/plan/new')}
+        accessibilityRole="button"
+        style={{ backgroundColor: colors.white, borderRadius: radius.xl, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, padding: 18, gap: 8 }}
+      >
+        <Txt size={18} weight={800}>
+          {t('এখনো কোনো ট্রিপ নেই')}
+        </Txt>
+        <Txt size={14} color={colors.text2}>
+          {t('গন্তব্য বেছে নিন, তারিখ দিন, দিনভিত্তিক প্ল্যান তৈরি হবে।')}
+        </Txt>
+        <Txt size={15} weight={800} color={colors.teal}>
+          {t('নতুন ট্রিপ')} →
+        </Txt>
+      </Pressable>
+    );
+  }
+
+  const left = Math.max(0, daysUntil(next.start_date!));
+  const packing = detail.data?.packing ?? [];
+  const packed = packing.filter((p) => p.packed).length;
+
+  return (
+    <View style={{ backgroundColor: colors.white, borderRadius: radius.xl, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, padding: 18, gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ flex: 1 }}>
+          <Txt size={20} weight={700} numberOfLines={1}>
+            {next.title}
+          </Txt>
+          <Txt size={13} color={colors.text3}>
+            {`${dateRange(next.start_date, next.end_date, lang)} · ${lang === 'bn' ? `${n(next.party_size)} জন` : `${next.party_size} ${next.party_size === 1 ? 'person' : 'people'}`}`}
+          </Txt>
+        </View>
+        <View style={{ backgroundColor: colors.lime, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center' }}>
+          <Txt font="label" size={24} weight={800}>
+            {n(left)}
+          </Txt>
+          <Txt size={12} weight={600}>
+            {t('দিন বাকি')}
+          </Txt>
+        </View>
+      </View>
+      {packing.length ? (
+        <View style={{ gap: 6 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Txt size={13} weight={600} color={colors.text2}>
+              {t('প্যাকিং চেকলিস্ট')}
+            </Txt>
+            <Txt font="label" size={13} weight={700}>
+              {`${n(packed)} / ${n(packing.length)}`}
+            </Txt>
+          </View>
+          <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.paper, overflow: 'hidden' }}>
+            <View style={{ width: `${(packed / packing.length) * 100}%`, height: '100%', backgroundColor: colors.teal }} />
+          </View>
+        </View>
+      ) : null}
+      <Pressable
+        onPress={() => router.push({ pathname: '/trip/[id]', params: { id: next.id } })}
+        accessibilityRole="button"
+        style={{ height: 52, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Txt size={16} weight={700} color={colors.lime}>
+          {t('প্ল্যান খুলুন')}
+        </Txt>
+      </Pressable>
     </View>
   );
 }

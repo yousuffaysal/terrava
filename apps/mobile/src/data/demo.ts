@@ -43,14 +43,6 @@ export const safetyUpdates: {
   },
 ];
 
-export const nextTrip = {
-  name: 'সাজেক ভ্যালি',
-  meta: '১২–১৪ ডিসেম্বর · ৪ জন',
-  daysLeft: 17,
-  packed: 8,
-  packTotal: 14,
-};
-
 /** S09: the six risk topics for the active destination. */
 export const riskTopics: {
   key: string;

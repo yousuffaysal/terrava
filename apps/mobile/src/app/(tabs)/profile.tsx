@@ -4,7 +4,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Languages, LogIn, LogOut } from 'lucide-react-native';
+import { Languages, LogIn, LogOut, SlidersHorizontal } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { DestinationRow } from '@/components/DestinationRow';
@@ -111,6 +111,7 @@ export default function Profile() {
         ) : null}
 
         <View style={{ gap: 10 }}>
+          <Row icon={SlidersHorizontal} label={t('ভ্রমণের পছন্দ বদলান')} onPress={() => router.push('/preferences')} />
           <Row icon={Languages} label={lang === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন'} onPress={toggleLang} />
           {session ? <Row icon={LogOut} label={t('সাইন আউট')} onPress={() => signOut()} danger /> : null}
         </View>
