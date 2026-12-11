@@ -19,6 +19,8 @@ export function IconButton({
   badge,
   label,
   diameter = size.iconButton,
+  iconColor,
+  iconFill,
 }: {
   icon: LucideIcon;
   onPress?: PressableProps['onPress'];
@@ -27,6 +29,8 @@ export function IconButton({
   /** Accessibility label (already translated). */
   label: string;
   diameter?: number;
+  iconColor?: string;
+  iconFill?: string;
 }) {
   return (
     <Pressable
@@ -44,7 +48,7 @@ export function IconButton({
         transform: [{ scale: pressed ? 0.94 : 1 }],
       })}
     >
-      <Icon size={22} color={dark ? colors.white : colors.ink} strokeWidth={2} />
+      <Icon size={22} color={iconColor ?? (dark ? colors.white : colors.ink)} fill={iconFill ?? 'none'} strokeWidth={2} />
       {badge ? (
         <View
           style={{

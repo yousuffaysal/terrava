@@ -1,0 +1,138 @@
+-- RLS test (TRD §8.4: test with two unrelated users and several trip roles).
+-- Runs in one transaction and ROLLS BACK: leaves no data behind.
+-- Run: node supabase/apply.mjs --test
+-- Any failed expectation raises an exception naming the broken rule.
+
+begin;
+
+-- Two users: Rafi (A) and Tania (B). The signup trigger creates their profiles.
+insert into auth.users (id, email, raw_user_meta_data, aud, role)
+values
+  ('00000000-0000-0000-0000-00000000000a', 'rafi@test.local',  '{"full_name":"Rafi"}',  'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-00000000000b', 'tania@test.local', '{"full_name":"Tania"}', 'authenticated', 'authenticated');
+
+do $$ begin
+  if (select count(*) from public.profiles where id in ('00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000b')) <> 2
+  then raise exception 'FAIL signup trigger: profiles not created'; end if;
+  if (select count(*) from public.user_preferences where user_id in ('00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000b')) <> 2
+  then raise exception 'FAIL signup trigger: preferences not created'; end if;
+end $$;
+
+-- ── As A: create a trip, save a destination, set preferences ──
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+
+insert into public.trips (id, owner_id, title) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'Sajek');
+insert into public.saved_destinations (user_id, destination_id) select '00000000-0000-0000-0000-00000000000a', id from public.destinations where slug = 'sajek-valley';
+update public.user_preferences set interests = '{hills,tea}' where user_id = '00000000-0000-0000-0000-00000000000a';
+
+do $$ begin
+  if not exists (select 1 from public.trip_members where trip_id = '10000000-0000-0000-0000-000000000001' and role = 'owner')
+  then raise exception 'FAIL owner membership not auto-created'; end if;
+end $$;
+
+-- ── As B (unrelated): sees none of A's private data, cannot write it ──
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+
+do $$ declare n int; begin
+  if exists (select 1 from public.trips) then raise exception 'FAIL B can read A''s trip'; end if;
+  if exists (select 1 from public.trip_members) then raise exception 'FAIL B can read A''s trip members'; end if;
+  if exists (select 1 from public.saved_destinations) then raise exception 'FAIL B can read A''s saved places'; end if;
+  if exists (select 1 from public.user_preferences where user_id <> '00000000-0000-0000-0000-00000000000b')
+  then raise exception 'FAIL B can read A''s preferences'; end if;
+
+  update public.user_preferences set interests = '{sea}' where user_id = '00000000-0000-0000-0000-00000000000a';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL B updated A''s preferences'; end if;
+
+  update public.profiles set display_name = 'hacked' where id = '00000000-0000-0000-0000-00000000000a';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL B updated A''s profile'; end if;
+
+  begin
+    insert into public.trip_members (trip_id, user_id, role, membership_status)
+    values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'member', 'accepted');
+    raise exception 'FAIL B added themselves to A''s trip';
+  exception when insufficient_privilege then null;
+  end;
+
+  begin
+    insert into public.destinations (slug, name_bn, name_en, short_description_bn, short_description_en, location)
+    values ('x', 'x', 'x', 'x', 'x', extensions.st_point(90, 23)::extensions.geography);
+    raise exception 'FAIL non-admin inserted a destination';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- ── As A: invite B ──
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+insert into public.trip_members (trip_id, user_id, role, membership_status)
+values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'member', 'invited');
+
+-- ── As B (invited): cannot read the trip yet, can accept, then reads it; cannot promote self ──
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+do $$ begin
+  if exists (select 1 from public.trips) then raise exception 'FAIL invited (not accepted) member can read trip'; end if;
+end $$;
+update public.trip_members set membership_status = 'accepted'
+  where trip_id = '10000000-0000-0000-0000-000000000001' and user_id = '00000000-0000-0000-0000-00000000000b';
+do $$ begin
+  if not exists (select 1 from public.trips) then raise exception 'FAIL accepted member cannot read trip'; end if;
+  begin
+    update public.trip_members set role = 'leader'
+      where trip_id = '10000000-0000-0000-0000-000000000001' and user_id = '00000000-0000-0000-0000-00000000000b';
+    raise exception 'FAIL member promoted themselves to leader';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+end $$;
+
+-- ── As A: promote B to leader ──
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+update public.trip_members set role = 'leader'
+  where trip_id = '10000000-0000-0000-0000-000000000001' and user_id = '00000000-0000-0000-0000-00000000000b';
+
+-- ── As B (leader): can edit the trip, cannot take ownership ──
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+update public.trips set title = 'Sajek 3 days' where id = '10000000-0000-0000-0000-000000000001';
+do $$ begin
+  if (select title from public.trips where id = '10000000-0000-0000-0000-000000000001') <> 'Sajek 3 days'
+  then raise exception 'FAIL leader could not edit trip'; end if;
+  begin
+    update public.trips set owner_id = '00000000-0000-0000-0000-00000000000b' where id = '10000000-0000-0000-0000-000000000001';
+    raise exception 'FAIL leader took over trip ownership';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+end $$;
+
+-- ── As A: demote, then remove B ──
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+update public.trip_members set role = 'member', membership_status = 'removed'
+  where trip_id = '10000000-0000-0000-0000-000000000001' and user_id = '00000000-0000-0000-0000-00000000000b';
+
+-- ── As B (removed): cannot re-admit themselves, cannot read the trip ──
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+do $$ begin
+  begin
+    update public.trip_members set membership_status = 'accepted'
+      where trip_id = '10000000-0000-0000-0000-000000000001' and user_id = '00000000-0000-0000-0000-00000000000b';
+    raise exception 'FAIL removed member re-admitted themselves';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  if exists (select 1 from public.trips) then raise exception 'FAIL removed member can still read trip'; end if;
+end $$;
+
+-- ── Anonymous: reads published destinations only ──
+reset role;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $$ begin
+  if (select count(*) from public.destination_cards) = 0 then raise exception 'FAIL anon cannot read published destinations'; end if;
+  if exists (select 1 from public.profiles) then raise exception 'FAIL anon can read profiles'; end if;
+end $$;
+
+reset role;
+select 'ALL RLS TESTS PASSED' as result;
+rollback;

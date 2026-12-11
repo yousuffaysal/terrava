@@ -10,6 +10,7 @@ export const demoUser = {
   name: 'রাফি',
   fullName: 'রাফি আহমেদ',
   location: 'মিরপুর, ঢাকা',
+  coords: { lat: 23.8223, lng: 90.3654 },
   avatar: 'av-1' as const,
 };
 
@@ -21,30 +22,6 @@ export const categories = [
   { key: 'tea', label: 'চা-বাগান', tint: '#EAF5C3', icon: 'Coffee' },
   { key: 'islands', label: 'দ্বীপ', tint: '#DCEEFA', icon: 'TreePalm' },
 ] as const;
-
-export const forYou = [
-  {
-    id: 'nilgiri',
-    name: 'নীলগিরি',
-    meta: 'বান্দরবান · ঢাকা থেকে ৮ ঘণ্টা',
-    reason: 'মেঘের উপর সূর্যোদয়',
-    image: require('../../assets/slots/home-rec-1.webp'),
-  },
-  {
-    id: 'sajek',
-    name: 'সাজেক ভ্যালি',
-    meta: 'রাঙামাটি · ঢাকা থেকে ৯ ঘণ্টা',
-    reason: 'ডিসেম্বরে আকাশ পরিষ্কার',
-    image: require('../../assets/hero/sajek.webp'),
-  },
-  {
-    id: 'lawachara',
-    name: 'লাউয়াছড়া',
-    meta: 'মৌলভীবাজার · ঢাকা থেকে ৪ ঘণ্টা',
-    reason: 'উল্লুক দেখার সেরা সময়',
-    image: require('../../assets/slots/home-rec-3.webp'),
-  },
-];
 
 export const safetyUpdates: {
   title: string;

@@ -1,0 +1,62 @@
+/**
+ * Authentication (ADR-001): email now, Google + phone OTP later.
+ * Email sign-in sends a link (Supabase free tier's default template) that opens
+ * terrava://auth-callback?code=…; the 6-digit code path works once custom SMTP
+ * templates are enabled.
+ */
+import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
+import { useEffect } from 'react';
+import { create } from 'zustand';
+
+import { supabase, supabaseConfigured } from '@/lib/supabase';
+
+type SessionState = { session: Session | null; ready: boolean };
+export const useSessionStore = create<SessionState>(() => ({ session: null, ready: !supabaseConfigured }));
+
+/** Mount once at the root: keeps the store in sync with Supabase. */
+export function useAuthListener() {
+  useEffect(() => {
+    if (!supabaseConfigured) return;
+    supabase.auth.getSession().then(({ data }) => useSessionStore.setState({ session: data.session, ready: true }));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => useSessionStore.setState({ session, ready: true }));
+    return () => data.subscription.unsubscribe();
+  }, []);
+}
+
+export const useSession = () => useSessionStore((s) => s.session);
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const isValidEmail = (email: string) => EMAIL_RE.test(email.trim());
+
+export async function sendEmailSignIn(email: string) {
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim().toLowerCase(),
+    options: { emailRedirectTo: Linking.createURL('auth-callback'), shouldCreateUser: true },
+  });
+  if (error) throw error;
+}
+
+export async function verifyEmailCode(email: string, code: string) {
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' });
+  if (error) throw error;
+}
+
+export async function completeEmailLink(code: string) {
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) throw error;
+}
+
+export async function signOut() {
+  await supabase.auth.signOut();
+}
+
+/** Map Supabase auth errors to a Bangla message (translated by t()). */
+export function authErrorMessage(err: unknown): string {
+  const status = (err as { status?: number })?.status;
+  const msg = String((err as { message?: string })?.message ?? '').toLowerCase();
+  if (status === 429 || msg.includes('rate limit')) return 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
+  if (msg.includes('expired') || msg.includes('invalid')) return 'কোড বা লিংকের মেয়াদ শেষ অথবা ভুল। আবার পাঠান।';
+  if (msg.includes('network') || msg.includes('fetch')) return 'ইন্টারনেট সংযোগ নেই।';
+  return 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।';
+}

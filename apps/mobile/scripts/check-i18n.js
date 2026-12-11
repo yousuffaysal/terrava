@@ -9,11 +9,14 @@ const bangla = /[ঀ-৿]/;
 function walk(dir) {
   for (const f of fs.readdirSync(dir)) {
     const p = path.join(dir, f);
+    if (p.includes(`${path.sep}i18n${path.sep}`)) continue;
     if (fs.statSync(p).isDirectory()) walk(p);
     else if (/\.tsx?$/.test(f)) {
       const src = fs.readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-      for (const m of src.matchAll(/\bt\(\s*(['"`])((?:(?!\1).)+)\1\s*\)/g)) {
-        if (!m[2].includes('${') && !dict[m[2]]) missing.add(m[2]);
+      // Every plain Bangla string literal ('…' or "…") may reach t(), directly or via a variable.
+      // Template literals (`…${x}…`) are language-specific branches and are skipped.
+      for (const m of src.matchAll(/(['"])((?:(?!\1)[^\n\\])+)\1/g)) {
+        if (bangla.test(m[2]) && !dict[m[2]]) missing.add(m[2]);
       }
     }
   }

@@ -11,8 +11,23 @@ Travel companion app for Bangladesh: Discover · Plan · Stay Safe · Remember.
 ## Layout
 ```
 apps/mobile   Expo (SDK 58) + React Native + TypeScript + Expo Router
+supabase/     SQL migrations, seed, RLS tests, apply script
+docs/adr/     Architecture decisions (auth, launch geography, weather)
 ```
-Planned (TRD §6.1): `apps/admin` (Next.js), `supabase/` (migrations, RLS, Edge Functions), `packages/`.
+Planned (TRD §6.1): `apps/admin` (Next.js), Edge Functions, `packages/`.
+
+## Backend (Supabase)
+Secrets live in two git-ignored files:
+- `apps/mobile/.env`: project URL + anon/publishable key (public by design; see `.env.example`)
+- `.env.supabase`: `SUPABASE_ACCESS_TOKEN` (personal access token, **never commit or share**)
+
+```bash
+node supabase/apply.mjs --status   # applied / pending migrations
+node supabase/apply.mjs            # apply pending migrations
+node supabase/apply.mjs --seed     # …and load demo destinations
+node supabase/apply.mjs --test     # RLS tests (2 users, trip roles; rolls back)
+```
+Every table has Row Level Security. Add a policy test to `supabase/tests/` with each new table.
 
 ## Run the mobile app
 ```bash

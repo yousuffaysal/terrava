@@ -1,16 +1,14 @@
 /**
- * S04 Home. First pass covers sections 01–06 and 12 of the 12-section feed.
- * TODO: 07 Best this month · 08 Hidden gems · 09 Nearby · 10 Upcoming holiday
- *       · 11 Community post · scroll-reveal animation · sticky-header shadow.
+ * S04 Home: all 12 sections. For you / Best this month / Hidden gems / Nearby come
+ * from the destination catalogue; holiday, community, safety and next trip are demo data.
+ * TODO: scroll-reveal animation · sticky-header shadow · real recommendations.
  */
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import {
   Bell,
   Bot,
   ChevronDown,
   Coffee,
-  Heart,
   Landmark,
   Leaf,
   MapPin,
@@ -30,10 +28,16 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Pad, TabScreen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { Avatar, Card, IconButton, SectionHeader, StatusPill } from '@/components/ui';
-import { categories, demoUser, forYou, nextTrip, safetyUpdates } from '@/data/demo';
-import { useLangStore, useT } from '@/i18n';
+import { Carousel, CommunityCard, ForYouCard, HolidayCard, MiniCard, NearbyRow } from '@/components/home';
+import { categories, demoUser, nextTrip, safetyUpdates } from '@/data/demo';
+import { formatKm, useLangStore, useT } from '@/i18n';
+import { destinationImages } from '@/data/images';
+import { distanceKm, isInSeason, useDestinations, type Destination } from '@/services/destinations';
 import { uiFont } from '@/theme/fonts';
 import { colors, radius, space } from '@/theme/tokens';
+
+const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const categoryIcons: Record<(typeof categories)[number]['icon'], LucideIcon> = {
   Mountain,
@@ -47,6 +51,21 @@ const categoryIcons: Record<(typeof categories)[number]['icon'], LucideIcon> = {
 export default function Home() {
   const { t, n, lang } = useT();
   const toggleLang = useLangStore((s) => s.toggle);
+  const { data } = useDestinations();
+  const all = data?.items ?? [];
+  const bySlug = (slug: string) => all.find((d) => d.slug === slug);
+  // Rules-based picks until recommendations exist (TRD §4.4).
+  const forYou = ['nilgiri', 'sajek-valley', 'lawachara'].map(bySlug).filter((d) => d !== undefined);
+  // Carousels lead with places that have a photo.
+  const photoFirst = (a: Destination, b: Destination) => Number(!destinationImages[a.slug]) - Number(!destinationImages[b.slug]);
+  const bestThisMonth = all.filter((d) => isInSeason(d) && !d.hiddenGem && !forYou.includes(d)).sort(photoFirst).slice(0, 5);
+  const gems = all.filter((d) => d.hiddenGem).sort(photoFirst);
+  const nearby = all
+    .map((d) => ({ d, km: distanceKm(demoUser.coords, d) }))
+    .filter((x) => x.km <= 60)
+    .sort((a, b) => a.km - b.km);
+  const month = new Date().getMonth();
+  const bestTitle = lang === 'bn' ? `${BN_MONTHS[month]} মাসের সেরা` : `Best in ${EN_MONTHS[month]}`;
 
   return (
     <TabScreen bg={colors.cream}>
@@ -170,51 +189,13 @@ export default function Home() {
       {/* 04 For you */}
       <View style={{ gap: 14 }}>
         <Pad>
-          <SectionHeader title={t('আপনার জন্য')} subtitle={t('আপনার পছন্দ মিলিয়ে বাছাই')} onSeeAll={() => {}} />
+          <SectionHeader title={t('আপনার জন্য')} subtitle={t('আপনার পছন্দ মিলিয়ে বাছাই')} onSeeAll={() => router.navigate('/explore')} />
         </Pad>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={276}
-          decelerationRate="fast"
-          contentContainerStyle={{ paddingHorizontal: space.screenX, gap: 16 }}
-        >
+        <Carousel snap={274}>
           {forYou.map((d) => (
-            <Pressable key={d.id} accessibilityRole="button" style={{ width: 260 }}>
-              <View style={{ height: 300, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.border }}>
-                <Image source={d.image} style={{ flex: 1 }} contentFit="cover" transition={200} />
-                <View style={{ position: 'absolute', top: 12, right: 12 }}>
-                  <IconButton icon={Heart} label={t('সেভ করুন')} diameter={44} />
-                </View>
-                <View
-                  style={{
-                    position: 'absolute',
-                    left: 12,
-                    right: 12,
-                    bottom: 12,
-                    backgroundColor: colors.white,
-                    borderRadius: radius.md,
-                    padding: 14,
-                    gap: 2,
-                  }}
-                >
-                  <Txt size={19} weight={700}>
-                    {t(d.name)}
-                  </Txt>
-                  <Txt size={13} color={colors.text3}>
-                    {t(d.meta)}
-                  </Txt>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.lime }} />
-                    <Txt size={13} weight={600} color={colors.teal}>
-                      {t(d.reason)}
-                    </Txt>
-                  </View>
-                </View>
-              </View>
-            </Pressable>
+            <ForYouCard key={d.slug} d={d} meta={[d.region?.[lang], formatKm(distanceKm(demoUser.coords, d), lang)].filter(Boolean).join(' · ')} />
           ))}
-        </ScrollView>
+        </Carousel>
       </View>
 
       {/* 05 Quick actions + Create group trip */}
@@ -284,6 +265,54 @@ export default function Home() {
             <StatusPill status={u.status} label={t(u.source)} />
           </Card>
         ))}
+      </Pad>
+
+      {/* 07 Best this month */}
+      <View style={{ gap: 14 }}>
+        <Pad>
+          <SectionHeader title={bestTitle} subtitle={t('এখন যাওয়ার সেরা সময়')} onSeeAll={() => router.navigate('/explore')} />
+        </Pad>
+        <Carousel>
+          {bestThisMonth.map((d) => (
+            <MiniCard key={d.slug} d={d} />
+          ))}
+        </Carousel>
+      </View>
+
+      {/* 08 Hidden gems */}
+      <View style={{ gap: 14 }}>
+        <Pad>
+          <SectionHeader title={t('লুকানো রত্ন')} subtitle={t('কম ভিড়, বেশি সৌন্দর্য')} onSeeAll={() => router.navigate('/explore')} />
+        </Pad>
+        <Carousel>
+          {gems.map((d) => (
+            <MiniCard key={d.slug} d={d} />
+          ))}
+        </Carousel>
+      </View>
+
+      {/* 09 Nearby */}
+      <Pad gap={12}>
+        <SectionHeader
+          title={t('কাছাকাছি')}
+          subtitle={lang === 'bn' ? `${t(demoUser.location)} থেকে ৬০ কিমির মধ্যে` : 'Within 60 km of Mirpur, Dhaka'}
+          onSeeAll={() => router.navigate('/explore')}
+        />
+        {nearby.map(({ d, km }) => (
+          <NearbyRow key={d.slug} d={d} km={km} />
+        ))}
+      </Pad>
+
+      {/* 10 Upcoming holiday */}
+      <Pad gap={12}>
+        <SectionHeader title={t('আসছে ছুটি')} />
+        <HolidayCard />
+      </Pad>
+
+      {/* 11 Community */}
+      <Pad gap={12}>
+        <SectionHeader title={t('কমিউনিটি')} subtitle={t('ভ্রমণকারীদের সাম্প্রতিক পোস্ট')} />
+        <CommunityCard />
       </Pad>
 
       {/* 12 Your next trip */}
