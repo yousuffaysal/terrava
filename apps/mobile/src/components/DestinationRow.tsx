@@ -1,86 +1,111 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Mountain } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
-import { demoUser } from '@/data/demo';
 import { destinationImages } from '@/data/images';
 import { formatKm, useT } from '@/i18n';
-import { conditionStatus, distanceKm, type Destination } from '@/services/destinations';
-import { colors, radius } from '@/theme/tokens';
+import { useSession } from '@/services/auth';
+import { distanceKm, type Destination } from '@/services/destinations';
+import { useMyLocation } from '@/services/location';
+import { useSavedIds, useToggleSaved } from '@/services/saved';
+import { colors } from '@/theme/tokens';
 
-import { SaveButton } from './SaveButton';
+import { Photo, PressCard } from './home';
+import { BookmarkFilledIcon, BookmarkIcon } from './icons';
 import { Txt } from './Txt';
 
-const dot: Record<string, string> = { ok: colors.okText, warn: '#B26A00', alert: colors.red, info: colors.text3 };
+/** Condition colours from S05: normal green, caution amber, warning/closed red. */
+const TONE: Record<Destination['condition']['level'], string> = {
+  normal: '#1E7A45',
+  caution: '#9A5B00',
+  warning: colors.red,
+  closed: colors.red,
+};
 
-/** Explore result row (S05): photo, name, region · distance, live condition. */
+/** Explore result row (S05): photo, name, region · distance, live condition, bookmark. */
 export function DestinationRow({ d, index, highlight }: { d: Destination; index?: number; highlight?: boolean }) {
-  const { lang } = useT();
-  const status = conditionStatus(d.condition.level);
-  const km = distanceKm(demoUser.coords, d);
-  const image = destinationImages[d.slug];
+  const { t, lang, n } = useT();
+  const loc = useMyLocation();
+  const session = useSession();
+  const saved = useSavedIds();
+  const toggle = useToggleSaved();
+  const isSaved = !!d.id && !!saved.data?.has(d.id);
+  const tone = TONE[d.condition.level];
 
   return (
-    <Pressable
+    <PressCard
       onPress={() => router.push({ pathname: '/destination/[slug]', params: { slug: d.slug } })}
-      accessibilityRole="button"
-      style={({ pressed }) => ({
+      label={d.name[lang]}
+      style={{
         flexDirection: 'row',
         alignItems: 'center',
         gap: 14,
         padding: 12,
         backgroundColor: colors.white,
-        borderRadius: radius.lg,
+        borderRadius: 24,
         borderWidth: 2,
-        borderBottomWidth: 6,
+        borderBottomWidth: 5,
         borderColor: highlight ? colors.teal : colors.border,
-        transform: [{ scale: pressed ? 0.98 : 1 }],
-      })}
+      }}
     >
-      <View style={{ width: 92, height: 92, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.limeTint }}>
-        {image ? (
-          <Image source={image} style={{ flex: 1 }} contentFit="cover" transition={150} />
-        ) : (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Mountain size={30} color={colors.limeDark} />
-          </View>
-        )}
+      <View>
+        <Photo source={destinationImages[d.slug]} radius={18} style={{ width: 96, height: 96 }} />
         {index !== undefined ? (
           <View
             style={{
               position: 'absolute',
               top: 6,
               left: 6,
-              width: 24,
-              height: 24,
-              borderRadius: 12,
+              width: 26,
+              height: 26,
+              borderRadius: 13,
               backgroundColor: highlight ? colors.teal : colors.ink,
+              borderWidth: 2,
+              borderColor: colors.white,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Txt font="label" size={11} weight={800} color={highlight ? colors.lime : colors.white}>
-              {String(index + 1)}
+            <Txt size={12} weight={700} color={highlight ? colors.limeBright : colors.white} style={{ lineHeight: 16 }}>
+              {n(index + 1)}
             </Txt>
           </View>
         ) : null}
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Txt size={18} weight={700} numberOfLines={1}>
+      <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
+        <Txt size={19} weight={700} numberOfLines={1}>
           {d.name[lang]}
         </Txt>
-        <Txt size={13} color={colors.text3} numberOfLines={1}>
-          {[d.region?.[lang], formatKm(km, lang)].filter(Boolean).join(' · ')}
+        <Txt size={15} color={colors.text2} numberOfLines={1}>
+          {[d.region?.[lang], formatKm(distanceKm(loc.coords, d), lang)].filter(Boolean).join(' · ')}
         </Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot[status] }} />
-          <Txt size={14} weight={600} color={dot[status]} numberOfLines={1} style={{ flexShrink: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+          <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: tone }} />
+          <Txt size={15} weight={600} color={tone} numberOfLines={1} style={{ flexShrink: 1 }}>
             {d.condition.label[lang]}
           </Txt>
         </View>
       </View>
-      <SaveButton destinationId={d.id} diameter={44} />
-    </Pressable>
+      <Pressable
+        onPress={() => {
+          if (!session) return router.push('/sign-in');
+          if (d.id) toggle.mutate({ destinationId: d.id, saved: isSaved });
+        }}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={t(isSaved ? 'সেভ করা হয়েছে' : 'সেভ করুন')}
+        accessibilityState={{ selected: isSaved }}
+        style={({ pressed }) => ({
+          width: 42,
+          height: 42,
+          borderRadius: 21,
+          backgroundColor: isSaved ? colors.limeTint : colors.paper,
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: [{ scale: pressed ? 0.9 : 1 }],
+        })}
+      >
+        {isSaved ? <BookmarkFilledIcon size={20} color={colors.teal} /> : <BookmarkIcon size={20} color={colors.ink} />}
+      </Pressable>
+    </PressCard>
   );
 }

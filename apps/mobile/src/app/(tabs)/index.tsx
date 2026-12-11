@@ -1,376 +1,394 @@
 /**
- * S04 Home: all 12 sections. For you / Best this month / Hidden gems / Nearby come
- * from the destination catalogue; holiday, community, safety and next trip are demo data.
- * TODO: scroll-reveal animation · sticky-header shadow · real recommendations.
+ * S04 Home, section for section from `TERRAVA App v3.dc.html`:
+ * sticky header · greeting + smart search over the crossfading hero · categories ·
+ * For you · quick actions + group trip · safety updates · best this month ·
+ * hidden gems · nearby · upcoming holiday · community · your next trip.
+ * Destinations, alerts, holidays, community and trips all come from Supabase.
  */
-import { router } from 'expo-router';
-import {
-  Bell,
-  Bot,
-  ChevronDown,
-  Coffee,
-  Landmark,
-  Leaf,
-  MapPin,
-  Mic,
-  Mountain,
-  Navigation,
-  Search,
-  ShieldCheck,
-  Siren,
-  TreePalm,
-  Users,
-  Waves,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { router, type Href } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
+import {
+  Carousel,
+  CategoryTile,
+  CommunityCard,
+  CommunityEmpty,
+  ForYouCard,
+  GemFeature,
+  GemSmall,
+  GroupTripCard,
+  HolidayCard,
+  HomeHero,
+  MonthCard,
+  NearbyRow,
+  NextTripCard,
+  QuickTile,
+  SafetyAlertCard,
+  SafetyAlertRow,
+} from '@/components/home';
+import {
+  BellIcon,
+  ChevronDownIcon,
+  HillsIcon,
+  HistoryIcon,
+  IslandIcon,
+  MicIcon,
+  NatureIcon,
+  NearIcon,
+  PinIcon,
+  RouteIcon,
+  SearchIcon,
+  SeaIcon,
+  ShieldCheckIcon,
+  SirenIcon,
+  TeaIcon,
+} from '@/components/icons';
+import { Reveal } from '@/components/Reveal';
 import { Pad, TabScreen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
-import { Avatar, Card, IconButton, SectionHeader, StatusPill } from '@/components/ui';
-import { Carousel, CommunityCard, ForYouCard, HolidayCard, MiniCard, NearbyRow, NextTripCard } from '@/components/home';
-import { categories, demoUser, safetyUpdates } from '@/data/demo';
-import { formatKm, useLangStore, useT } from '@/i18n';
+import { Avatar, SectionHeader } from '@/components/ui';
 import { destinationImages } from '@/data/images';
+import { formatKm, useT } from '@/i18n';
 import { distanceKm, isInSeason, useDestinations, type Destination } from '@/services/destinations';
-import { uiFont } from '@/theme/fonts';
-import { colors, radius, space } from '@/theme/tokens';
+import { useCommunityFeed, useNextHoliday, useSafetyAlerts } from '@/services/feed';
+import { refreshLocation, useMyLocation } from '@/services/location';
+import { firstName, useProfile } from '@/services/profile';
 import { usePrefs } from '@/store/prefs';
-import { BN_MONTHS, EN_MONTHS } from '@/utils/dates';
+import { uiFont } from '@/theme/fonts';
+import { colors } from '@/theme/tokens';
 
+const CREAM = '#ECE7DA';
 
-const categoryIcons: Record<(typeof categories)[number]['icon'], LucideIcon> = {
-  Mountain,
-  Waves,
-  Leaf,
-  Landmark,
-  Coffee,
-  TreePalm,
-};
+const CATEGORIES = [
+  { key: 'hills', label: 'পাহাড়', tint: '#EAF5C3', icon: HillsIcon },
+  { key: 'sea', label: 'সমুদ্র', tint: '#DCEEFA', icon: SeaIcon },
+  { key: 'nature', label: 'প্রকৃতি', tint: '#DDF2E3', icon: NatureIcon },
+  { key: 'history', label: 'ইতিহাস', tint: '#F6E7CF', icon: HistoryIcon },
+  { key: 'tea', label: 'চা-বাগান', tint: '#EAF5C3', icon: TeaIcon },
+  { key: 'islands', label: 'দ্বীপ', tint: '#DCEEFA', icon: IslandIcon },
+] as const;
+
+/** Bangla locative month names: "ডিসেম্বরে সেরা". */
+const BN_MONTH_IN = ['জানুয়ারিতে', 'ফেব্রুয়ারিতে', 'মার্চে', 'এপ্রিলে', 'মে মাসে', 'জুনে', 'জুলাইয়ে', 'আগস্টে', 'সেপ্টেম্বরে', 'অক্টোবরে', 'নভেম্বরে', 'ডিসেম্বরে'];
+const EN_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function greeting(h: number) {
+  if (h >= 5 && h < 12) return 'শুভ সকাল';
+  if (h >= 12 && h < 16) return 'শুভ দুপুর';
+  if (h >= 16 && h < 18) return 'শুভ বিকেল';
+  if (h >= 18 && h < 21) return 'শুভ সন্ধ্যা';
+  return 'শুভ রাত্রি';
+}
+
+function seasonLine(m: number) {
+  if (m >= 10 || m <= 1) return 'শীতের মৌসুম, আকাশ পরিষ্কার';
+  if (m >= 5 && m <= 8) return 'বর্ষায় সবুজ, ঝর্ণা ভরা';
+  return 'এখন যাওয়ার সেরা সময়';
+}
+
+const photoFirst = (a: Destination, b: Destination) => Number(!destinationImages[a.slug]) - Number(!destinationImages[b.slug]);
+const explore = (params?: Record<string, string>) => router.navigate({ pathname: '/explore', params });
 
 export default function Home() {
-  const { t, lang } = useT();
-  const toggleLang = useLangStore((s) => s.toggle);
+  const { t, lang, n } = useT();
   const { data } = useDestinations();
   const all = data?.items ?? [];
-  const bySlug = (slug: string) => all.find((d) => d.slug === slug);
-  // Rules-based picks until recommendations exist (TRD §4.4).
-  // For you: destinations matching the user's interests (S03), photos first; fallback to editor picks.
-  const interests = usePrefs((st) => st.interests);
-  const matched = all.filter((d) => d.categories.some((c) => (interests as string[]).includes(c)) && !d.hiddenGem);
-  const forYou = (matched.length >= 2 ? matched : ['nilgiri', 'sajek-valley', 'lawachara'].map(bySlug).filter((d) => d !== undefined))
-    .slice()
-    .sort((a, b) => Number(!destinationImages[a.slug]) - Number(!destinationImages[b.slug]))
-    .slice(0, 5);
-  // Carousels lead with places that have a photo.
-  const photoFirst = (a: Destination, b: Destination) => Number(!destinationImages[a.slug]) - Number(!destinationImages[b.slug]);
+  const profile = useProfile().data;
+  const loc = useMyLocation();
+  const alerts = useSafetyAlerts().data ?? [];
+  const holiday = useNextHoliday().data;
+  const community = useCommunityFeed(1).data ?? [];
+  const interests = usePrefs((st) => st.interests) as string[];
+  const [query, setQuery] = useState('');
+
+  const now = new Date();
+  const month = now.getMonth();
+  const name = firstName(profile?.displayName);
+  const hello = name ? `${t(greeting(now.getHours()))}, ${name}` : t(greeting(now.getHours()));
+  const place = loc.place ?? (loc.status === 'asking' || loc.status === 'idle' ? t('অবস্থান খোঁজা হচ্ছে…') : t('ঢাকা'));
+
+  // Rules-based picks until a recommender exists (TRD §4.4).
+  const km = (d: Destination) => distanceKm(loc.coords, d);
+  const matched = all.filter((d) => d.categories.some((c) => interests.includes(c)) && !d.hiddenGem);
+  const forYou = (matched.length >= 2 ? matched : all.filter((d) => !d.hiddenGem)).slice().sort(photoFirst).slice(0, 5);
   const bestThisMonth = all.filter((d) => isInSeason(d) && !d.hiddenGem && !forYou.includes(d)).sort(photoFirst).slice(0, 5);
   const gems = all.filter((d) => d.hiddenGem).sort(photoFirst);
-  const nearby = all
-    .map((d) => ({ d, km: distanceKm(demoUser.coords, d) }))
-    .filter((x) => x.km <= 60)
-    .sort((a, b) => a.km - b.km);
-  const month = new Date().getMonth();
-  const bestTitle = lang === 'bn' ? `${BN_MONTHS[month]} মাসের সেরা` : `Best in ${EN_MONTHS[month]}`;
+  const byDistance = all.map((d) => ({ d, km: km(d) })).sort((a, b) => a.km - b.km);
+  const within = byDistance.filter((x) => x.km <= 60);
+  const nearby = (within.length ? within : byDistance).slice(0, 3);
+  const lead = alerts.find((a) => a.severity === 'warn') ?? alerts[0];
+  const rest = alerts.filter((a) => a !== lead).slice(0, 2);
+
+  const header = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Pressable onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={t('প্রোফাইল')}>
+        <Avatar id={profile?.avatar ?? 'av-1'} diameter={46} ring={colors.lime} />
+      </Pressable>
+      <Pressable onPress={() => void refreshLocation()} accessibilityRole="button" style={{ flex: 1, minWidth: 0 }}>
+        <Txt size={14} color={colors.text2}>
+          {t('আপনার অবস্থান')}
+        </Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <PinIcon size={18} color={colors.ink} strokeWidth={2.3} />
+          <Txt size={18} weight={700} numberOfLines={1} style={{ flexShrink: 1 }}>
+            {place}
+          </Txt>
+          <ChevronDownIcon size={18} color={colors.ink} strokeWidth={2.3} />
+        </View>
+      </Pressable>
+      <Pressable
+        onPress={() => router.navigate('/safety')}
+        accessibilityRole="button"
+        accessibilityLabel={t('নোটিফিকেশন')}
+        style={({ pressed }) => ({
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          backgroundColor: colors.white,
+          borderWidth: 2,
+          borderColor: colors.border,
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: [{ scale: pressed ? 0.94 : 1 }],
+        })}
+      >
+        <BellIcon size={22} color={colors.ink} strokeWidth={2.1} />
+        {alerts.length ? (
+          <View
+            style={{
+              position: 'absolute',
+              right: 0,
+              top: 0,
+              width: 14,
+              height: 14,
+              borderRadius: 7,
+              backgroundColor: colors.red,
+              borderWidth: 2.5,
+              borderColor: colors.paper,
+            }}
+          />
+        ) : null}
+      </Pressable>
+    </View>
+  );
 
   return (
-    <TabScreen bg={colors.cream}>
-      {/* 01 Header */}
-      <Pad gap={20}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Avatar id={demoUser.avatar} diameter={56} ring={colors.lime} />
-          <View style={{ flex: 1 }}>
-            <Txt size={13} color={colors.text3}>
-              {t('আপনার অবস্থান')}
-            </Txt>
-            <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} accessibilityRole="button">
-              <MapPin size={16} color={colors.ink} />
-              <Txt size={17} weight={700} numberOfLines={1}>
-                {t(demoUser.location)}
-              </Txt>
-              <ChevronDown size={16} color={colors.ink} />
-            </Pressable>
-          </View>
-          <Pressable
-            onPress={toggleLang}
-            accessibilityRole="button"
-            accessibilityLabel="Language / ভাষা"
-            style={{
-              height: 44,
-              paddingHorizontal: 12,
-              borderRadius: radius.pill,
-              backgroundColor: colors.white,
-              justifyContent: 'center',
-            }}
-          >
-            <Txt font="label" size={12} weight={700}>
-              {lang === 'bn' ? 'EN' : 'বাং'}
-            </Txt>
-          </Pressable>
-          <IconButton icon={Bell} badge label={t('নোটিফিকেশন')} />
-        </View>
-
-        <View>
-          <Txt size={32} weight={800}>
-            {t(`শুভ সকাল, ${demoUser.name}`)}
+    <TabScreen bg={CREAM} header={header} headerBg="rgba(236,231,218,0.97)" gap={34}>
+      {/* 01–02 Greeting + smart search over the hero */}
+      <Pad gap={16}>
+        <View style={{ zIndex: 2, gap: 2 }}>
+          <Txt size={34} weight={700}>
+            {hello}
           </Txt>
-          <Txt size={16} color={colors.text2}>
+          <Txt size={17} color={colors.text2}>
             {t('এই সপ্তাহান্তে কোথায় যাবেন?')}
           </Txt>
         </View>
-
-        {/* 02 Smart search */}
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
+            zIndex: 2,
+            height: 62,
             backgroundColor: colors.white,
-            borderRadius: radius.xl,
             borderWidth: 2,
             borderColor: colors.border,
             borderBottomWidth: 5,
+            borderRadius: 22,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
             paddingLeft: 18,
-            paddingRight: 6,
-            height: 64,
-            gap: 10,
+            paddingRight: 8,
           }}
         >
-          <Search size={20} color={colors.ink} />
+          <SearchIcon size={22} color={colors.ink} strokeWidth={2.3} />
           <TextInput
+            value={query}
+            onChangeText={setQuery}
             placeholder="What next?"
-            placeholderTextColor={colors.text4}
-            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.ink }}
+            placeholderTextColor={colors.text3}
             returnKeyType="search"
+            onSubmitEditing={() => {
+              explore(query.trim() ? { q: query.trim() } : undefined);
+              setQuery('');
+            }}
+            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.ink, paddingVertical: 0 }}
+            accessibilityLabel={t('খুঁজুন')}
           />
           <Pressable
+            onPress={() => router.push('/assistant')}
             accessibilityRole="button"
             accessibilityLabel={t('ভয়েস সার্চ')}
-            style={{
-              width: 50,
-              height: 50,
-              borderRadius: 18,
+            style={({ pressed }) => ({
+              width: 44,
+              height: 44,
+              borderRadius: 14,
               backgroundColor: colors.teal,
               alignItems: 'center',
               justifyContent: 'center',
-            }}
+              transform: [{ scale: pressed ? 0.92 : 1 }],
+            })}
           >
-            <Mic size={20} color={colors.lime} />
+            <MicIcon size={20} color={colors.limeBright} strokeWidth={2.3} />
           </Pressable>
+        </View>
+        {/* design: margin -150px -20px -66px, height 390 */}
+        <View style={{ zIndex: 0, marginTop: -150, marginBottom: -66, marginHorizontal: -20 }}>
+          <HomeHero height={390} />
         </View>
       </Pad>
 
       {/* 03 Categories */}
-      <View style={{ gap: 14 }}>
+      <Reveal style={{ gap: 14, zIndex: 1 }}>
         <Pad>
-          <SectionHeader title={t('ক্যাটাগরি')} onSeeAll={() => router.navigate('/explore')} />
+          <SectionHeader title={t('ক্যাটাগরি')} onSeeAll={() => explore()} />
         </Pad>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.screenX, gap: 14 }}>
-          {categories.map((c) => {
-            const Icon = categoryIcons[c.icon];
-            return (
-              <Pressable key={c.key} accessibilityRole="button" style={{ width: 76, alignItems: 'center', gap: 8 }}>
-                <View
-                  style={{
-                    width: 72,
-                    height: 72,
-                    borderRadius: 22,
-                    backgroundColor: c.tint,
-                    borderBottomWidth: 4,
-                    borderBottomColor: 'rgba(20,21,24,0.08)',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Icon size={28} color={colors.ink} strokeWidth={2} />
-                </View>
-                <Txt size={14} weight={600} align="center" numberOfLines={2}>
-                  {t(c.label)}
-                </Txt>
-              </Pressable>
-            );
-          })}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
+          {CATEGORIES.map((c) => (
+            <CategoryTile key={c.key} icon={c.icon} label={t(c.label)} tint={c.tint} onPress={() => explore({ category: c.key })} />
+          ))}
         </ScrollView>
-      </View>
+      </Reveal>
 
       {/* 04 For you */}
       <View style={{ gap: 14 }}>
-        <Pad>
-          <SectionHeader title={t('আপনার জন্য')} subtitle={t('আপনার পছন্দ মিলিয়ে বাছাই')} onSeeAll={() => router.navigate('/explore')} />
-        </Pad>
-        <Carousel snap={274}>
-          {forYou.map((d) => (
-            <ForYouCard key={d.slug} d={d} meta={[d.region?.[lang], formatKm(distanceKm(demoUser.coords, d), lang)].filter(Boolean).join(' · ')} />
+        <Reveal>
+          <Pad>
+            <SectionHeader title={t('আপনার জন্য')} subtitle={t('আপনার পছন্দ মিলিয়ে বাছাই')} onSeeAll={() => explore()} />
+          </Pad>
+        </Reveal>
+        <Carousel snap={306}>
+          {forYou.map((d, i) => (
+            <Reveal key={d.slug} delay={Math.min(i, 2) * 120}>
+              <ForYouCard d={d} meta={[d.region?.[lang], formatKm(km(d), lang)].filter(Boolean).join(' · ')} />
+            </Reveal>
           ))}
         </Carousel>
       </View>
 
-      {/* 05 Quick actions + Create group trip */}
+      {/* 05 Quick actions + create group trip */}
       <Pad gap={12}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          <QuickAction icon={Bot} title={t('AI প্ল্যানার')} sub={t('এক মিনিটে পুরো ট্রিপ')} bg={colors.lime} onPress={() => router.push('/plan/new')} />
-          <QuickAction icon={Navigation} title={t('কাছাকাছি')} sub={t('আশপাশের জায়গা')} bg={colors.white} />
-          <QuickAction
-            icon={ShieldCheck}
-            title={t('নিরাপত্তা')}
-            sub={t('গন্তব্যের অবস্থা')}
-            bg={colors.teal}
-            fg={colors.white}
-            onPress={() => router.navigate('/safety')}
-          />
-          <QuickAction
-            icon={Siren}
-            title="SOS"
-            sub={t('জরুরি সহায়তা')}
-            bg={colors.red}
-            fg={colors.white}
-            onPress={() => router.push('/sos')}
-          />
-        </View>
-        <Pressable accessibilityRole="button">
-          <Card tone="dark" style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <View
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 16,
-                backgroundColor: colors.lime,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Users size={24} color={colors.ink} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Txt size={17} weight={700} color={colors.white}>
-                {t('গ্রুপ ট্রিপ তৈরি করুন')}
-              </Txt>
-              <Txt size={13} color={colors.text5}>
-                {t('একসাথে প্ল্যান, লাইভ ম্যাপ, গ্রুপ SOS')}
-              </Txt>
-            </View>
-          </Card>
-        </Pressable>
+        <Reveal style={{ gap: 12 }}>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <QuickTile icon={RouteIcon} tone="ink" title={t('AI প্ল্যানার')} sub={t('এক মিনিটে পুরো ট্রিপ')} onPress={() => router.push('/plan/new')} />
+            <QuickTile icon={NearIcon} tone="white" circle="#DCEEFA" title={t('কাছাকাছি')} sub={t('আশপাশের জায়গা')} onPress={() => explore({ sort: 'near' })} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <QuickTile icon={ShieldCheckIcon} tone="white" circle="#DDF2E3" title={t('নিরাপত্তা')} sub={t('গন্তব্যের অবস্থা')} onPress={() => router.navigate('/safety')} />
+            <QuickTile icon={SirenIcon} tone="red" title="SOS" sub={t('জরুরি সহায়তা')} onPress={() => router.push('/sos')} />
+          </View>
+        </Reveal>
+        <Reveal>
+          <GroupTripCard onPress={() => router.push('/group/new' as Href)} />
+        </Reveal>
       </Pad>
 
       {/* 06 Safety updates */}
-      <Pad gap={14}>
-        <SectionHeader
-          title={t('নিরাপত্তা আপডেট')}
-          subtitle={t('আপনার রুট ও পছন্দের জায়গার জন্য')}
-          onSeeAll={() => router.navigate('/safety')}
-        />
-        {safetyUpdates.map((u) => (
-          <Card key={u.title} style={{ gap: 8 }}>
-            <Txt size={16} weight={700}>
-              {t(u.title)}
-            </Txt>
-            <Txt size={14} color={colors.text2}>
-              {t(u.body)}
-            </Txt>
-            {/* Handoff §6: safety items always show source and time */}
-            <StatusPill status={u.status} label={t(u.source)} />
-          </Card>
-        ))}
+      <Pad>
+        <Reveal style={{ gap: 14 }}>
+          <SectionHeader title={t('নিরাপত্তা আপডেট')} subtitle={t('আপনার রুট ও পছন্দের জায়গার জন্য')} onSeeAll={() => router.navigate('/safety')} />
+          {lead ? <SafetyAlertCard a={lead} onPress={() => router.navigate('/safety')} /> : null}
+          {rest.map((a) => (
+            <SafetyAlertRow key={a.id} a={a} onPress={() => router.navigate('/safety')} />
+          ))}
+          {!alerts.length ? (
+            <View style={{ backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16 }}>
+              <Txt size={17} weight={700}>
+                {t('এখন কোনো সতর্কতা নেই')}
+              </Txt>
+              <Txt size={14.5} color={colors.text2}>
+                {t('নতুন কিছু হলে এখানে সবার আগে জানাব')}
+              </Txt>
+            </View>
+          ) : null}
+        </Reveal>
       </Pad>
 
       {/* 07 Best this month */}
-      <View style={{ gap: 14 }}>
-        <Pad>
-          <SectionHeader title={bestTitle} subtitle={t('এখন যাওয়ার সেরা সময়')} onSeeAll={() => router.navigate('/explore')} />
-        </Pad>
-        <Carousel>
-          {bestThisMonth.map((d) => (
-            <MiniCard key={d.slug} d={d} />
-          ))}
-        </Carousel>
-      </View>
+      {bestThisMonth.length ? (
+        <View style={{ gap: 14 }}>
+          <Reveal>
+            <Pad>
+              <SectionHeader
+                title={lang === 'bn' ? `${BN_MONTH_IN[month]} সেরা` : `Best in ${EN_MONTH[month]}`}
+                subtitle={t(seasonLine(month))}
+                onSeeAll={() => explore({ season: '1' })}
+              />
+            </Pad>
+          </Reveal>
+          <Carousel>
+            {bestThisMonth.map((d, i) => (
+              <Reveal key={d.slug} delay={Math.min(i, 2) * 120}>
+                <MonthCard d={d} />
+              </Reveal>
+            ))}
+          </Carousel>
+        </View>
+      ) : null}
 
       {/* 08 Hidden gems */}
-      <View style={{ gap: 14 }}>
+      {gems.length ? (
         <Pad>
-          <SectionHeader title={t('লুকানো রত্ন')} subtitle={t('কম ভিড়, বেশি সৌন্দর্য')} onSeeAll={() => router.navigate('/explore')} />
+          <Reveal style={{ gap: 14 }}>
+            <SectionHeader title={t('লুকানো রত্ন')} subtitle={t('কম ভিড়, বেশি সৌন্দর্য')} onSeeAll={() => explore({ gems: '1' })} />
+            <GemFeature d={gems[0]} />
+            {gems.length > 1 ? (
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                {gems.slice(1, 3).map((d) => (
+                  <GemSmall key={d.slug} d={d} />
+                ))}
+                {gems.length === 2 ? <View style={{ flex: 1 }} /> : null}
+              </View>
+            ) : null}
+          </Reveal>
         </Pad>
-        <Carousel>
-          {gems.map((d) => (
-            <MiniCard key={d.slug} d={d} />
-          ))}
-        </Carousel>
-      </View>
+      ) : null}
 
       {/* 09 Nearby */}
-      <Pad gap={12}>
-        <SectionHeader
-          title={t('কাছাকাছি')}
-          subtitle={lang === 'bn' ? `${t(demoUser.location)} থেকে ৬০ কিমির মধ্যে` : 'Within 60 km of Mirpur, Dhaka'}
-          onSeeAll={() => router.navigate('/explore')}
-        />
-        {nearby.map(({ d, km }) => (
-          <NearbyRow key={d.slug} d={d} km={km} />
-        ))}
+      <Pad>
+        <Reveal style={{ gap: 12 }}>
+          <SectionHeader
+            title={t('কাছাকাছি')}
+            subtitle={
+              within.length
+                ? lang === 'bn'
+                  ? `${loc.place ?? 'ঢাকা'} থেকে ${n(60)} কিমির মধ্যে`
+                  : `Within 60 km of ${loc.place ?? 'Dhaka'}`
+                : t('আপনার সবচেয়ে কাছে')
+            }
+            onSeeAll={() => explore({ sort: 'near' })}
+          />
+          {nearby.map(({ d, km: k }) => (
+            <NearbyRow key={d.slug} d={d} km={k} />
+          ))}
+        </Reveal>
       </Pad>
 
       {/* 10 Upcoming holiday */}
-      <Pad gap={12}>
-        <SectionHeader title={t('আসছে ছুটি')} />
-        <HolidayCard />
-      </Pad>
+      {holiday ? (
+        <Pad>
+          <Reveal style={{ gap: 14 }}>
+            <SectionHeader title={t('আসছে ছুটি')} link={t('ক্যালেন্ডার')} onSeeAll={() => explore({ season: '1' })} />
+            <HolidayCard plan={holiday} ideas={all.filter((d) => isInSeason(d)).length} onIdeas={() => explore({ season: '1' })} />
+          </Reveal>
+        </Pad>
+      ) : null}
 
       {/* 11 Community */}
-      <Pad gap={12}>
-        <SectionHeader title={t('কমিউনিটি')} subtitle={t('ভ্রমণকারীদের সাম্প্রতিক পোস্ট')} />
-        <CommunityCard />
+      <Pad>
+        <Reveal style={{ gap: 14 }}>
+          <SectionHeader title={t('কমিউনিটি')} subtitle={t('ভ্রমণকারীদের সাম্প্রতিক পোস্ট')} onSeeAll={() => router.push('/community' as Href)} />
+          {community[0] ? <CommunityCard post={community[0]} /> : <CommunityEmpty onPress={() => router.push('/community' as Href)} />}
+        </Reveal>
       </Pad>
 
       {/* 12 Your next trip */}
-      <Pad gap={14}>
-        <SectionHeader title={t('আপনার পরবর্তী ট্রিপ')} />
-        <NextTripCard />
+      <Pad>
+        <Reveal style={{ gap: 14 }}>
+          <SectionHeader title={t('আপনার পরবর্তী ট্রিপ')} link={t('বিস্তারিত')} onSeeAll={() => router.navigate('/trips')} />
+          <NextTripCard />
+        </Reveal>
       </Pad>
     </TabScreen>
-  );
-}
-
-function QuickAction({
-  icon: Icon,
-  title,
-  sub,
-  bg,
-  fg = colors.ink,
-  onPress,
-}: {
-  icon: LucideIcon;
-  title: string;
-  sub: string;
-  bg: string;
-  fg?: string;
-  onPress?: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => ({
-        flexBasis: '47%',
-        flexGrow: 1,
-        minHeight: 112,
-        borderRadius: radius.lg,
-        backgroundColor: bg,
-        borderWidth: bg === colors.white ? 2 : 0,
-        borderColor: colors.border,
-        padding: 16,
-        justifyContent: 'space-between',
-        transform: [{ scale: pressed ? 0.97 : 1 }],
-      })}
-    >
-      <Icon size={26} color={fg} strokeWidth={2} />
-      <View>
-        <Txt size={16} weight={700} color={fg}>
-          {title}
-        </Txt>
-        <Txt size={12} color={fg} style={{ opacity: 0.8 }}>
-          {sub}
-        </Txt>
-      </View>
-    </Pressable>
   );
 }

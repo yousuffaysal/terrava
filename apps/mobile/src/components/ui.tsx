@@ -4,8 +4,8 @@
  */
 import { Image } from 'expo-image';
 import type { LucideIcon } from 'lucide-react-native';
-import type { ComponentType, ReactNode } from 'react';
-import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { useState, type ComponentType, type ReactNode } from 'react';
+import { Animated, Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useT } from '@/i18n';
 import { colors, radius, size } from '@/theme/tokens';
@@ -136,32 +136,31 @@ export function SectionHeader({
   title,
   subtitle,
   onSeeAll,
+  link,
 }: {
   title: string;
   subtitle?: string;
   onSeeAll?: () => void;
+  /** Link text (already translated); defaults to "সব দেখুন". */
+  link?: string;
 }) {
   const { t } = useT();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
-      <View style={{ flex: 1 }}>
-        <Txt size={22} weight={700}>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <Txt size={23} weight={700}>
           {title}
         </Txt>
         {subtitle ? (
-          <Txt size={14} color={colors.text3}>
+          <Txt size={15} color={colors.text2}>
             {subtitle}
           </Txt>
         ) : null}
       </View>
       {onSeeAll ? (
-        <Pressable onPress={onSeeAll} accessibilityRole="link" hitSlop={10}>
-          <Txt
-            size={14}
-            weight={600}
-            style={{ borderBottomWidth: 3, borderBottomColor: colors.lime, paddingBottom: 1 }}
-          >
-            {t('সব দেখুন')}
+        <Pressable onPress={onSeeAll} accessibilityRole="link" hitSlop={10} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+          <Txt size={15} weight={600} numberOfLines={1} style={{ borderBottomWidth: 2.5, borderBottomColor: colors.lime, paddingBottom: 1 }}>
+            {link ?? t('সব দেখুন')}
           </Txt>
         </Pressable>
       ) : null}
@@ -246,6 +245,64 @@ export const BUTTON_TONES = {
   red: { face: colors.red, base: '#A92F33', text: colors.white },
 } as const;
 
+/**
+ * A surface standing on a darker "ledge" (the design's `box-shadow: 0 Npx 0`).
+ * On press the face springs down onto its base; native driver, so it stays at 60fps.
+ */
+export function Raised({
+  face,
+  base,
+  depth = 5,
+  radius: r = 24,
+  onPress,
+  disabled,
+  label,
+  role = 'button',
+  style,
+  faceStyle,
+  children,
+}: {
+  face: string;
+  base: string;
+  depth?: number;
+  radius?: number;
+  onPress?: () => void;
+  disabled?: boolean;
+  /** Accessibility label (already translated). */
+  label?: string;
+  role?: 'button' | 'link' | 'none';
+  style?: StyleProp<ViewStyle>;
+  faceStyle?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const [press] = useState(() => new Animated.Value(0));
+  const to = (v: number) =>
+    Animated.spring(press, { toValue: v, useNativeDriver: true, speed: 40, bounciness: v ? 0 : 8 }).start();
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={onPress ? () => to(1) : undefined}
+      onPressOut={onPress ? () => to(0) : undefined}
+      disabled={disabled}
+      accessibilityRole={onPress ? role : undefined}
+      accessibilityLabel={label}
+      accessibilityState={disabled ? { disabled } : undefined}
+      style={[{ paddingBottom: depth, opacity: disabled ? 0.55 : 1 }, style]}
+    >
+      <View style={{ position: 'absolute', left: 0, right: 0, top: depth, bottom: 0, borderRadius: r, backgroundColor: base }} />
+      <Animated.View
+        style={[
+          { borderRadius: r, backgroundColor: face },
+          faceStyle,
+          { transform: [{ translateY: press.interpolate({ inputRange: [0, 1], outputRange: [0, Math.max(0, depth - 2)] }) }] },
+        ]}
+      >
+        {children}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 export function Button3D({
   label,
   onPress,
@@ -273,44 +330,25 @@ export function Button3D({
 }) {
   const c = BUTTON_TONES[tone];
   return (
-    <Pressable
+    <Raised
+      face={c.face}
+      base={c.base}
+      depth={depth}
+      radius={r}
       onPress={onPress}
       disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      style={[{ height: height + depth, opacity: disabled ? 0.55 : 1 }, style]}
+      label={label}
+      style={style}
+      faceStyle={{ height, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16 }}
     >
-      {({ pressed }) => (
+      {busy ?? (
         <>
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height, borderRadius: r, backgroundColor: c.base }} />
-          <View
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: pressed ? depth - 2 : 0,
-              height,
-              borderRadius: r,
-              backgroundColor: c.face,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 10,
-              paddingHorizontal: 16,
-            }}
-          >
-            {busy ?? (
-              <>
-                {Icon ? <Icon size={22} color={c.text} strokeWidth={2.3} /> : null}
-                <Txt size={fontSize} weight={700} color={c.text} numberOfLines={1}>
-                  {label}
-                </Txt>
-              </>
-            )}
-          </View>
+          {Icon ? <Icon size={22} color={c.text} strokeWidth={2.3} /> : null}
+          <Txt size={fontSize} weight={700} color={c.text} numberOfLines={1} style={{ flexShrink: 1 }}>
+            {label}
+          </Txt>
         </>
       )}
-    </Pressable>
+    </Raised>
   );
 }

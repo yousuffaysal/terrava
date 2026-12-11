@@ -45,6 +45,12 @@
           "organization": "foxmen-studio",
           "note": "Use SENTRY_AUTH_TOKEN env to authenticate with Sentry."
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TERRAVA uses your location to show nearby places and safety alerts, and to send your position with an SOS."
+        }
       ]
     ],
     "scheme": "terrava",

@@ -171,6 +171,65 @@ do $$ begin
   if not public.claim_ai_quota('trip_plan') then raise exception 'FAIL A blocked by B''s quota'; end if;
 end $$;
 
+-- ── Community, trusted contacts, SOS, assistant (migration 5) ──
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+insert into public.community_posts (id, author_id, body, status, confirm_count)
+values ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'Road dry to Ruilui', 'verified', 99);
+insert into public.emergency_contacts (user_id, name, phone) values ('00000000-0000-0000-0000-00000000000a', 'Ma', '+8801700000000');
+insert into public.sos_events (id, user_id, lat, lng) values ('30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 23.38, 92.29);
+do $$ declare n int; begin
+  if (select status from public.community_posts where id = '20000000-0000-0000-0000-000000000001') <> 'pending'
+  then raise exception 'FAIL author set their own post status'; end if;
+  if (select confirm_count from public.community_posts where id = '20000000-0000-0000-0000-000000000001') <> 0
+  then raise exception 'FAIL author set their own confirm count'; end if;
+  begin
+    update public.community_posts set status = 'verified' where id = '20000000-0000-0000-0000-000000000001';
+    raise exception 'FAIL author verified own post';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  begin
+    insert into public.community_reactions (post_id, user_id, kind) values ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'confirm');
+    raise exception 'FAIL author confirmed own post';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.sos_events (user_id, lat, lng) values ('00000000-0000-0000-0000-00000000000b', 1, 1);
+    raise exception 'FAIL A sent SOS as B';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+insert into public.community_reactions (post_id, user_id, kind) values
+  ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'confirm'),
+  ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'like');
+do $$ declare n int; begin
+  if (select confirm_count from public.community_posts where id = '20000000-0000-0000-0000-000000000001') <> 1
+  then raise exception 'FAIL confirm count not synced'; end if;
+  if (select like_count from public.community_posts where id = '20000000-0000-0000-0000-000000000001') <> 1
+  then raise exception 'FAIL like count not synced'; end if;
+  if (select count(*) from public.community_feed(10)) < 1 then raise exception 'FAIL B cannot read community feed'; end if;
+  if exists (select 1 from public.emergency_contacts) then raise exception 'FAIL B can read A''s trusted contacts'; end if;
+  if exists (select 1 from public.sos_events) then raise exception 'FAIL B can read A''s SOS (no shared trip)'; end if;
+  update public.community_posts set body = 'hacked' where id = '20000000-0000-0000-0000-000000000001';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL B edited A''s post'; end if;
+  update public.sos_events set status = 'cancelled';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL B cancelled A''s SOS'; end if;
+  begin
+    insert into public.assistant_messages (user_id, role, content) values ('00000000-0000-0000-0000-00000000000b', 'user', 'hi');
+    raise exception 'FAIL user wrote assistant history directly';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.safety_alerts (severity, title_bn, title_en, source) values ('alert', 'x', 'x', 'x');
+    raise exception 'FAIL non-admin published a safety alert';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
 -- ── Anonymous: reads published destinations only ──
 reset role;
 set local role anon;
@@ -178,6 +237,8 @@ set local request.jwt.claims = '{"role":"anon"}';
 do $$ begin
   if (select count(*) from public.destination_cards) = 0 then raise exception 'FAIL anon cannot read published destinations'; end if;
   if exists (select 1 from public.profiles) then raise exception 'FAIL anon can read profiles'; end if;
+  if exists (select 1 from public.community_posts) then raise exception 'FAIL anon can read raw community posts'; end if;
+  if (select count(*) from public.holidays) = 0 then raise exception 'FAIL anon cannot read holidays'; end if;
   begin
     perform public.create_planned_trip('{"title":"x"}', '[]', '[]');
     raise exception 'FAIL anon could call create_planned_trip';

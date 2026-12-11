@@ -9,7 +9,7 @@ export const destinationImages: Record<string, ImageSource> = {
   nilgiri: require('../../assets/slots/home-rec-1.webp'),
   'sajek-valley': require('../../assets/slots/s1-hero.webp'),
   lawachara: require('../../assets/slots/home-rec-3.webp'),
-  sreemangal: require('../../assets/hero/sylhet.png'),
+  sreemangal: require('../../assets/hero/sylhet.webp'),
   kuakata: require('../../assets/slots/home-m-2.webp'),
   'tanguar-haor': require('../../assets/slots/home-m-3.webp'),
   'saint-martin': require('../../assets/hero/saint-martin.webp'),

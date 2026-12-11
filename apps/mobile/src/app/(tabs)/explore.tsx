@@ -1,46 +1,84 @@
-/** S05 Explore: search, category chips, List / Map / By-season, numbered pins linked to results. */
-import { Search, SlidersHorizontal, X } from 'lucide-react-native';
+/**
+ * S05 Explore, as in `TERRAVA App v3.dc.html`: search + filter button,
+ * List / Map / By season, a real map with numbered pins linked to the rows.
+ * Accepts params from Home: q, category, sort=near, season=1, gems=1.
+ */
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BdMap } from '@/components/BdMap';
 import { DestinationRow } from '@/components/DestinationRow';
+import { CheckIcon, CloseIcon, FilterIcon, HillsIcon, HistoryIcon, IslandIcon, NatureIcon, SearchIcon, SeaIcon, TeaIcon } from '@/components/icons';
+import { Reveal } from '@/components/Reveal';
 import { Pad, TabScreen } from '@/components/Screen';
+import { TileMap } from '@/components/TileMap';
 import { Txt } from '@/components/Txt';
-import { Chip } from '@/components/ui';
-import { categories, demoUser } from '@/data/demo';
+import { Button3D, Raised } from '@/components/ui';
 import { useT } from '@/i18n';
 import { distanceKm, isInSeason, useDestinations } from '@/services/destinations';
+import { useMyLocation } from '@/services/location';
 import { uiFont } from '@/theme/fonts';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 
-type View_ = 'list' | 'map';
+type Mode = 'list' | 'map' | 'season';
+
+const CATEGORIES = [
+  { key: 'hills', label: 'পাহাড়', tint: '#EAF5C3', icon: HillsIcon },
+  { key: 'sea', label: 'সমুদ্র', tint: '#DCEEFA', icon: SeaIcon },
+  { key: 'nature', label: 'প্রকৃতি', tint: '#DDF2E3', icon: NatureIcon },
+  { key: 'history', label: 'ইতিহাস', tint: '#F6E7CF', icon: HistoryIcon },
+  { key: 'tea', label: 'চা-বাগান', tint: '#EAF5C3', icon: TeaIcon },
+  { key: 'islands', label: 'দ্বীপ', tint: '#DCEEFA', icon: IslandIcon },
+] as const;
+
+type Params = { q?: string; category?: string; sort?: string; season?: string; gems?: string };
 
 export default function Explore() {
   const { t, n, lang } = useT();
+  const params = useLocalSearchParams<Params>();
   const { data } = useDestinations();
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<string | null>(null);
-  const [mode, setMode] = useState<View_>('map');
-  const [seasonOnly, setSeasonOnly] = useState(false);
+  const loc = useMyLocation();
+  const startMode = (p: Params): Mode => (p.season === '1' ? 'season' : p.sort === 'near' || p.q || p.category ? 'list' : 'map');
+  const [query, setQuery] = useState(params.q ?? '');
+  const [category, setCategory] = useState<string | null>(params.category ?? null);
+  const [gemsOnly, setGemsOnly] = useState(params.gems === '1');
+  const [mode, setMode] = useState<Mode>(startMode(params));
   const [focused, setFocused] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(0); // >0 = open; bumping it remounts the sheet with current filters
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  // Home links set the starting filters; follow them when they change.
+  const paramKey = [params.q, params.category, params.gems, params.season, params.sort].join('|');
+  const [seenKey, setSeenKey] = useState(paramKey);
+  if (seenKey !== paramKey) {
+    setSeenKey(paramKey);
+    setQuery(params.q ?? '');
+    setCategory(params.category ?? null);
+    setGemsOnly(params.gems === '1');
+    setMode(startMode(params));
+  }
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (data?.items ?? [])
       .filter((d) => {
-      if (category && !d.categories.includes(category)) return false;
-      if (seasonOnly && !isInSeason(d)) return false;
-      if (!q) return true;
+        if (category && !d.categories.includes(category)) return false;
+        if (gemsOnly && !d.hiddenGem) return false;
+        if (mode === 'season' && !isInSeason(d)) return false;
+        if (!q) return true;
         return [d.name.bn, d.name.en, d.region?.bn, d.region?.en].some((s) => s?.toLowerCase().includes(q));
       })
-      .sort((a, b) => distanceKm(demoUser.coords, a) - distanceKm(demoUser.coords, b)); // nearest first
-  }, [data, query, category, seasonOnly]);
+      .sort((a, b) => distanceKm(loc.coords, a) - distanceKm(loc.coords, b)); // nearest first
+  }, [data, query, category, gemsOnly, mode, loc.coords]);
+
+  const active = (category ? 1 : 0) + (gemsOnly ? 1 : 0);
+  const mapped = results.slice(0, 9);
 
   return (
-    <TabScreen>
-      <Pad gap={18}>
-        <Txt size={34} weight={800}>
+    <TabScreen gap={16}>
+      <Pad gap={16}>
+        <Txt size={34} weight={700}>
           {t('এক্সপ্লোর')}
         </Txt>
 
@@ -48,118 +86,301 @@ export default function Explore() {
           <View
             style={{
               flex: 1,
+              height: 58,
               flexDirection: 'row',
               alignItems: 'center',
               gap: 10,
-              height: 60,
-              paddingHorizontal: 18,
+              paddingHorizontal: 16,
               backgroundColor: colors.white,
-              borderRadius: radius.lg,
+              borderRadius: 20,
               borderWidth: 2,
               borderBottomWidth: 5,
               borderColor: colors.ink,
             }}
           >
-            <Search size={20} color={colors.ink} />
+            <SearchIcon size={22} color={colors.ink} strokeWidth={2.3} />
             <TextInput
               value={query}
               onChangeText={setQuery}
               placeholder={t('গন্তব্য খুঁজুন')}
-              placeholderTextColor={colors.text4}
+              placeholderTextColor={colors.text3}
               returnKeyType="search"
-              style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 600), color: colors.ink }}
+              style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 600), color: colors.ink, paddingVertical: 0 }}
               accessibilityLabel={t('গন্তব্য খুঁজুন')}
             />
             {query ? (
               <Pressable onPress={() => setQuery('')} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('মুছুন')}>
-                <X size={18} color={colors.text3} />
+                <CloseIcon size={18} color={colors.text3} strokeWidth={2.4} />
               </Pressable>
             ) : null}
           </View>
-          <View
-            style={{
-              width: 60,
-              height: 60,
-              borderRadius: radius.lg,
-              backgroundColor: colors.ink,
-              alignItems: 'center',
-              justifyContent: 'center',
+          <Raised
+            face={colors.ink}
+            base="#000000"
+            depth={5}
+            radius={20}
+            onPress={() => {
+              setSheet((k) => k + 1);
+              setFiltersOpen(true);
             }}
-            accessibilityElementsHidden
+            label={t('ফিল্টার')}
+            faceStyle={{ width: 58, height: 53, alignItems: 'center', justifyContent: 'center' }}
           >
-            <SlidersHorizontal size={22} color={colors.lime} />
-          </View>
+            <FilterIcon size={22} color={colors.lime} strokeWidth={2.4} />
+            {active ? (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: -4,
+                  right: -4,
+                  minWidth: 20,
+                  height: 20,
+                  borderRadius: 10,
+                  backgroundColor: colors.lime,
+                  borderWidth: 2,
+                  borderColor: colors.paper,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Txt size={11} weight={700} style={{ lineHeight: 14 }}>
+                  {n(active)}
+                </Txt>
+              </View>
+            ) : null}
+          </Raised>
         </View>
-      </Pad>
 
-      <View style={{ gap: 12, marginTop: -12 }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.screenX, gap: 8 }}>
-          <Chip label={t('সব')} active={!category} onPress={() => setCategory(null)} />
-          {categories.map((c) => (
-            <Chip key={c.key} label={t(c.label)} active={category === c.key} onPress={() => setCategory(category === c.key ? null : c.key)} />
-          ))}
-        </ScrollView>
-        <Pad>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Toggle label={t('তালিকা')} active={mode === 'list'} onPress={() => setMode('list')} />
-            <Toggle label={t('মানচিত্র')} active={mode === 'map'} onPress={() => setMode('map')} />
-            <Toggle label={t('ঋতু অনুযায়ী')} active={seasonOnly} onPress={() => setSeasonOnly((v) => !v)} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Segment label={t('তালিকা')} active={mode === 'list'} onPress={() => setMode('list')} />
+          <Segment label={t('মানচিত্র')} active={mode === 'map'} onPress={() => setMode('map')} />
+          <Segment label={t('ঋতু অনুযায়ী')} active={mode === 'season'} onPress={() => setMode('season')} />
+        </View>
+
+        {category || gemsOnly ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {category ? (
+              <ActiveFilter label={t(CATEGORIES.find((c) => c.key === category)?.label ?? category)} onClear={() => setCategory(null)} />
+            ) : null}
+            {gemsOnly ? <ActiveFilter label={t('লুকানো রত্ন')} onClear={() => setGemsOnly(false)} /> : null}
           </View>
-        </Pad>
-      </View>
+        ) : null}
 
-      <Pad gap={12}>
         {mode === 'map' ? (
-          <BdMap
-            height={340}
-            pins={results.map((d) => ({ key: d.slug, lat: d.lat, lng: d.lng, label: d.name[lang], highlight: focused === d.slug }))}
-            onPinPress={(slug) => setFocused(slug === focused ? null : slug)}
+          <TileMap
+            height={186}
+            points={mapped.map((d, i) => ({ key: d.slug, lat: d.lat, lng: d.lng, label: n(i + 1), tone: focused === d.slug || (!focused && i === 0) ? 'teal' : 'ink' }))}
+            onPointPress={(slug) => setFocused(slug === focused ? null : slug)}
           />
         ) : null}
 
-        <Txt size={13} weight={600} color={colors.text3}>
-          {lang === 'bn' ? `${n(results.length)}টি জায়গা` : `${results.length} places`}
-        </Txt>
+        {mode === 'season' ? (
+          <Txt size={15} color={colors.text2}>
+            {t('এই সময়ে যাওয়ার সেরা জায়গা')}
+          </Txt>
+        ) : null}
+      </Pad>
 
+      <Pad gap={12}>
         {results.length === 0 ? (
-          <View style={{ padding: 24, borderRadius: radius.lg, backgroundColor: colors.white, alignItems: 'center', gap: 6 }}>
-            <Txt size={16} weight={700}>
+          <View style={{ padding: 24, borderRadius: 24, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, alignItems: 'center', gap: 6 }}>
+            <Txt size={17} weight={700}>
               {t('কিছু পাওয়া যায়নি')}
             </Txt>
-            <Txt size={14} color={colors.text3} align="center">
+            <Txt size={15} color={colors.text2} align="center">
               {t('অন্য নাম বা ক্যাটাগরি দিয়ে খুঁজুন')}
             </Txt>
           </View>
         ) : (
           results.map((d, i) => (
-            <DestinationRow key={d.slug} d={d} index={mode === 'map' ? i : undefined} highlight={focused === d.slug} />
+            <Reveal key={d.slug} delay={Math.min(i, 3) * 60}>
+              <DestinationRow d={d} index={mode === 'map' && i < mapped.length ? i : undefined} highlight={focused === d.slug} />
+            </Reveal>
           ))
         )}
       </Pad>
+
+      <FilterSheet
+        key={sheet}
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        category={category}
+        gemsOnly={gemsOnly}
+        count={(c, g) =>
+          (data?.items ?? []).filter((d) => (!c || d.categories.includes(c)) && (!g || d.hiddenGem)).length
+        }
+        onApply={(c, g) => {
+          setCategory(c);
+          setGemsOnly(g);
+          setFiltersOpen(false);
+        }}
+      />
     </TabScreen>
   );
 }
 
-function Toggle({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+function Segment({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  if (active) {
+    return (
+      <Raised face={colors.teal} base={colors.deepGreen} depth={3} radius={14} onPress={onPress} label={label} faceStyle={{ height: 44, paddingHorizontal: 14, justifyContent: 'center' }}>
+        <Txt size={16} weight={600} color={colors.limeBright} numberOfLines={1}>
+          {label}
+        </Txt>
+      </Raised>
+    );
+  }
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      style={{
-        minHeight: 48,
-        paddingHorizontal: 18,
+      accessibilityState={{ selected: false }}
+      style={({ pressed }) => ({
+        height: 44,
+        paddingHorizontal: 14,
         justifyContent: 'center',
-        borderRadius: 18,
-        backgroundColor: active ? colors.teal : colors.white,
+        borderRadius: 14,
+        backgroundColor: colors.white,
         borderWidth: 2,
-        borderBottomWidth: active ? 5 : 2,
-        borderColor: active ? colors.deepGreen : colors.border,
-      }}
+        borderColor: colors.border,
+        transform: [{ scale: pressed ? 0.96 : 1 }],
+      })}
     >
-      <Txt size={16} weight={700} color={active ? colors.limeBright : colors.ink}>
+      <Txt size={16} weight={600} numberOfLines={1}>
         {label}
       </Txt>
     </Pressable>
+  );
+}
+
+function ActiveFilter({ label, onClear }: { label: string; onClear: () => void }) {
+  const { t } = useT();
+  return (
+    <Pressable
+      onPress={onClear}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, ${t('মুছুন')}`}
+      style={{ height: 36, paddingLeft: 14, paddingRight: 10, borderRadius: 18, backgroundColor: colors.limeTint, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+    >
+      <Txt size={15} weight={600}>
+        {label}
+      </Txt>
+      <CloseIcon size={16} color={colors.ink} strokeWidth={2.4} />
+    </Pressable>
+  );
+}
+
+function FilterSheet({
+  open,
+  onClose,
+  category,
+  gemsOnly,
+  count,
+  onApply,
+}: {
+  open: boolean;
+  onClose: () => void;
+  category: string | null;
+  gemsOnly: boolean;
+  count: (category: string | null, gems: boolean) => number;
+  onApply: (category: string | null, gems: boolean) => void;
+}) {
+  const { t, n, lang } = useT();
+  const insets = useSafeAreaInsets();
+  const [c, setC] = useState(category);
+  const [g, setG] = useState(gemsOnly);
+  const total = count(c, g);
+
+  return (
+    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(20,21,24,0.4)' }} accessibilityLabel={t('বন্ধ করুন')} />
+      <View style={{ backgroundColor: colors.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 10, paddingHorizontal: 20, paddingBottom: insets.bottom + 16, gap: 18 }}>
+        <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#D3D0C6' }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Txt size={23} weight={700}>
+            {t('ফিল্টার')}
+          </Txt>
+          <Pressable
+            onPress={() => {
+              setC(null);
+              setG(false);
+            }}
+            hitSlop={10}
+            accessibilityRole="button"
+          >
+            <Txt size={15} weight={600} style={{ borderBottomWidth: 2.5, borderBottomColor: colors.lime }}>
+              {t('সব মুছুন')}
+            </Txt>
+          </Pressable>
+        </View>
+        <Txt size={16} weight={700}>
+          {t('ক্যাটাগরি')}
+        </Txt>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }} style={{ marginHorizontal: -20 }}>
+          <View style={{ width: 10 }} />
+          {CATEGORIES.map((x) => {
+            const on = c === x.key;
+            const I = x.icon;
+            return (
+              <Pressable
+                key={x.key}
+                onPress={() => setC(on ? null : x.key)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                style={{ width: 78, alignItems: 'center', gap: 8 }}
+              >
+                <View
+                  style={{
+                    width: 72,
+                    height: 72,
+                    borderRadius: 24,
+                    backgroundColor: on ? '#EEF7C9' : x.tint,
+                    borderWidth: on ? 2 : 0,
+                    borderColor: colors.limeDark,
+                    borderBottomWidth: on ? 5 : 5,
+                    borderBottomColor: on ? colors.limeDark : 'rgba(20,21,24,0.08)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <I size={30} color={colors.ink} strokeWidth={2} />
+                  {on ? (
+                    <View style={{ position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+                      <CheckIcon size={14} color={colors.lime} strokeWidth={3} />
+                    </View>
+                  ) : null}
+                </View>
+                <Txt size={15} weight={600} numberOfLines={1}>
+                  {t(x.label)}
+                </Txt>
+              </Pressable>
+            );
+          })}
+          <View style={{ width: 10 }} />
+        </ScrollView>
+        <Pressable
+          onPress={() => setG(!g)}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: g }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 20, borderWidth: 2, borderColor: colors.border, padding: 14 }}
+        >
+          <View style={{ flex: 1 }}>
+            <Txt size={17} weight={700}>
+              {t('লুকানো রত্ন')}
+            </Txt>
+            <Txt size={14.5} color={colors.text2}>
+              {t('কম ভিড়, বেশি সৌন্দর্য')}
+            </Txt>
+          </View>
+          <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: g ? colors.teal : '#D3D0C6', alignItems: g ? 'flex-end' : 'flex-start' }}>
+            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: g ? colors.limeBright : colors.white }} />
+          </View>
+        </Pressable>
+        <Button3D
+          label={lang === 'bn' ? `${n(total)}টি জায়গা দেখুন` : `Show ${total} places`}
+          onPress={() => onApply(c, g)}
+          disabled={total === 0}
+        />
+      </View>
+    </Modal>
   );
 }
