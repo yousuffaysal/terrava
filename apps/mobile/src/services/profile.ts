@@ -5,6 +5,7 @@
  * which only the owner can read.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as ImagePicker from 'expo-image-picker';
 
 import type { AvatarRef } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
@@ -214,3 +215,53 @@ export function useSaveProfile() {
 
 /** First word of the display name ("Ayesha Rahman" → "Ayesha"). */
 export const firstName = (name: string | undefined) => name?.trim().split(/\s+/)[0] ?? '';
+
+export type PickedPhoto = { uri: string; mime: string; base64: string | null };
+
+/**
+ * Opens the gallery or camera with a square crop. Resolves to null when the
+ * traveller cancels; throws ProfileError('upload') for a refused camera or a file over 5 MB.
+ */
+export async function pickPhoto(camera: boolean): Promise<PickedPhoto | null> {
+  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6, allowsEditing: true, aspect: [1, 1], base64: true };
+  if (camera) {
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) throw new ProfileError('upload');
+  }
+  const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+  const a = res.canceled ? null : res.assets?.[0];
+  if (!a) return null;
+  if (a.fileSize && a.fileSize > 5 * 1024 * 1024) throw new ProfileError('upload');
+  // Edited picks are JPEG on both platforms.
+  const mime = a.mimeType && /png|webp/.test(a.mimeType) ? a.mimeType : 'image/jpeg';
+  return { uri: a.uri, mime, base64: a.base64 ?? null };
+}
+
+/** Uploads a picked photo and makes it the profile picture straight away. */
+export function useSetPhoto() {
+  const session = useSession();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (photo: PickedPhoto) => {
+      const uid = session?.user.id;
+      if (!uid) throw new ProfileError('save');
+      const old = (qc.getQueryData(['profile', uid]) as Profile | null | undefined)?.avatar;
+      let path: string;
+      try {
+        path = await uploadAvatar(uid, photo.uri, photo.mime, photo.base64);
+      } catch {
+        throw new ProfileError('upload');
+      }
+      const { error } = await supabase.from('profiles').update({ avatar_path: path }).eq('id', uid);
+      if (error) throw new ProfileError('save');
+      if (old && old !== path && old.startsWith(`${uid}/`)) void supabase.storage.from('avatars').remove([old]);
+      // Show it at once, then refetch.
+      qc.setQueryData(['profile', uid], (p: Profile | null | undefined) => (p ? { ...p, avatar: path } : p));
+      return path;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['profile'] });
+      void qc.invalidateQueries({ queryKey: ['group'] });
+    },
+  });
+}

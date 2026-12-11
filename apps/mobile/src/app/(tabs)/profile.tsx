@@ -7,7 +7,7 @@
 import { router, type Href } from 'expo-router';
 import { Languages, LogIn, LogOut, SlidersHorizontal } from 'lucide-react-native';
 import { useState, type ComponentType, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, Share, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -21,6 +21,7 @@ import {
   GlobeIcon,
   HillsIcon,
   HistoryIcon,
+  ImageIcon,
   IslandIcon,
   MapFoldIcon,
   PencilIcon,
@@ -39,7 +40,7 @@ import { signOut, useSession } from '@/services/auth';
 import { photoOf, useDestinations, type Destination } from '@/services/destinations';
 import { useMyLocation } from '@/services/location';
 import { badges, passportStats, useActivityCounts, useDistricts, useVisits, type Badge, type BadgeKey, type PassportStats } from '@/services/passport';
-import { THEMES, TRAVEL_STYLES, useProfile, type Profile as ProfileRow, type ThemeKey } from '@/services/profile';
+import { THEMES, TRAVEL_STYLES, pickPhoto, useProfile, useSetPhoto, type Profile as ProfileRow, type ThemeKey } from '@/services/profile';
 import { useSavedIds } from '@/services/saved';
 import { colors, radius } from '@/theme/tokens';
 
@@ -222,6 +223,24 @@ export default function Profile() {
 
 function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: ProfileRow | null | undefined; subtitle: string; onEdit: () => void; onShare: () => void }) {
   const { t, lang } = useT();
+  const setPhoto = useSetPhoto();
+  const [photoSheet, setPhotoSheet] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [photoErr, setPhotoErr] = useState(false);
+  const choose = async (camera: boolean) => {
+    setPhotoSheet(false);
+    setPhotoErr(false);
+    try {
+      const picked = await pickPhoto(camera);
+      if (!picked) return;
+      setPreview(picked.uri);
+      await setPhoto.mutateAsync(picked);
+    } catch {
+      setPhotoErr(true);
+    } finally {
+      setPreview(null);
+    }
+  };
   const th = THEMES[profile?.theme ?? 'lime'];
   const style = TRAVEL_STYLES.find((s) => s.key === profile?.travelStyle);
   const chips = [style ? `${style.emoji} ${t(style.label)}` : null, profile?.dreamDestination ? `✨ ${lang === 'bn' ? 'স্বপ্ন' : 'Dream'}: ${profile.dreamDestination}` : null].filter(
@@ -252,8 +271,13 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
         </View>
         <View style={{ paddingHorizontal: 18, paddingBottom: 18 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: -48 }}>
-            <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={t('ছবি বদলান')}>
-              <Avatar id={profile?.avatar ?? 'av-1'} diameter={96} ring={colors.white} />
+            <Pressable onPress={() => setPhotoSheet(true)} accessibilityRole="button" accessibilityLabel={t('ছবি বদলান')}>
+              <Avatar id={preview ?? profile?.avatar ?? 'av-1'} diameter={96} ring={colors.white} />
+              {setPhoto.isPending ? (
+                <View style={{ position: 'absolute', inset: 0, borderRadius: 48, backgroundColor: 'rgba(20,21,24,0.45)', alignItems: 'center', justifyContent: 'center' }}>
+                  <ActivityIndicator color={colors.lime} />
+                </View>
+              ) : null}
               <View
                 style={{
                   position: 'absolute',
@@ -307,10 +331,28 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
               </Txt>
             ) : null}
           </View>
-          {profile?.bio ? (
-            <Txt size={15.5} color={colors.text2} style={{ marginTop: 10 }}>
-              {profile.bio}
+          {photoErr ? (
+            <Txt size={13.5} weight={600} color={colors.red} style={{ marginTop: 8 }}>
+              {t('ছবি আপলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')}
             </Txt>
+          ) : null}
+          {profile?.bio ? (
+            <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={t('নিজের সম্পর্কে')}>
+              <Txt size={15.5} color={colors.text2} style={{ marginTop: 10 }}>
+                {profile.bio}
+              </Txt>
+            </Pressable>
+          ) : profile ? (
+            <Pressable
+              onPress={onEdit}
+              accessibilityRole="button"
+              style={{ marginTop: 12, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 38, borderRadius: 19, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.borderStrong }}
+            >
+              <PencilIcon size={14} color={colors.text2} strokeWidth={2.3} />
+              <Txt size={14.5} weight={600} color={colors.text2}>
+                {t('নিজের সম্পর্কে কিছু লিখুন')}
+              </Txt>
+            </Pressable>
           ) : null}
           {chips.length ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
@@ -325,6 +367,21 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
           ) : null}
         </View>
       </View>
+      <Modal visible={photoSheet} transparent animationType="fade" onRequestClose={() => setPhotoSheet(false)}>
+        <Pressable onPress={() => setPhotoSheet(false)} style={{ flex: 1, backgroundColor: 'rgba(20,21,24,0.45)', justifyContent: 'flex-end', padding: 16 }}>
+          <View style={{ backgroundColor: colors.paper, borderRadius: 28, padding: 16, gap: 10, marginBottom: 20 }}>
+            <Txt size={19} weight={800} style={{ paddingHorizontal: 4 }}>
+              {t('প্রোফাইলের ছবি')}
+            </Txt>
+            <Button3D label={t('গ্যালারি থেকে বাছুন')} icon={ImageIcon} tone="ink" onPress={() => void choose(false)} />
+            {Platform.OS !== 'web' ? <Button3D label={t('ক্যামেরায় তুলুন')} icon={CameraIcon} tone="white" onPress={() => void choose(true)} /> : null}
+            <Button3D label={t('অবতার বা অন্য কিছু বদলান')} tone="white" onPress={() => {
+              setPhotoSheet(false);
+              onEdit();
+            }} />
+          </View>
+        </Pressable>
+      </Modal>
       {profile && (profile.nameFromEmail || !profile.bio || profile.avatar === 'av-1') ? (
         <Pressable
           onPress={onEdit}

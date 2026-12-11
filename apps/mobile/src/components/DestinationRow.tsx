@@ -21,7 +21,18 @@ const TONE: Record<Destination['condition']['level'], string> = {
 };
 
 /** Explore result row (S05): photo, name, region · distance, live condition, bookmark. */
-export function DestinationRow({ d, index, highlight }: { d: Destination; index?: number; highlight?: boolean }) {
+export function DestinationRow({
+  d,
+  index,
+  highlight,
+  from,
+}: {
+  d: Destination;
+  index?: number;
+  highlight?: boolean;
+  /** Measure the distance from this point (a searched area) instead of the traveller. */
+  from?: { lat: number; lng: number; name: string };
+}) {
   const { t, lang, n } = useT();
   const loc = useMyLocation();
   const session = useSession();
@@ -75,7 +86,7 @@ export function DestinationRow({ d, index, highlight }: { d: Destination; index?
           {d.name[lang]}
         </Txt>
         <Txt size={15} color={colors.text2} numberOfLines={1}>
-          {[d.region?.[lang], formatKm(distanceKm(loc.coords, d), lang)].filter(Boolean).join(' · ')}
+          {[d.region?.[lang], from ? (lang === 'bn' ? `${from.name} থেকে ${formatKm(distanceKm(from, d), lang)}` : `${formatKm(distanceKm(from, d), lang)} from ${from.name}`) : formatKm(distanceKm(loc.coords, d), lang)].filter(Boolean).join(' · ')}
         </Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
           <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: tone }} />

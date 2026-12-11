@@ -4,7 +4,6 @@
  * details (phone, blood group, birth date, medical note) that only the owner
  * sees. Everything saves to Supabase in one go.
  */
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { ChevronLeft, Lock } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -24,9 +23,11 @@ import {
   ProfileError,
   THEMES,
   TRAVEL_STYLES,
+  pickPhoto,
   usePrivateDetails,
   useProfile,
   useSaveProfile,
+  useSetPhoto,
   type PrivateDetails,
   type Profile,
   type ThemeKey,
@@ -80,7 +81,8 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
   const [dream, setDream] = useState(p.dreamDestination ?? '');
   const [theme, setTheme] = useState<ThemeKey>(p.theme);
   const [avatar, setAvatar] = useState<AvatarRef>(p.avatar);
-  const [photo, setPhoto] = useState<{ uri: string; mime: string; base64?: string | null } | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const setPhotoM = useSetPhoto();
   const [phone, setPhone] = useState(priv.phone ?? '');
   const [blood, setBlood] = useState<string | null>(priv.bloodGroup);
   const [birth, setBirth] = useState(priv.birthDate ?? '');
@@ -89,25 +91,20 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
+  // A picked photo uploads and becomes the profile picture right away (no need to press Save).
   async function pick(camera: boolean) {
     setError(null);
     try {
-      // Square crop, small and compressed: an avatar never needs more than ~800px.
-      const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6, allowsEditing: true, aspect: [1, 1], base64: true };
-      if (camera) {
-        const perm = await ImagePicker.requestCameraPermissionsAsync();
-        if (!perm.granted) return setError(t('ক্যামেরার অনুমতি দেওয়া হয়নি'));
-      }
-      const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-      const a = res.canceled ? null : res.assets[0];
-      if (!a) return;
-      if (a.fileSize && a.fileSize > 5 * 1024 * 1024) return setError(t('ছবিটা ৫ MB-এর বেশি বড়। অন্য ছবি বেছে নিন।'));
-      // Edited picks are JPEG on both platforms; HEIC only slips through unedited.
-      const mime = a.mimeType && /png|webp/.test(a.mimeType) ? a.mimeType : 'image/jpeg';
-      setPhoto({ uri: a.uri, mime, base64: a.base64 ?? null });
+      const picked = await pickPhoto(camera);
+      if (!picked) return;
+      setPreview(picked.uri);
       setShowAvatars(false);
-    } catch {
-      setError(t('ছবি খোলা যায়নি। আবার চেষ্টা করুন।'));
+      const path = await setPhotoM.mutateAsync(picked);
+      setAvatar(path);
+    } catch (e) {
+      setError(t(e instanceof ProfileError ? ERRORS[e.code] : ERRORS.upload));
+    } finally {
+      setPreview(null);
     }
   }
 
@@ -127,7 +124,6 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
         dreamDestination: dream,
         theme,
         avatar,
-        photo,
         priv: { phone, bloodGroup: blood, birthDate: birth || null, medicalNote: medical },
       });
       setSaved(true);
@@ -138,7 +134,7 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
   }
 
   const th = THEMES[theme];
-  const shown: AvatarRef = photo?.uri ?? avatar;
+  const shown: AvatarRef = preview ?? avatar;
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.paper }}>
@@ -155,37 +151,33 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
         </View>
 
         <View style={{ alignItems: 'center', marginTop: -62 }}>
-          <Animated.View key={photo ? 'photo' : String(avatar)} entering={ZoomIn.duration(260)}>
+          <View>
             <Avatar id={shown} diameter={124} ring={colors.paper} />
-          </Animated.View>
+            {setPhotoM.isPending ? (
+              <View style={{ position: 'absolute', inset: 0, borderRadius: 62, backgroundColor: 'rgba(20,21,24,0.45)', alignItems: 'center', justifyContent: 'center' }}>
+                <ActivityIndicator color={colors.lime} />
+                <Txt size={12.5} weight={700} color={colors.white}>
+                  {t('আপলোড হচ্ছে…')}
+                </Txt>
+              </View>
+            ) : null}
+          </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center', paddingHorizontal: space.screenX }}>
             <PhotoAction icon={ImageIcon} label={t('গ্যালারি')} onPress={() => pick(false)} />
             {Platform.OS !== 'web' ? <PhotoAction icon={CameraIcon} label={t('ক্যামেরা')} onPress={() => pick(true)} /> : null}
             <PhotoAction label={t('অবতার')} emoji="🙂" active={showAvatars} onPress={() => setShowAvatars((v) => !v)} />
-            {photo || isPhoto(avatar) ? (
-              <PhotoAction
-                icon={CloseIcon}
-                label={t('ছবি সরান')}
-                onPress={() => {
-                  setPhoto(null);
-                  setAvatar('av-1');
-                }}
-              />
-            ) : null}
+            {isPhoto(avatar) ? <PhotoAction icon={CloseIcon} label={t('ছবি সরান')} onPress={() => setAvatar('av-1')} /> : null}
           </View>
           {showAvatars ? (
             <Animated.View entering={FadeInDown.duration(220)} exiting={FadeOut} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 14, paddingHorizontal: space.screenX }}>
               {AVATAR_CHOICES.map((a) => (
                 <Pressable
                   key={a}
-                  onPress={() => {
-                    setAvatar(a);
-                    setPhoto(null);
-                  }}
+                  onPress={() => setAvatar(a)}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: !photo && avatar === a }}
+                  accessibilityState={{ selected: avatar === a }}
                 >
-                  <Avatar id={a} diameter={54} ring={!photo && avatar === a ? colors.teal : 'transparent'} />
+                  <Avatar id={a} diameter={54} ring={avatar === a ? colors.teal : 'transparent'} />
                 </Pressable>
               ))}
             </Animated.View>
@@ -318,7 +310,7 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
       <View style={{ position: 'absolute', left: space.screenX, right: space.screenX, bottom: insets.bottom + 12 }}>
         <Pressable
           onPress={submit}
-          disabled={save.isPending || saved}
+          disabled={save.isPending || saved || setPhotoM.isPending}
           accessibilityRole="button"
           style={({ pressed }) => ({
             height: 62,
@@ -337,7 +329,7 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
             <>
               <ActivityIndicator color={colors.lime} />
               <Txt size={17} weight={800} color={colors.white}>
-                {photo ? t('ছবি আপলোড হচ্ছে…') : t('সেভ হচ্ছে…')}
+                {t('সেভ হচ্ছে…')}
               </Txt>
             </>
           ) : saved ? (

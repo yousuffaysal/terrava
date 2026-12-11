@@ -3,20 +3,21 @@
  * List / Map / By season, a real map with numbered pins linked to the rows.
  * Accepts params from Home: q, category, sort=near, season=1, gems=1.
  */
-import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DestinationRow } from '@/components/DestinationRow';
-import { CheckIcon, CloseIcon, FilterIcon, HillsIcon, HistoryIcon, IslandIcon, NatureIcon, SearchIcon, SeaIcon, TeaIcon } from '@/components/icons';
+import { CheckIcon, CloseIcon, FilterIcon, HillsIcon, HistoryIcon, IslandIcon, NatureIcon, PinIcon, SearchIcon, SeaIcon, TeaIcon } from '@/components/icons';
 import { Reveal } from '@/components/Reveal';
 import { Pad, TabScreen } from '@/components/Screen';
 import { TileMap } from '@/components/TileMap';
 import { Txt } from '@/components/Txt';
 import { Button3D, Raised } from '@/components/ui';
 import { useT } from '@/i18n';
-import { distanceKm, isInSeason, useDestinations } from '@/services/destinations';
+import { placesNear, useArea, type Area } from '@/services/areaSearch';
+import { distanceKm, isInSeason, useDestinations, type Destination } from '@/services/destinations';
 import { useMyLocation } from '@/services/location';
 import { searchDestinations } from '@/services/search';
 import { uiFont } from '@/theme/fonts';
@@ -74,6 +75,21 @@ export default function Explore() {
     // A search ranks by how well names match; otherwise nearest first.
     return searchDestinations(items, query) ?? items.sort((a, b) => distanceKm(loc.coords, a) - distanceKm(loc.coords, b));
   }, [data, query, category, gemsOnly, mode, loc.coords]);
+  // Area search: a district / upazila / village name lists the places around it.
+  const [areaQ, setAreaQ] = useState(query);
+  useEffect(() => {
+    const id = setTimeout(() => setAreaQ(query), 450);
+    return () => clearTimeout(id);
+  }, [query]);
+  const area = useArea(areaQ, lang).data ?? null;
+  const near = useMemo(() => {
+    if (!area || !query.trim()) return [];
+    const nameHits = new Set(results.slice(0, 3).map((d) => d.slug));
+    const pool = (data?.items ?? []).filter((d) => (!category || d.categories.includes(category)) && (!gemsOnly || d.hiddenGem));
+    return placesNear(area, pool).filter((x) => !nameHits.has(x.d.slug));
+  }, [area, query, results, data, category, gemsOnly]);
+  // An exact place name wins; otherwise the area's surroundings lead.
+  const strongName = results.length > 0 && results.length <= 3;
   const onQuery = (v: string) => {
     setQuery(v);
     setShown(PAGE);
@@ -109,7 +125,7 @@ export default function Explore() {
             <TextInput
               value={query}
               onChangeText={onQuery}
-              placeholder={t('গন্তব্য খুঁজুন')}
+              placeholder={t('জায়গা, জেলা, উপজেলা বা গ্রাম')}
               placeholderTextColor={colors.text3}
               returnKeyType="search"
               style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 600), color: colors.ink, paddingVertical: 0 }}
@@ -186,8 +202,24 @@ export default function Explore() {
         ) : null}
       </Pad>
 
+      {area && near.length ? (
+        <Pad gap={12}>
+          <AreaCard area={area} near={near} />
+          {(strongName ? near.slice(0, 4) : near).map(({ d }, i) => (
+            <Reveal key={`near-${d.slug}`} delay={Math.min(i, 3) * 60}>
+              <DestinationRow d={d} index={i < 9 ? i : undefined} from={{ lat: area.lat, lng: area.lng, name: area.name }} />
+            </Reveal>
+          ))}
+          {results.length ? (
+            <Txt size={17} weight={800} style={{ marginTop: 6 }}>
+              {t('নামের সাথে মিলেছে')}
+            </Txt>
+          ) : null}
+        </Pad>
+      ) : null}
+
       <Pad gap={12}>
-        {results.length === 0 ? (
+        {results.length === 0 && near.length ? null : results.length === 0 ? (
           <View style={{ padding: 24, borderRadius: 24, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, alignItems: 'center', gap: 6 }}>
             <Txt size={17} weight={700}>
               {t('কিছু পাওয়া যায়নি')}
@@ -420,5 +452,41 @@ function FilterSheet({
         <Button3D label={lang === 'bn' ? `${n(total)}টি জায়গা দেখুন` : `Show ${total} places`} onPress={() => onApply(c, g)} disabled={total === 0} />
       </View>
     </Modal>
+  );
+}
+
+/** "Around Kulaura": the searched area on a map with its nearby places numbered. */
+function AreaCard({ area, near }: { area: Area; near: { d: Destination; km: number }[] }) {
+  const { t, lang, n } = useT();
+  const pts = near.slice(0, 9);
+  return (
+    <View style={{ backgroundColor: colors.white, borderRadius: 26, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 6, overflow: 'hidden' }}>
+      <TileMap
+        height={190}
+        radius={0}
+        maxZoom={11}
+        points={[
+          { key: '__area', lat: area.lat, lng: area.lng, tone: 'red' },
+          ...pts.map((x, i) => ({ key: x.d.slug, lat: x.d.lat, lng: x.d.lng, label: n(i + 1), tone: 'teal' as const })),
+        ]}
+        onPointPress={(slug) => slug !== '__area' && router.push({ pathname: '/destination/[slug]', params: { slug } })}
+      />
+      <View style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' }}>
+          <PinIcon size={22} color={colors.ink} strokeWidth={2.3} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Txt size={18} weight={800} numberOfLines={1}>
+            {lang === 'bn' ? `${area.name}-এর আশেপাশে` : `Around ${area.name}`}
+          </Txt>
+          <Txt size={13.5} color={colors.text3} numberOfLines={1}>
+            {`${lang === 'bn' ? `${n(near.length)}টি ঘোরার জায়গা` : `${near.length} places to visit`} · ${area.full}`}
+          </Txt>
+        </View>
+      </View>
+      <Txt size={10} color={colors.text4} style={{ position: 'absolute', top: 6, left: 10 }}>
+        {t('এলাকা খোঁজা: MapTiler / OpenStreetMap')}
+      </Txt>
+    </View>
   );
 }
