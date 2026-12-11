@@ -1,0 +1,18 @@
+node_modules/
+.DS_Store
+*.log
+
+# Design source: large binaries (audio, video renders, zip). Kept locally, not in git.
+design/
+*.zip
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Licensed font: not redistributable (see src/theme/fonts.ts)
+apps/mobile/assets/fonts/Melons.otf
+
+# Local tool settings
+.claude/
