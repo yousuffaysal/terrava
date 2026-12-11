@@ -3,16 +3,16 @@
  * slide sideways (750ms, cubic-bezier(.65,0,.35,1)) over full-bleed photos
  * that fade into the page, and the dark slide-to-continue control. Cards sit
  * still (no bobbing). Slide 3 plays the passport being stamped, slide 4 builds
- * the shareable trip recap card and slides its boarding pass out. Slide 1's
+ * the handoff's trip share card layer by layer and slides its boarding pass in. Slide 1's
  * suggestion is the first in-season destination from the database.
  */
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ArrowRight, Award, Bell, CalendarDays, Check, Cloud, Globe, MapPin, Mountain, Plane, Share2, ShieldCheck, Sun } from 'lucide-react-native';
+import { ArrowRight, Award, Bell, CalendarDays, Cloud, Globe, Mountain, Share2, ShieldCheck, Sun } from 'lucide-react-native';
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop, Text as SvgText, TextPath } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { RoadIcon } from '@/components/icons';
 import { SLIDER_ONBOARDING, SlideToConfirm } from '@/components/SlideToConfirm';
@@ -21,8 +21,6 @@ import { useLangStore, useT } from '@/i18n';
 import { isInSeason, photoOf, useDestinations } from '@/services/destinations';
 import { colors } from '@/theme/tokens';
 import { monthName } from '@/utils/dates';
-
-const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const SLIDES = [
   { title: 'প্রতি মাসে নতুন গন্তব্য, আপনার পছন্দে', body: 'ঋতু, সরকারি ছুটি আর আগ্রহ মিলিয়ে সাজেশন। সাথে কম পরিচিত সুন্দর জায়গাও।' },
@@ -456,96 +454,63 @@ function SharePill({ anim, style }: { anim: Animated.Value; style: ViewStyle }) 
   );
 }
 
-const ROUTE = 'M16 96 C26 84 30 80 38 70 S52 58 60 54 S80 46 90 40 S104 34 108 26 L124 18';
-
-/** Faint topographic lines, like the recap poster's background. */
-function Contours({ color }: { color: string }) {
-  return (
-    <Svg width="100%" height="100%" style={{ position: 'absolute' }} viewBox="0 0 100 80" preserveAspectRatio="none">
-      {[0, 1, 2, 3, 4, 5].map((k) => (
-        <Path
-          key={k}
-          d={`M-5 ${8 + k * 13} C 15 ${2 + k * 13}, 30 ${18 + k * 13}, 50 ${9 + k * 13} S 85 ${2 + k * 13}, 105 ${12 + k * 13}`}
-          stroke={color}
-          strokeWidth={0.35}
-          fill="none"
-        />
-      ))}
-    </Svg>
-  );
-}
-
-/** Round "verified trip" seal with text running round the ring. */
-function Seal({ size }: { size: number }) {
-  const id = `seal${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const c = size / 2;
-  const r = c - 9;
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Defs>
-          <Path id={id} d={`M ${c - r} ${c} a ${r} ${r} 0 1 1 ${2 * r} 0 a ${r} ${r} 0 1 1 ${-2 * r} 0`} />
-        </Defs>
-        <Circle cx={c} cy={c} r={c - 2} stroke={colors.paper} strokeWidth={1.5} strokeDasharray="2 3" fill="rgba(5,74,64,0.55)" />
-        <SvgText fill={colors.paper} fontSize={7.4} fontWeight="700" letterSpacing={1.6}>
-          <TextPath href={`#${id}`}>VERIFIED TRIP · MADE FOR THE JOURNEY ·</TextPath>
-        </SvgText>
-      </Svg>
-      <View style={{ width: size * 0.5, height: size * 0.5, borderRadius: size, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
-        <Check size={size * 0.26} color={colors.ink} strokeWidth={3.5} />
-      </View>
-    </View>
-  );
-}
+/**
+ * Layers of the design handoff's trip share card (design/assets/film/share-card.png),
+ * rendered from "TERRAVA Trip Share Card.dc.html" so the finished frame is that image
+ * exactly. Positions are in the card's 1080 × 1350 space.
+ */
+const CARD_W = 1080;
+const CARD_H = 1350;
+const CARD_LAYERS = {
+  header: { src: require('../../assets/share-card/header.webp'), x: 62, y: 50, w: 956, h: 66 },
+  title: { src: require('../../assets/share-card/title.webp'), x: 56, y: 131, w: 463, h: 327 },
+  seal: { src: require('../../assets/share-card/seal.webp'), x: 820, y: 122, w: 196, h: 196 },
+  photo: { src: require('../../assets/share-card/photo.webp'), x: 2, y: 451, w: 572, h: 609 },
+  map: { src: require('../../assets/share-card/map.webp'), x: 495, y: 445, w: 575, h: 606 },
+  ticket: { src: require('../../assets/share-card/ticket.webp'), x: 0, y: 960, w: 1080, h: 390 },
+} as const;
+type LayerKey = keyof typeof CARD_LAYERS;
 
 /**
- * The trip recap card people get after a trip: the poster rises, the title
- * lands, the photo drops in, the route draws itself, the seal is pressed,
- * the boarding pass slides out from under it and a share button arrives.
- * Plays once per visit to the slide (no loops).
+ * The trip share card assembling itself: the card rises, the heading and
+ * title land, the seal is pressed (card jolts), the photo drops in, the route
+ * map slides in, the boarding pass slides up into place, a light sweeps across
+ * and the share button slides in. Plays once per visit; Reduce Motion shows it finished.
  */
 function TripRecap({ cw, active }: { cw: number; active: boolean }) {
-  const { t } = useT();
-  const [poster] = useState(() => new Animated.Value(0));
-  const [title] = useState(() => new Animated.Value(0));
-  const [photo] = useState(() => new Animated.Value(0));
-  const [map] = useState(() => new Animated.Value(0));
-  const [draw] = useState(() => new Animated.Value(0));
-  const [seal] = useState(() => new Animated.Value(0));
+  const [base] = useState(() => new Animated.Value(0));
   const [jolt] = useState(() => new Animated.Value(0));
-  const [ticket] = useState(() => new Animated.Value(0));
+  const [sheen] = useState(() => new Animated.Value(0));
   const [share] = useState(() => new Animated.Value(0));
+  const [layer] = useState(() => Object.fromEntries((Object.keys(CARD_LAYERS) as LayerKey[]).map((k) => [k, new Animated.Value(0)])) as Record<LayerKey, Animated.Value>);
 
   useEffect(() => {
     if (!active) return;
-    const all = [poster, title, photo, map, draw, seal, jolt, ticket, share];
+    const all = [base, jolt, sheen, share, ...Object.values(layer)];
     let cancelled = false;
     all.forEach((v) => v.setValue(0));
     void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
       if (cancelled) return;
       if (reduce) {
-        all.forEach((v) => v !== jolt && v.setValue(1));
+        [base, share, ...Object.values(layer)].forEach((v) => v.setValue(1));
         return;
       }
-      const thud = Animated.sequence([
-        Animated.timing(jolt, { toValue: 1, duration: 60, useNativeDriver: true }),
-        Animated.spring(jolt, { toValue: 0, friction: 4, tension: 160, useNativeDriver: true }),
-      ]);
-      Animated.sequence([
-        Animated.spring(poster, { toValue: 1, friction: 8, tension: 60, useNativeDriver: true }),
-        Animated.timing(title, { toValue: 1, duration: 260, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
-        thud,
-        Animated.parallel([
-          Animated.spring(photo, { toValue: 1, friction: 7, tension: 70, useNativeDriver: true }),
-          Animated.sequence([Animated.delay(120), Animated.spring(map, { toValue: 1, friction: 8, tension: 70, useNativeDriver: true })]),
-        ]),
-        Animated.timing(draw, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }),
-        Animated.timing(seal, { toValue: 1, duration: 260, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+      const thud = () =>
         Animated.sequence([
           Animated.timing(jolt, { toValue: 1, duration: 60, useNativeDriver: true }),
           Animated.spring(jolt, { toValue: 0, friction: 4, tension: 160, useNativeDriver: true }),
-        ]),
-        Animated.timing(ticket, { toValue: 1, duration: 650, easing: Easing.bezier(0.65, 0, 0.35, 1), useNativeDriver: true }),
+        ]);
+      const spring = (v: Animated.Value) => Animated.spring(v, { toValue: 1, friction: 8, tension: 70, useNativeDriver: true });
+      const press = (v: Animated.Value) => Animated.timing(v, { toValue: 1, duration: 260, easing: Easing.in(Easing.cubic), useNativeDriver: true });
+      Animated.sequence([
+        Animated.spring(base, { toValue: 1, friction: 9, tension: 55, useNativeDriver: true }),
+        Animated.parallel([spring(layer.header), Animated.sequence([Animated.delay(80), press(layer.title)])]),
+        thud(),
+        press(layer.seal),
+        thud(),
+        Animated.parallel([spring(layer.photo), Animated.sequence([Animated.delay(140), spring(layer.map)])]),
+        Animated.timing(layer.ticket, { toValue: 1, duration: 700, easing: Easing.bezier(0.65, 0, 0.35, 1), useNativeDriver: true }),
+        Animated.timing(sheen, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
         Animated.spring(share, { toValue: 1, friction: 7, tension: 70, useNativeDriver: true }),
       ]).start();
     });
@@ -553,236 +518,88 @@ function TripRecap({ cw, active }: { cw: number; active: boolean }) {
       cancelled = true;
       all.forEach((v) => v.stopAnimation());
     };
-  }, [active, poster, title, photo, map, draw, seal, jolt, ticket, share]);
+  }, [active, base, jolt, sheen, share, layer]);
 
-  const posterH = 262;
-  const polW = 116;
-  const mapW = cw - 32 - polW - 12;
-  const sealSize = 84;
+  const h = 360;
+  const w = (h * CARD_W) / CARD_H;
+  const k = w / CARD_W;
+  const left = (cw - w) / 2;
+  // How each layer arrives (all end at their exact place in the design).
+  const enter: Record<LayerKey, (v: Animated.Value) => object> = {
+    header: (v) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }] }),
+    title: (v) => ({ opacity: v.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1.6, 1] }) }] }),
+    seal: (v) => ({
+      opacity: v.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
+      transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [2.3, 1] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-70deg', '0deg'] }) }],
+    }),
+    photo: (v) => ({
+      opacity: v,
+      transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-50, 0] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-9deg', '0deg'] }) }],
+    }),
+    map: (v) => ({
+      opacity: v,
+      transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [70, 0] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['7deg', '0deg'] }) }],
+    }),
+    ticket: (v) => ({ transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [CARD_LAYERS.ticket.h * k + 4, 0] }) }] }),
+  };
   return (
     <>
-      {/* Boarding pass: sits under the poster and slides out of it */}
       <Animated.View
         style={{
           position: 'absolute',
-          left: 10,
-          right: 10,
-          top: posterH - 12,
-          height: 104,
-          borderRadius: 18,
-          overflow: 'hidden',
-          flexDirection: 'row',
-          backgroundColor: colors.paper,
-          borderWidth: 2,
-          borderColor: colors.ink,
-          opacity: ticket.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 1] }),
-          transform: [{ translateY: ticket.interpolate({ inputRange: [0, 1], outputRange: [-96, 0] }) }],
-          ...cardShadow,
-        }}
-      >
-        <View style={{ flex: 1 }}>
-          <View style={{ height: 26, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 6 }}>
-            <Plane size={12} color={colors.lime} />
-            <Txt size={9.5} font="label" weight={800} color={colors.lime} style={{ letterSpacing: 2, flex: 1 }} numberOfLines={1}>
-              BOARDING PASS
-            </Txt>
-            <Image source={require('../../assets/brand/terrava-wordmark.png')} style={{ width: 58, height: 14 }} contentFit="contain" tintColor={colors.paper} accessibilityLabel="TERRAVA" />
-          </View>
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
-            <View>
-              <Txt size={30} font="display" color={colors.ink}>
-                DAC
-              </Txt>
-              <Txt size={11} color={colors.text2}>
-                {t('ঢাকা')}
-              </Txt>
-            </View>
-            <View style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.ink, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}>
-                <Plane size={10} color={colors.lime} />
-                <Txt size={10.5} weight={800} color={colors.lime}>
-                  {t('৪২০ কিমি')}
-                </Txt>
-              </View>
-              <View style={{ alignSelf: 'stretch', height: 0, borderTopWidth: 1.5, borderColor: colors.text3, borderStyle: 'dashed' }} />
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Txt size={30} font="display" color={colors.ink}>
-                SJK
-              </Txt>
-              <Txt size={11} color={colors.text2}>
-                {t('সাজেক ভ্যালি')}
-              </Txt>
-            </View>
-          </View>
-        </View>
-        <View style={{ width: 76, backgroundColor: colors.lime, borderLeftWidth: 1.5, borderLeftColor: colors.ink, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, borderWidth: 3, borderColor: colors.teal, alignItems: 'center', justifyContent: 'center' }}>
-            <Mountain size={20} color={colors.lime} strokeWidth={2.4} />
-          </View>
-          <Txt size={10} weight={800} align="center" numberOfLines={1}>
-            {t('পাহাড়প্রেমী')}
-          </Txt>
-        </View>
-      </Animated.View>
-
-      {/* Poster */}
-      <Animated.View
-        style={{
-          position: 'absolute',
-          left: 0,
+          left,
           top: 0,
-          width: cw,
-          height: posterH,
-          borderRadius: 28,
+          width: w,
+          height: h,
+          borderRadius: 20,
           backgroundColor: colors.teal,
-          borderBottomWidth: 6,
-          borderBottomColor: colors.deepGreen,
-          opacity: poster,
+          opacity: base,
           transform: [
-            { translateY: poster.interpolate({ inputRange: [0, 1], outputRange: [36, 0] }) },
-            { scale: poster.interpolate({ inputRange: [0, 1], outputRange: [0.93, 1] }) },
+            { translateY: base.interpolate({ inputRange: [0, 1], outputRange: [36, 0] }) },
+            { scale: base.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
             { translateY: jolt.interpolate({ inputRange: [0, 1], outputRange: [0, 4] }) },
           ],
           ...cardShadow,
+          shadowOpacity: 0.28,
         }}
+        accessible
+        accessibilityLabel="Sajek Adventure trip recap card"
       >
-        <View style={{ ...StyleFill, borderRadius: 28, overflow: 'hidden' }}>
-          <Contours color="rgba(205,232,74,0.22)" />
+        <View style={{ flex: 1, borderRadius: 20, overflow: 'hidden' }}>
+          <Image source={require('../../assets/share-card/bg.webp')} style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }} contentFit="cover" />
+          {(Object.keys(CARD_LAYERS) as LayerKey[]).map((key) => {
+            const L = CARD_LAYERS[key];
+            return (
+              <Animated.View key={key} style={[{ position: 'absolute', left: L.x * k, top: L.y * k, width: L.w * k, height: L.h * k }, enter[key](layer[key])]}>
+                <Image source={L.src} style={{ width: '100%', height: '100%' }} contentFit="fill" />
+              </Animated.View>
+            );
+          })}
+          {/* one light sweep once the card is complete */}
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: -h * 0.25,
+              width: w * 0.45,
+              height: h * 1.5,
+              transform: [{ translateX: sheen.interpolate({ inputRange: [0, 1], outputRange: [-w * 0.6, w * 1.2] }) }, { rotate: '18deg' }],
+            }}
+          >
+            <Svg width="100%" height="100%">
+              <Defs>
+                <LinearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor="#fff" stopOpacity={0} />
+                  <Stop offset="0.5" stopColor="#fff" stopOpacity={0.32} />
+                  <Stop offset="1" stopColor="#fff" stopOpacity={0} />
+                </LinearGradient>
+              </Defs>
+              <Rect x="0" y="0" width="100%" height="100%" fill="url(#sheen)" />
+            </Svg>
+          </Animated.View>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14 }}>
-          <Image source={require('../../assets/brand/terrava-wordmark.png')} style={{ width: 84, height: 21 }} contentFit="contain" tintColor={colors.paper} accessibilityLabel="TERRAVA" />
-          <View style={{ borderWidth: 1, borderColor: 'rgba(205,232,74,0.5)', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 3 }}>
-            <Txt size={9} font="label" weight={800} color={colors.lime} style={{ letterSpacing: 1.6 }}>
-              TRIP RECAP · 2026
-            </Txt>
-          </View>
-        </View>
-        <Animated.View
-          style={{
-            paddingHorizontal: 16,
-            marginTop: 4,
-            opacity: title.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
-            transform: [{ scale: title.interpolate({ inputRange: [0, 1], outputRange: [1.7, 1] }) }],
-            transformOrigin: 'left center',
-          }}
-        >
-          <View>
-            <Txt size={48} font="display" color={colors.deepGreen} style={{ position: 'absolute', left: 3, top: 3, lineHeight: 54 }}>
-              SAJEK
-            </Txt>
-            <Txt size={48} font="display" color={colors.lime} style={{ lineHeight: 54 }}>
-              SAJEK
-            </Txt>
-          </View>
-          <Txt size={20} font="display" color={colors.paper} style={{ lineHeight: 24, marginTop: -4 }}>
-            ADVENTURE
-          </Txt>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-            <MapPin size={12} color={colors.lime} />
-            <Txt size={12} weight={600} color={colors.paper}>
-              {t('সাজেক ভ্যালি, রাঙামাটি')}
-            </Txt>
-          </View>
-        </Animated.View>
-
-        {/* Seal, pressed onto the poster */}
-        <Animated.View
-          style={{
-            position: 'absolute',
-            right: 12,
-            top: 42,
-            opacity: seal.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }),
-            transform: [{ scale: seal.interpolate({ inputRange: [0, 1], outputRange: [2.1, 1] }) }, { rotate: seal.interpolate({ inputRange: [0, 1], outputRange: ['-40deg', '-8deg'] }) }],
-          }}
-        >
-          <Seal size={sealSize} />
-        </Animated.View>
-
-        {/* Polaroid */}
-        <Animated.View
-          style={{
-            position: 'absolute',
-            left: 14,
-            bottom: 16,
-            width: polW,
-            padding: 6,
-            paddingBottom: 18,
-            backgroundColor: colors.white,
-            borderRadius: 6,
-            opacity: photo,
-            transform: [
-              { translateY: photo.interpolate({ inputRange: [0, 1], outputRange: [-40, 0] }) },
-              { rotate: photo.interpolate({ inputRange: [0, 1], outputRange: ['-14deg', '-4deg'] }) },
-            ],
-            ...cardShadow,
-          }}
-        >
-          <View style={{ position: 'absolute', top: -7, left: 34, width: 46, height: 14, backgroundColor: 'rgba(205,232,74,0.85)', zIndex: 2 }} />
-          <Image source={require('../../assets/hero/sajek.webp')} style={{ width: polW - 12, height: 70, borderRadius: 2 }} contentFit="cover" />
-          <Txt size={8.5} weight={700} color={colors.teal} style={{ position: 'absolute', left: 7, bottom: 3 }} numberOfLines={1}>
-            {t('দিন ২ · মেঘের উপরে সকাল')}
-          </Txt>
-        </Animated.View>
-
-        {/* Route map */}
-        <Animated.View
-          style={{
-            position: 'absolute',
-            right: 14,
-            bottom: 16,
-            width: mapW,
-            height: 100,
-            borderRadius: 14,
-            backgroundColor: '#F1F0E6',
-            overflow: 'hidden',
-            opacity: map,
-            transform: [{ translateX: map.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }, { rotate: '2.5deg' }],
-          }}
-        >
-          <Txt size={8} font="label" weight={800} color={colors.teal} style={{ position: 'absolute', left: 9, top: 6, letterSpacing: 1.4 }}>
-            TRIP ROUTE
-          </Txt>
-          <Svg width="100%" height="100%" viewBox="0 0 140 112" preserveAspectRatio="xMidYMid meet">
-            <Path d="M0 30 C30 40 50 10 80 30 S120 60 140 40" stroke="#D9D8CC" strokeWidth={0.8} fill="none" />
-            <Path d="M0 80 C25 70 45 95 75 80 S115 70 140 88" stroke="#D9D8CC" strokeWidth={0.8} fill="none" />
-            <AnimatedPath
-              d={ROUTE}
-              stroke={colors.ink}
-              strokeWidth={6}
-              fill="none"
-              strokeLinecap="round"
-              strokeDasharray="170"
-              strokeDashoffset={draw.interpolate({ inputRange: [0, 1], outputRange: [170, 0] })}
-            />
-            <AnimatedPath
-              d={ROUTE}
-              stroke={colors.lime}
-              strokeWidth={3}
-              fill="none"
-              strokeLinecap="round"
-              strokeDasharray="170"
-              strokeDashoffset={draw.interpolate({ inputRange: [0, 1], outputRange: [170, 0] })}
-            />
-            <Circle cx={16} cy={96} r={5} fill={colors.white} stroke={colors.ink} strokeWidth={2.5} />
-            <Circle cx={124} cy={18} r={6} fill={colors.lime} stroke={colors.ink} strokeWidth={2.5} />
-          </Svg>
-          <View style={{ position: 'absolute', right: 26, top: 6, backgroundColor: colors.ink, borderRadius: 7, paddingHorizontal: 6, paddingVertical: 1 }}>
-            <Txt size={9} weight={800} color={colors.lime}>
-              {t('সাজেক')}
-            </Txt>
-          </View>
-          <View style={{ position: 'absolute', left: 22, bottom: 4, backgroundColor: colors.white, borderRadius: 6, paddingHorizontal: 5 }}>
-            <Txt size={8.5} weight={700}>
-              {t('খাগড়াছড়ি')}
-            </Txt>
-          </View>
-        </Animated.View>
       </Animated.View>
-
-      <SharePill anim={share} style={{ position: 'absolute', right: 10, top: posterH - 34 }} />
+      <SharePill anim={share} style={{ position: 'absolute', right: Math.max(left - 30, 0), top: h - 30 }} />
     </>
   );
 }
-
-const StyleFill = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const;
