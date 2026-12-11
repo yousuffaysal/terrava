@@ -9,9 +9,9 @@
 import * as MediaLibrary from 'expo-media-library';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { ChevronLeft, Download, ImagePlus, Minus, Navigation, Plus, RotateCcw, Search, Share2, Trash2, X } from 'lucide-react-native';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import { ArrowUpDown, ChevronLeft, Download, ImagePlus, MapPin, Minus, Navigation, Plus, RotateCcw, Search, Share2, Trash2, X } from 'lucide-react-native';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
@@ -21,7 +21,8 @@ import { Txt } from '@/components/Txt';
 import { Button3D, IconButton } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useSession } from '@/services/auth';
-import { photoOf, useDestinations, type Destination } from '@/services/destinations';
+import { usePlaceSearch, type AnyPlace } from '@/services/areaSearch';
+import { distanceKm, photoOf, useDestinations, type Destination } from '@/services/destinations';
 import { DHAKA, useMyLocation } from '@/services/location';
 import { pickPhoto, type PickedPhoto } from '@/services/profile';
 import {
@@ -37,6 +38,7 @@ import {
   useTripRoute,
   type CardData,
   type CardPoint,
+  type BadgeKind,
   type CardTheme,
   type SavedCard,
 } from '@/services/shareCards';
@@ -121,7 +123,10 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
   const session = useSession();
   const [card, setCard] = useState<CardData>(initial);
   const [newPhoto, setNewPhoto] = useState<PickedPhoto | null>(null);
-  const [placeSheet, setPlaceSheet] = useState(false);
+  // What the route fields show (in the app language); the card itself uses English names.
+  const [fromLabel, setFromLabel] = useState(() => cityLabel(initial.from.name, lang) ?? initial.from.name);
+  const [toLabel, setToLabel] = useState(() => places.find((d) => d.slug === initial.destinationSlug)?.name[lang] ?? initial.to.name);
+  const [picker, setPicker] = useState<'from' | 'to' | null>(null);
   const [busy, setBusy] = useState<'share' | 'save' | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [cardId, setCardId] = useState<string | undefined>(saved?.id);
@@ -211,7 +216,6 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
   }
 
   const { range, year } = tripDates(card.startDate, card.days);
-  const fromIsHome = card.from.lat === home.lat && card.from.lng === home.lng;
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.paper }}>
@@ -242,34 +246,26 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
         </View>
 
         <View style={{ paddingHorizontal: space.screenX, gap: 26 }}>
-          <Section title={t('কোথায় গিয়েছিলেন')}>
-            <Pressable
-              onPress={() => setPlaceSheet(true)}
-              accessibilityRole="button"
-              style={{ minHeight: 56, borderRadius: 18, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.border, backgroundColor: colors.white, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10 }}
-            >
-              <Search size={18} color={colors.teal} />
-              <Txt size={16.5} weight={700} style={{ flex: 1 }} numberOfLines={1}>
-                {destPlace ? destPlace.name[lang] : card.to.name}
-              </Txt>
-              <Txt size={14} weight={700} color={colors.teal}>
-                {t('বদলান')}
-              </Txt>
-            </Pressable>
-          </Section>
-
-          <Section title={t('কোথা থেকে রওনা')} note={t('ম্যাপে এখান থেকে রুট আর দূরত্ব দেখাবে')}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <ChipButton small icon={Navigation} label={t('আমার লোকেশন')} active={fromIsHome} onPress={() => set({ from: home })} />
-              {CITIES.map((c) => (
-                <ChipButton
-                  key={c.en}
-                  small
-                  label={c[lang]}
-                  active={!fromIsHome && card.from.name === c.en}
-                  onPress={() => set({ from: { name: c.en, lat: c.lat, lng: c.lng } })}
-                />
-              ))}
+          <Section title={t('রুট')} note={t('যেকোনো দুটো জায়গার নাম লিখুন, কার্ড নিজে থেকেই তৈরি হবে')}>
+            <View style={{ backgroundColor: colors.white, borderRadius: 22, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.border }}>
+              <RouteField label={t('কোথা থেকে')} value={fromLabel} dot={colors.ink} onPress={() => setPicker('from')} />
+              <View style={{ height: 2, backgroundColor: colors.border, marginLeft: 46 }} />
+              <RouteField label={t('কোথায়')} value={toLabel} dot={colors.lime} onPress={() => setPicker('to')} />
+              <Pressable
+                onPress={() => {
+                  // Swap ends: the title and photo follow the new destination.
+                  const to = card.from;
+                  set({ from: card.to, to, title: to.name, placeLine: to.name, destinationSlug: null, badge: keywordBadge(to.name), photo: newPhoto ? card.photo : null });
+                  setFromLabel(toLabel);
+                  setToLabel(fromLabel);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t('উল্টে দিন')}
+                hitSlop={8}
+                style={{ position: 'absolute', right: 14, top: '50%', marginTop: -22, width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <ArrowUpDown size={20} color={colors.lime} strokeWidth={2.4} />
+              </Pressable>
             </View>
           </Section>
 
@@ -366,14 +362,28 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
       </View>
 
       <PlacePicker
-        open={placeSheet}
+        mode={picker}
         places={places}
-        onClose={() => setPlaceSheet(false)}
-        onPick={(d) => {
-          setPlaceSheet(false);
-          const next = cardFromPlace(d, card.from);
-          // Keep what the traveller already set about the trip; switch the place-specific parts.
-          set({ destinationSlug: next.destinationSlug, title: next.title, placeLine: next.placeLine, to: next.to, badge: next.badge, photo: newPhoto ? card.photo : next.photo });
+        home={home}
+        onClose={() => setPicker(null)}
+        onPick={(pick) => {
+          const mode = picker;
+          setPicker(null);
+          if (mode === 'from') {
+            setFromLabel(pick.label);
+            set({ from: pick.point });
+            return;
+          }
+          setToLabel(pick.label);
+          const d = pick.dest;
+          if (d) {
+            const next = cardFromPlace(d, card.from);
+            // Keep what the traveller already set about the trip; switch the place-specific parts.
+            set({ destinationSlug: d.slug, title: next.title, placeLine: next.placeLine, to: next.to, badge: next.badge, photo: newPhoto ? card.photo : next.photo });
+          } else {
+            const pt = pick.point;
+            set({ destinationSlug: null, title: pt.name, placeLine: pick.placeLine, to: pt, badge: keywordBadge(pick.placeLine), photo: newPhoto ? card.photo : null });
+          }
         }}
       />
     </KeyboardAvoidingView>
@@ -410,55 +420,139 @@ function Stepper({ label, display, value, min = 0, max = 99, onChange, onStep }:
   );
 }
 
-function PlacePicker({ open, places, onClose, onPick }: { open: boolean; places: Destination[]; onClose: () => void; onPick: (d: Destination) => void }) {
+/** A tappable row of the route box: dot, small label, chosen place. */
+function RouteField({ label, value, dot, onPress }: { label: string; value: string; dot: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingLeft: 16, paddingRight: 70 }}>
+      <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: dot, borderWidth: 3, borderColor: colors.ink }} />
+      <View style={{ flex: 1 }}>
+        <Txt size={13} weight={700} color={colors.text3}>
+          {label}
+        </Txt>
+        <Txt size={17} weight={800} numberOfLines={1}>
+          {value}
+        </Txt>
+      </View>
+    </Pressable>
+  );
+}
+
+const cityLabel = (en: string, lang: 'bn' | 'en') => {
+  const c = CITIES.find((x) => x.en === en);
+  return c ? c[lang] : null;
+};
+
+/** A badge from the words in a place name, for places outside the curated list. */
+function keywordBadge(name: string): BadgeKind {
+  const s = name.toLowerCase();
+  if (/beach|sea|island|dwip|char |kuakata|cox|saint martin|patenga/.test(s)) return 'sea';
+  if (/hill|para|mountain|tila|valley|sajek|bandarban|nilgiri|keokradong|peak|tong/.test(s)) return 'mountain';
+  if (/tea|bagan|garden|sreemangal|srimangal/.test(s)) return 'tea';
+  if (/forest|swamp|sundarban|national park|eco park|ratargul|lawachara/.test(s)) return 'forest';
+  if (/river|haor|lake|beel|waterfall|jhorna|falls|tanguar|kaptai/.test(s)) return 'river';
+  if (/fort|palace|mosque|temple|museum|nagar|vihara|rajbari|mahasthan|zamindar/.test(s)) return 'history';
+  return 'explorer';
+}
+
+type Pick = { label: string; point: CardPoint; placeLine: string; dest: Destination | null };
+
+/**
+ * Search for either end of the route: the app's curated places first (they bring
+ * a photo and badge), then any town, upazila, village or landmark in Bangladesh.
+ */
+function PlacePicker({ mode, places, home, onClose, onPick }: { mode: 'from' | 'to' | null; places: Destination[]; home: CardPoint; onClose: () => void; onPick: (p: Pick) => void }) {
   const { t, lang } = useT();
   const insets = useSafeAreaInsets();
+  const loc = useMyLocation();
   const [q, setQ] = useState('');
-  const shown = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    if (!s) return places;
-    return places.filter((d) => d.name.bn.includes(q.trim()) || d.name.en.toLowerCase().includes(s) || d.region?.en.toLowerCase().includes(s) || d.region?.bn.includes(q.trim()));
-  }, [q, places]);
+  const [debounced, setDebounced] = useState('');
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(q), 320);
+    return () => clearTimeout(id);
+  }, [q]);
+  const remote = usePlaceSearch(debounced);
+  const query = q.trim().toLowerCase();
+
+  const curated = useMemo(() => {
+    if (!query) return mode === 'to' ? places : [];
+    return places.filter((d) => d.name.bn.includes(q.trim()) || d.name.en.toLowerCase().includes(query) || d.region?.en.toLowerCase().includes(query) || d.region?.bn.includes(q.trim())).slice(0, 8);
+  }, [query, q, places, mode]);
+
+  const pickDest = (d: Destination) => onPick({ label: d.name[lang], point: { name: d.name.en, lat: d.lat, lng: d.lng }, placeLine: d.region ? `${d.name.en}, ${d.region.en}` : d.name.en, dest: d });
+  const pickAny = (p: AnyPlace) => {
+    // A curated place right there (within 5 km) brings its photo and badge.
+    const near = mode === 'to' ? places.map((d) => ({ d, km: distanceKm(p, d) })).filter((x) => x.km <= 5).sort((a, b) => a.km - b.km)[0]?.d : undefined;
+    if (near) return pickDest(near);
+    onPick({
+      label: lang === 'bn' ? p.bn : p.en,
+      point: { name: p.en, lat: p.lat, lng: p.lng },
+      placeLine: p.districtEn ? `${p.en}, ${p.districtEn}` : p.en,
+      dest: null,
+    });
+  };
+
+  const row = (key: string, title: string, sub: string | null, onPress: () => void, icon?: ReactNode) => (
+    <Pressable key={key} onPress={onPress} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 16, borderWidth: 2, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: 14 }}>
+      {icon ?? <MapPin size={18} color={colors.teal} />}
+      <View style={{ flex: 1 }}>
+        <Txt size={16.5} weight={700} numberOfLines={1}>
+          {title}
+        </Txt>
+        {sub ? (
+          <Txt size={13.5} color={colors.text3} numberOfLines={1}>
+            {sub}
+          </Txt>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+
+  const anyPlaces = (remote.data ?? []).filter((p) => !curated.some((d) => d.name.en.toLowerCase() === p.en.toLowerCase()));
+
   return (
-    <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible={!!mode} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} onShow={() => setQ('')}>
       <View style={{ flex: 1, backgroundColor: colors.paper, paddingTop: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: space.screenX, paddingBottom: 12 }}>
-          <View style={{ flex: 1, height: 52, borderRadius: 18, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 8 }}>
+        <View style={{ paddingHorizontal: space.screenX, paddingBottom: 12, gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Txt size={20} weight={800}>
+              {mode === 'from' ? t('কোথা থেকে রওনা দিলেন?') : t('কোথায় গিয়েছিলেন?')}
+            </Txt>
+            <IconButton icon={X} label={t('বন্ধ করুন')} onPress={onClose} />
+          </View>
+          <View style={{ height: 52, borderRadius: 18, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 8 }}>
             <Search size={18} color={colors.text3} />
             <TextInput
               value={q}
               onChangeText={setQ}
-              placeholder={t('জায়গার নাম লিখুন')}
+              placeholder={t('জায়গা, উপজেলা বা গ্রামের নাম')}
               placeholderTextColor={colors.text4}
               autoFocus
+              autoCorrect={false}
               style={{ flex: 1, fontSize: 16, fontFamily: uiFont(lang, 600), color: colors.ink }}
             />
+            {remote.isFetching ? <ActivityIndicator size="small" color={colors.teal} /> : null}
           </View>
-          <IconButton icon={X} label={t('বন্ধ করুন')} onPress={onClose} />
         </View>
-        <FlatList
-          data={shown}
-          keyExtractor={(d) => d.slug}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: space.screenX, paddingBottom: insets.bottom + 20, gap: 8 }}
-          renderItem={({ item }) => (
-            <Pressable onPress={() => onPick(item)} accessibilityRole="button" style={{ backgroundColor: colors.white, borderRadius: 16, borderWidth: 2, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: 14 }}>
-              <Txt size={16.5} weight={700}>
-                {item.name[lang]}
-              </Txt>
-              {item.region ? (
-                <Txt size={13.5} color={colors.text3}>
-                  {item.region[lang]}
-                </Txt>
-              ) : null}
-            </Pressable>
-          )}
-          ListEmptyComponent={
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.screenX, paddingBottom: insets.bottom + 20, gap: 8 }}>
+          {mode === 'from' && !query ? (
+            <>
+              {loc.status === 'granted' ? row('home', t('আমার লোকেশন'), loc.place, () => onPick({ label: loc.place ?? t('আমার লোকেশন'), point: home, placeLine: home.name, dest: null }), <Navigation size={18} color={colors.teal} />) : null}
+              {CITIES.map((c) => row(c.en, c[lang], null, () => onPick({ label: c[lang], point: { name: c.en, lat: c.lat, lng: c.lng }, placeLine: c.en, dest: null })))}
+            </>
+          ) : null}
+          {curated.map((d) => row(d.slug, d.name[lang], d.region?.[lang] ?? null, () => pickDest(d)))}
+          {query && anyPlaces.length ? (
+            <Txt size={13} weight={700} color={colors.text3} style={{ marginTop: 6 }}>
+              {t('বাংলাদেশের অন্যান্য জায়গা')}
+            </Txt>
+          ) : null}
+          {query ? anyPlaces.map((p) => row(p.key, lang === 'bn' ? p.bn : p.en, lang === 'bn' ? p.districtBn : p.districtEn, () => pickAny(p))) : null}
+          {query.length >= 2 && !remote.isFetching && !curated.length && !anyPlaces.length && debounced === q ? (
             <Txt size={15} color={colors.text3} align="center" style={{ marginTop: 30 }}>
               {t('কোনো জায়গা পাওয়া যায়নি')}
             </Txt>
-          }
-        />
+          ) : null}
+        </ScrollView>
       </View>
     </Modal>
   );

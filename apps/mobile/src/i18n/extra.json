@@ -465,5 +465,14 @@
 "গ্যালারিতে সেভ করুন": "Save to Photos",
 "বাড়ান": "Increase",
 "কমান": "Decrease",
-"কোনো জায়গা পাওয়া যায়নি": "No places found"
+"কোনো জায়গা পাওয়া যায়নি": "No places found",
+"রুট": "Route",
+"যেকোনো দুটো জায়গার নাম লিখুন, কার্ড নিজে থেকেই তৈরি হবে": "Name any two places and the card builds itself",
+"উল্টে দিন": "Swap",
+"কোথা থেকে রওনা দিলেন?": "Where did you start from?",
+"কোথায় গিয়েছিলেন?": "Where did you go?",
+"জায়গা, উপজেলা বা গ্রামের নাম": "Place, upazila or village name",
+"বাংলাদেশের অন্যান্য জায়গা": "Other places in Bangladesh",
+"কোথা থেকে": "From",
+"কোথায়": "To"
 }
