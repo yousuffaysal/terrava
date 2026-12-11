@@ -40,3 +40,10 @@ export const BackIcon = make(['M15 5l-7 7 7 7']);
 export const INTEREST_ICONS = { hills: HillsIcon, sea: SeaIcon, nature: NatureIcon, history: HistoryIcon, tea: TeaIcon, food: FoodIcon } as const;
 /** Unselected tile tint per interest (S03). */
 export const INTEREST_TINTS = { hills: '#EAF5C3', sea: '#DCEEFA', nature: '#DDF2E3', history: '#F6E7CF', tea: '#EAF5C3', food: '#FDE9D9' } as const;
+
+// Bottom navigation icons (S04 dock).
+export const NavHomeIcon = make(['M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z']);
+export const NavExploreIcon = make(['M12 3a9 9 0 110 18 9 9 0 010-18z', 'M15.5 8.5l-2 5-5 2 2-5z']);
+export const NavTripIcon = make(['M6 7h12a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3v-7a3 3 0 013-3z', 'M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18']);
+export const NavSafetyIcon = make(['M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z']);
+export const NavProfileIcon = make(['M12 4a4 4 0 110 8 4 4 0 010-8z', 'M4 21a8 8 0 0116 0']);
