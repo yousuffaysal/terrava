@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
 import { useLangStore } from '@/i18n';
+import { Sentry } from '@/lib/sentry';
 import { useAuthListener } from '@/services/auth';
 import { usePrefsSync } from '@/services/trips';
 import { usePrefs } from '@/store/prefs';
@@ -16,7 +17,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 
-export default function RootLayout() {
+function RootLayout() {
   useAuthListener();
   usePrefsSync();
   const [fontsLoaded, fontError] = useFonts(fontAssets);
@@ -60,3 +61,5 @@ export default function RootLayout() {
     </QueryClientProvider>
   );
 }
+
+export default Sentry.wrap(RootLayout);

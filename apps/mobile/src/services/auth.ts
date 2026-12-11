@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 
 import { supabase, supabaseConfigured } from '@/lib/supabase';
+import { setSentryUser } from '@/lib/sentry';
 
 type SessionState = { session: Session | null; ready: boolean };
 export const useSessionStore = create<SessionState>(() => ({ session: null, ready: !supabaseConfigured }));
@@ -18,8 +19,14 @@ export const useSessionStore = create<SessionState>(() => ({ session: null, read
 export function useAuthListener() {
   useEffect(() => {
     if (!supabaseConfigured) return;
-    supabase.auth.getSession().then(({ data }) => useSessionStore.setState({ session: data.session, ready: true }));
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => useSessionStore.setState({ session, ready: true }));
+    supabase.auth.getSession().then(({ data }) => {
+      useSessionStore.setState({ session: data.session, ready: true });
+      setSentryUser(data.session?.user.id ?? null);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      useSessionStore.setState({ session, ready: true });
+      setSentryUser(session?.user.id ?? null);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 }

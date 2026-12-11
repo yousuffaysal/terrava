@@ -42,6 +42,8 @@ npx expo start          # press i (iOS sim), a (Android), w (web)
 ```
 Checks: `npm run typecheck`, `npm run lint`, `npm run i18n:check`.
 
+Crash reporting: Sentry project `foxmen-studio/terrava-mobile`, set up in `src/lib/sentry.ts` (no PII, masked Session Replay, 100% sampling in dev and 10% in production). The DSN goes in `EXPO_PUBLIC_SENTRY_DSN` in `apps/mobile/.env`. Release builds upload source maps when `SENTRY_AUTH_TOKEN` is set (EAS env var, or `apps/mobile/.env.local` locally; never commit it).
+
 ## Conventions
 - **Tokens:** colours, radii and spacing live in `src/theme/tokens.ts`. Don't hard-code hex values in screens.
 - **Text:** use `<Txt>`. It picks Anek Bangla or Inter by language (Sora for labels and display; the Melons logo font is licensed and not in the repo).

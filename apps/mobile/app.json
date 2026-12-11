@@ -36,7 +36,16 @@
         }
       ],
       "expo-font",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "project": "terrava-mobile",
+          "organization": "foxmen-studio",
+          "note": "Use SENTRY_AUTH_TOKEN env to authenticate with Sentry."
+        }
+      ]
     ],
     "scheme": "terrava",
     "experiments": {
