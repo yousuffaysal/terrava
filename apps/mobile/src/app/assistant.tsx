@@ -5,6 +5,7 @@
  * ink-bordered composer. Answers come from the `ai-assistant` Edge Function.
  */
 import { router, useLocalSearchParams } from 'expo-router';
+import { Backpack, CloudSun, Map as MapIcon, TreePine } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,10 +26,10 @@ import { colors } from '@/theme/tokens';
 const STARTERS = ['এই মাসে কোথায় যাব?', 'ভিড় কম কোথায়?', 'পাহাড়ে যেতে কী কী নিয়ে যাব?'];
 
 const IDEAS = [
-  { icon: '🗺️', title: '৩ দিনের প্ল্যান', ask: 'এই মাসে ৩ দিনের একটা ট্রিপ প্ল্যান করে দাও' },
-  { icon: '🌤️', title: 'আবহাওয়া', ask: 'এই সপ্তাহে কক্সবাজারের আবহাওয়া কেমন?' },
-  { icon: '🎒', title: 'কী নিয়ে যাব', ask: 'পাহাড়ে যেতে কী কী নিয়ে যাব?' },
-  { icon: '🤫', title: 'নিরিবিলি জায়গা', ask: 'ভিড় কম কোথায় যাব?' },
+  { icon: MapIcon, tint: colors.limeTint, title: '৩ দিনের প্ল্যান', ask: 'এই মাসে ৩ দিনের একটা ট্রিপ প্ল্যান করে দাও' },
+  { icon: CloudSun, tint: colors.infoTint, title: 'আবহাওয়া', ask: 'এই সপ্তাহে কক্সবাজারের আবহাওয়া কেমন?' },
+  { icon: Backpack, tint: colors.warnTint, title: 'কী নিয়ে যাব', ask: 'পাহাড়ে যেতে কী কী নিয়ে যাব?' },
+  { icon: TreePine, tint: colors.okTint, title: 'নিরিবিলি জায়গা', ask: 'ভিড় কম কোথায় যাব?' },
 ];
 
 export default function Assistant() {
@@ -406,7 +407,9 @@ function Welcome({ onAsk }: { onAsk: (q: string) => void }) {
               gap: 6,
             })}
           >
-            <Txt size={24}>{i.icon}</Txt>
+            <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: i.tint, alignItems: 'center', justifyContent: 'center' }}>
+              <i.icon size={21} color={colors.ink} strokeWidth={2.1} />
+            </View>
             <Txt size={16} weight={800}>
               {t(i.title)}
             </Txt>

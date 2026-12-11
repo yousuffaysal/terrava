@@ -1,22 +1,21 @@
 /**
- * S02 Onboarding, matched to `TERRAVA App v3.dc.html` #S02: teal progress
- * bar, বাং/EN switch, skip, three illustrated slides that slide sideways
- * (750ms, cubic-bezier(.65,0,.35,1)), floating cards, and the dark
- * slide-to-continue control with a teal knob. Slide 1's suggestion is the
- * first in-season destination from the database.
+ * S02 Onboarding: teal progress bar, বাং/EN switch, skip, three slides that
+ * slide sideways (750ms, cubic-bezier(.65,0,.35,1)) over full-bleed photos
+ * that fade into the page, and the dark slide-to-continue control. Cards sit
+ * still (no bobbing). Slide 3 plays the passport being stamped. Slide 1's
+ * suggestion is the first in-season destination from the database.
  */
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ArrowRight, Award, Bell, CalendarDays, Cloud, Flame, Globe, Mountain, ShieldCheck, Sun } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Animated, Easing, Pressable, useWindowDimensions, View } from 'react-native';
+import { ArrowRight, Award, Bell, CalendarDays, Cloud, Globe, Mountain, ShieldCheck, Sun } from 'lucide-react-native';
+import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { RoadIcon } from '@/components/icons';
-import { Float, Nudge } from '@/components/motion';
 import { SLIDER_ONBOARDING, SlideToConfirm } from '@/components/SlideToConfirm';
 import { Txt } from '@/components/Txt';
-import { destinationImages } from '@/data/images';
 import { useLangStore, useT } from '@/i18n';
 import { isInSeason, photoOf, useDestinations } from '@/services/destinations';
 import { colors } from '@/theme/tokens';
@@ -34,12 +33,15 @@ export default function Onboarding() {
   const { t, lang } = useT();
   const setLang = useLangStore((s) => s.setLang);
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [i, setI] = useState(0);
   const [shift] = useState(() => new Animated.Value(0));
   const [pct] = useState(() => new Animated.Value(1 / 3));
   const last = i === SLIDES.length - 1;
-  const cw = width - 48; // content width (design: 354 of 402)
+  const cw = width - 48;
+  // Full-bleed photo area: from the very top of the screen down to just above the text.
+  const visual = Math.min(height * 0.6, 560);
+  const stage = 360; // illustration box under the header
 
   useEffect(() => {
     Animated.timing(shift, { toValue: -i * width, duration: 750, easing: Easing.bezier(0.65, 0, 0.35, 1), useNativeDriver: true }).start();
@@ -53,8 +55,30 @@ export default function Onboarding() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper, overflow: 'hidden' }}>
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Pressable onPress={() => setI(0)} style={{ flex: 1, height: 14, borderRadius: 99, backgroundColor: '#E1DFD7', overflow: 'hidden' }} accessibilityLabel={t('প্রথম স্লাইড')}>
+      <Animated.View style={{ flexDirection: 'row', width: width * 3, transform: [{ translateX: shift }] }}>
+        {SLIDES.map((s, k) => (
+          <View key={k} style={{ width }}>
+            <Backdrop source={BACKDROPS[k](k === 0 ? undefined : null)} height={visual} slide={k} />
+            <View style={{ paddingTop: insets.top + 74, paddingHorizontal: 24, gap: 22 }}>
+              <View style={{ height: stage }}>
+                {k === 0 ? <Suggestion cw={cw} /> : k === 1 ? <Situation cw={cw} /> : <Passport key={i === 2 ? 'on' : 'off'} cw={cw} active={i === 2} />}
+              </View>
+              <View style={{ gap: 12 }}>
+                <Txt size={33} weight={700} style={{ lineHeight: lang === 'bn' ? 44 : 39 }}>
+                  {t(s.title)}
+                </Txt>
+                <Txt size={17.5} color={colors.text2} style={{ lineHeight: 26 }}>
+                  {t(s.body)}
+                </Txt>
+              </View>
+            </View>
+          </View>
+        ))}
+      </Animated.View>
+
+      {/* Header floats over the photo */}
+      <View style={{ position: 'absolute', top: insets.top + 8, left: 24, right: 24, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Pressable onPress={() => setI(0)} style={{ flex: 1, height: 14, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.7)', overflow: 'hidden' }} accessibilityLabel={t('প্রথম স্লাইড')}>
           <Animated.View style={{ height: '100%', borderRadius: 99, backgroundColor: colors.teal, width: pct.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), overflow: 'hidden' }}>
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: 'rgba(0,0,0,0.1)' }} />
           </Animated.View>
@@ -74,34 +98,23 @@ export default function Onboarding() {
             </Pressable>
           ))}
         </View>
-        <Pressable onPress={() => router.replace('/preferences')} accessibilityRole="button" hitSlop={12}>
-          <Txt size={16} weight={600} color={colors.text2}>
+        <Pressable
+          onPress={() => router.replace('/preferences')}
+          accessibilityRole="button"
+          hitSlop={12}
+          style={{ height: 36, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.88)', justifyContent: 'center' }}
+        >
+          <Txt size={15} weight={700} color={colors.ink}>
             {t('এড়িয়ে যান')}
           </Txt>
         </Pressable>
       </View>
 
-      <Animated.View style={{ marginTop: 26, flexDirection: 'row', width: width * 3, transform: [{ translateX: shift }] }}>
-        {SLIDES.map((s, k) => (
-          <View key={k} style={{ width, paddingHorizontal: 24, gap: 22 }}>
-            <View style={{ height: 400 }}>{k === 0 ? <Suggestion cw={cw} /> : k === 1 ? <Situation cw={cw} /> : <Passport cw={cw} />}</View>
-            <View style={{ gap: 12 }}>
-              <Txt size={33} weight={700} style={{ lineHeight: lang === 'bn' ? 44 : 39 }}>
-                {t(s.title)}
-              </Txt>
-              <Txt size={17.5} color={colors.text2} style={{ lineHeight: 26 }}>
-                {t(s.body)}
-              </Txt>
-            </View>
-          </View>
-        ))}
-      </Animated.View>
-
       <View style={{ position: 'absolute', left: 24, right: 24, bottom: Math.max(insets.bottom, 34) + 12 }}>
         <SlideToConfirm
           key={i}
           palette={SLIDER_ONBOARDING}
-          icon={NudgedArrow}
+          icon={ArrowRight}
           label={t(last ? 'স্লাইড করে শুরু করুন' : 'স্লাইড করে এগিয়ে যান')}
           onConfirm={next}
         />
@@ -110,11 +123,31 @@ export default function Onboarding() {
   );
 }
 
-function NudgedArrow(props: { size?: number; color?: string; strokeWidth?: number }) {
+const BACKDROPS: ((p?: null) => number | undefined)[] = [() => undefined, () => require('../../assets/hero/sajek.webp'), () => require('../../assets/hero/sylhet.webp')];
+
+/** Edge-to-edge photo that fades into the page colour (no box). Slide 1 uses the live suggestion photo. */
+function Backdrop({ source, height, slide }: { source: number | undefined; height: number; slide: number }) {
+  const { data } = useDestinations();
+  const pick = useMemo(() => data?.items.find((d) => isInSeason(d) && photoOf(d)), [data]);
+  const img = slide === 0 ? photoOf(pick) || require('../../assets/slots/ob-hero-1.webp') : source;
+  const id = `ob${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
-    <Nudge>
-      <ArrowRight {...props} />
-    </Nudge>
+    <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height }} pointerEvents="none">
+      <Image source={img} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={300} />
+      {/* soft tint at the top so the header reads, long fade into the paper at the bottom */}
+      <Svg width="100%" height="100%" style={{ position: 'absolute' }} preserveAspectRatio="none" viewBox="0 0 10 100">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors.paper} stopOpacity={0.35} />
+            <Stop offset="0.18" stopColor={colors.paper} stopOpacity={0} />
+            <Stop offset="0.55" stopColor={colors.paper} stopOpacity={0.08} />
+            <Stop offset="0.85" stopColor={colors.paper} stopOpacity={0.85} />
+            <Stop offset="1" stopColor={colors.paper} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="10" height="100" fill={`url(#${id})`} />
+      </Svg>
+    </View>
   );
 }
 
@@ -126,19 +159,14 @@ function Suggestion({ cw }: { cw: number }) {
   const name = pick ? (pick.region ? `${pick.name[lang]}, ${pick.region[lang]}` : pick.name[lang]) : t('নীলগিরি, বান্দরবান');
   return (
     <>
-      <Image
-        source={photoOf(pick) || require('../../assets/slots/ob-hero-1.webp')}
-        style={{ position: 'absolute', left: 0, top: 0, width: cw, height: 390, borderRadius: 36 }}
-        contentFit="cover"
-      />
-      <Float index={0} style={{ position: 'absolute', right: 16, top: 20 }}>
+      <View style={{ position: 'absolute', right: 0, top: 10 }}>
         <View style={{ position: 'absolute', top: 6, width: 66, height: 66, borderRadius: 22, backgroundColor: colors.deepGreen }} />
         <View style={{ width: 66, height: 66, borderRadius: 22, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' }}>
           <Mountain size={30} color={colors.limeBright} strokeWidth={2.2} />
         </View>
-      </Float>
-      <Float index={1} style={{ position: 'absolute', left: 14, bottom: 0 }}>
-        <View style={[{ width: 264, backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }, cardShadow]}>
+      </View>
+      <View style={{ position: 'absolute', left: 0, bottom: 0, width: Math.min(cw, 320) }}>
+        <View style={[{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }, cardShadow]}>
           <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' }}>
             <CalendarDays size={22} color={colors.ink} />
           </View>
@@ -154,7 +182,7 @@ function Suggestion({ cw }: { cw: number }) {
             </Txt>
           </View>
         </View>
-      </Float>
+      </View>
     </>
   );
 }
@@ -202,7 +230,7 @@ function Situation({ cw }: { cw: number }) {
           ))}
         </View>
       </View>
-      <Float index={2} style={{ position: 'absolute', left: 30, right: 6, top: 262, transform: [{ rotate: '-2.5deg' }] }}>
+      <View style={{ position: 'absolute', left: 30, right: 6, top: 262, transform: [{ rotate: '-2.5deg' }] }}>
         <View style={[{ backgroundColor: '#FFF1D6', borderWidth: 2, borderBottomWidth: 5, borderColor: '#F3D9A4', borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }, cardShadow, { shadowOpacity: 0.12 }]}>
           <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#FFB020', alignItems: 'center', justifyContent: 'center' }}>
             <RoadIcon size={22} color={colors.ink} />
@@ -216,62 +244,162 @@ function Situation({ cw }: { cw: number }) {
             </Txt>
           </View>
         </View>
-      </Float>
-      <Float index={3} style={{ position: 'absolute', right: 20, top: -6 }}>
+      </View>
+      <View style={{ position: 'absolute', right: 20, top: -6 }}>
         <View style={{ position: 'absolute', top: 5, width: 56, height: 56, borderRadius: 28, backgroundColor: '#A92F33' }} />
         <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' }}>
           <Bell size={24} color={colors.white} />
         </View>
-      </Float>
+      </View>
     </>
   );
 }
 
-function Passport({ cw }: { cw: number }) {
-  const { t } = useT();
-  const stamps = [destinationImages.sreemangal, destinationImages['sajek-valley'], destinationImages['saint-martin']];
+const STAMPS = [
+  { place: 'শ্রীমঙ্গল', date: 'অক্টো ২০২৬', ink: colors.teal, rot: -14, x: 0.06, y: 112 },
+  { place: 'সাজেক ভ্যালি', date: 'নভে ২০২৬', ink: colors.red, rot: 9, x: 0.37, y: 98 },
+  { place: 'সেন্টমার্টিন', date: 'ডিসে ২০২৬', ink: '#1F5F8B', rot: -6, x: 0.66, y: 120 },
+];
+
+/**
+ * The passport being made: the card rises in, then three trip stamps are
+ * pressed onto it one by one (each lands with a thud and a small card jolt),
+ * the district count ticks up and a badge appears. Replays whenever the slide
+ * opens; shows the finished card at once with Reduce Motion on.
+ */
+function Passport({ cw, active }: { cw: number; active: boolean }) {
+  const { t, n } = useT();
+  const [card] = useState(() => new Animated.Value(0));
+  const [jolt] = useState(() => new Animated.Value(0));
+  const [stamps] = useState(() => STAMPS.map(() => new Animated.Value(0)));
+  const [badge] = useState(() => new Animated.Value(0));
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    [card, jolt, badge, ...stamps].forEach((v) => v.setValue(0));
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (cancelled) return;
+      if (reduce) {
+        card.setValue(1);
+        badge.setValue(1);
+        stamps.forEach((v) => v.setValue(1));
+        setCount(STAMPS.length);
+        return;
+      }
+      const press = (k: number) =>
+        Animated.sequence([
+          Animated.delay(k === 0 ? 350 : 260),
+          Animated.timing(stamps[k], { toValue: 1, duration: 240, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+          Animated.sequence([
+            Animated.timing(jolt, { toValue: 1, duration: 60, useNativeDriver: true }),
+            Animated.spring(jolt, { toValue: 0, friction: 4, tension: 160, useNativeDriver: true }),
+          ]),
+        ]);
+      const anim = Animated.sequence([
+        Animated.spring(card, { toValue: 1, friction: 8, tension: 60, useNativeDriver: true }),
+        ...STAMPS.map((_, k) => press(k)),
+        Animated.spring(badge, { toValue: 1, friction: 6, tension: 90, useNativeDriver: true }),
+      ]);
+      // Count each district as its stamp lands.
+      const ids = stamps.map((v, k) => v.addListener(({ value }) => value >= 0.99 && setCount((c) => Math.max(c, k + 1))));
+      anim.start(() => stamps.forEach((v, k) => v.removeListener(ids[k])));
+    });
+    return () => {
+      cancelled = true;
+      [card, jolt, badge, ...stamps].forEach((v) => v.stopAnimation());
+    };
+  }, [active, card, jolt, badge, stamps]);
+
+  const cardH = 300;
   return (
     <>
-      <View style={{ position: 'absolute', left: 0, top: 20, width: cw, height: 300, backgroundColor: colors.ink, borderRadius: 32, overflow: 'hidden' }}>
-        <View style={{ backgroundColor: colors.lime, paddingVertical: 18, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 10,
+          width: cw,
+          height: cardH,
+          backgroundColor: colors.ink,
+          borderRadius: 32,
+          overflow: 'hidden',
+          borderBottomWidth: 6,
+          borderBottomColor: '#000',
+          opacity: card,
+          transform: [
+            { translateY: card.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) },
+            { scale: card.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
+            { translateY: jolt.interpolate({ inputRange: [0, 1], outputRange: [0, 4] }) },
+          ],
+        }}
+      >
+        <View style={{ backgroundColor: colors.lime, paddingVertical: 16, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Txt size={18} weight={700}>
             {t('ডিজিটাল ট্রাভেল পাসপোর্ট')}
           </Txt>
           <Globe size={22} color={colors.ink} />
         </View>
-        <View style={{ paddingVertical: 20, paddingHorizontal: 22, gap: 16, flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <Txt size={64} weight={800} color={colors.white} style={{ lineHeight: 72 }}>
-              {t('২৭')}
-            </Txt>
-            <Txt size={20} color={colors.text5}>
-              {t('/ ৬৪ জেলা')}
-            </Txt>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 5 }}>
-            {Array.from({ length: 8 }, (_, k) => (
-              <View key={k} style={{ flex: 1, height: 10, borderRadius: 99, backgroundColor: k < 6 ? colors.teal : '#34363B' }} />
-            ))}
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 'auto' }}>
-            {stamps.map((src, k) => (
-              <View key={k} style={{ marginLeft: k ? -12 : 0, width: 64, height: 64, borderRadius: 32, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-                <Image source={src} style={{ width: 58, height: 58, borderRadius: 29 }} contentFit="cover" />
-              </View>
-            ))}
-            <Txt size={15} color="#C9CBCF" style={{ marginLeft: 14, flex: 1 }} numberOfLines={1}>
-              {t('শেষ ভ্রমণ: শ্রীমঙ্গল')}
-            </Txt>
-          </View>
+        <View style={{ paddingTop: 14, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <Txt size={44} weight={800} color={colors.white} style={{ lineHeight: 50 }}>
+            {n(count)}
+          </Txt>
+          <Txt size={18} color={colors.text5}>
+            {t('/ ৬৪ জেলা')}
+          </Txt>
         </View>
-      </View>
-      <Float index={4} style={{ position: 'absolute', left: -4, top: 296, transform: [{ rotate: '-3deg' }] }}>
+        {/* faint passport page lines */}
+        {[0, 1, 2].map((k) => (
+          <View key={k} style={{ position: 'absolute', left: 22, right: 22, top: 150 + k * 44, height: 1, backgroundColor: '#2A2C31' }} />
+        ))}
+        {STAMPS.map((st, k) => (
+          <Animated.View
+            key={st.place}
+            style={{
+              position: 'absolute',
+              left: st.x * cw,
+              top: st.y,
+              opacity: stamps[k].interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 0.9, 0.92] }),
+              transform: [{ rotate: `${st.rot}deg` }, { scale: stamps[k].interpolate({ inputRange: [0, 1], outputRange: [2.2, 1] }) }],
+            }}
+          >
+            <Stamp place={t(st.place)} date={t(st.date)} ink={st.ink} />
+          </Animated.View>
+        ))}
+      </Animated.View>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          right: 0,
+          top: cardH - 14,
+          opacity: badge,
+          transform: [{ rotate: '3deg' }, { scale: badge.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }],
+        }}
+      >
         <Badge icon={Award} bg="#FFB020" fg={colors.ink} label={t('পাহাড়প্রেমী')} />
-      </Float>
-      <Float index={5} style={{ position: 'absolute', right: 0, top: 326, transform: [{ rotate: '3deg' }] }}>
-        <Badge icon={Flame} bg="#FFE1DA" fg={colors.red} label={t('টানা ৫ মাস')} />
-      </Float>
+      </Animated.View>
     </>
+  );
+}
+
+/** A round rubber stamp: double ring, place name, date. */
+function Stamp({ place, date, ink }: { place: string; date: string; ink: string }): ReactNode {
+  const size = 104;
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <Circle cx={size / 2} cy={size / 2} r={size / 2 - 3} stroke={ink} strokeWidth={3} fill="rgba(255,255,255,0.04)" />
+        <Circle cx={size / 2} cy={size / 2} r={size / 2 - 10} stroke={ink} strokeWidth={1.5} strokeDasharray="4 3" fill="none" />
+      </Svg>
+      <Image source={require('../../assets/brand/terrava-wordmark.png')} style={{ width: 54, height: 13 }} contentFit="contain" tintColor={ink} accessibilityLabel="TERRAVA" />
+      <Txt size={13.5} weight={800} color={ink} align="center" numberOfLines={1} style={{ maxWidth: size - 24 }}>
+        {place}
+      </Txt>
+      <Txt size={10.5} weight={700} color={ink}>
+        {date}
+      </Txt>
+    </View>
   );
 }
 

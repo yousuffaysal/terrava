@@ -5,8 +5,8 @@
  * check-ins (place_visits), posts and trips; nothing is made up.
  */
 import { router, type Href } from 'expo-router';
-import { Info, Languages, LogIn, LogOut, SlidersHorizontal } from 'lucide-react-native';
-import { useState, type ComponentType, type ReactNode } from 'react';
+import { BookMarked, Compass, Info, Languages, LogIn, LogOut, ShieldCheck, Siren, SlidersHorizontal, Sparkles, UsersRound, type LucideIcon } from 'lucide-react-native';
+import { useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -36,6 +36,7 @@ import {
   UsersIcon,
 } from '@/components/icons';
 import { Pad, TabScreen } from '@/components/Screen';
+import { TRAVEL_STYLE_ICON } from '@/components/travelStyle';
 import { Txt } from '@/components/Txt';
 import { Avatar, Button3D, Card, SectionHeader } from '@/components/ui';
 import { toBanglaDigits, useLangStore, useT } from '@/i18n';
@@ -163,7 +164,7 @@ export default function Profile() {
                 {t('এখনো কিছু সেভ করেননি')}
               </Txt>
               <Txt size={14} color={colors.text2} align="center">
-                {t('গন্তব্যের ♡ চাপলে এখানে জমা হবে।')}
+                {t('গন্তব্যের সেভ বাটনে চাপলে এখানে জমা হবে।')}
               </Txt>
             </Pressable>
           ) : allSaved ? (
@@ -230,8 +231,24 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
   const [photoSheet, setPhotoSheet] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [photoErr, setPhotoErr] = useState(false);
+  // iOS can't show the photo picker while the sheet is still closing, so the
+  // choice waits for the sheet's onDismiss (Android has no such event and no such limit).
+  const pending = useRef<boolean | null>(null);
+  const ask = (camera: boolean) => {
+    if (Platform.OS === 'ios') {
+      pending.current = camera;
+      setPhotoSheet(false);
+    } else {
+      setPhotoSheet(false);
+      void choose(camera);
+    }
+  };
+  const onSheetDismiss = () => {
+    const camera = pending.current;
+    pending.current = null;
+    if (camera !== null) void choose(camera);
+  };
   const choose = async (camera: boolean) => {
-    setPhotoSheet(false);
     setPhotoErr(false);
     try {
       const picked = await pickPhoto(camera);
@@ -246,9 +263,10 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
   };
   const th = THEMES[profile?.theme ?? 'lime'];
   const style = TRAVEL_STYLES.find((s) => s.key === profile?.travelStyle);
-  const chips = [style ? `${style.emoji} ${t(style.label)}` : null, profile?.dreamDestination ? `✨ ${lang === 'bn' ? 'স্বপ্ন' : 'Dream'}: ${profile.dreamDestination}` : null].filter(
-    Boolean,
-  ) as string[];
+  const chips: { icon: LucideIcon; label: string }[] = [
+    ...(style ? [{ icon: TRAVEL_STYLE_ICON[style.key], label: t(style.label) }] : []),
+    ...(profile?.dreamDestination ? [{ icon: Sparkles, label: `${lang === 'bn' ? 'স্বপ্ন' : 'Dream'}: ${profile.dreamDestination}` }] : []),
+  ];
   return (
     <View style={{ gap: 14 }}>
       <View style={{ borderRadius: 32, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 6 }}>
@@ -360,9 +378,10 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
           {chips.length ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
               {chips.map((c) => (
-                <View key={c} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: colors.paper, justifyContent: 'center' }}>
+                <View key={c.label} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: colors.paper, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <c.icon size={15} color={colors.teal} strokeWidth={2.3} />
                   <Txt size={14} weight={600} numberOfLines={1}>
-                    {c}
+                    {c.label}
                   </Txt>
                 </View>
               ))}
@@ -370,14 +389,14 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
           ) : null}
         </View>
       </View>
-      <Modal visible={photoSheet} transparent animationType="fade" onRequestClose={() => setPhotoSheet(false)}>
+      <Modal visible={photoSheet} transparent animationType="fade" onRequestClose={() => setPhotoSheet(false)} onDismiss={onSheetDismiss}>
         <Pressable onPress={() => setPhotoSheet(false)} style={{ flex: 1, backgroundColor: 'rgba(20,21,24,0.45)', justifyContent: 'flex-end', padding: 16 }}>
           <View style={{ backgroundColor: colors.paper, borderRadius: 28, padding: 16, gap: 10, marginBottom: 20 }}>
             <Txt size={19} weight={800} style={{ paddingHorizontal: 4 }}>
               {t('প্রোফাইলের ছবি')}
             </Txt>
-            <Button3D label={t('গ্যালারি থেকে বাছুন')} icon={ImageIcon} tone="ink" onPress={() => void choose(false)} />
-            {Platform.OS !== 'web' ? <Button3D label={t('ক্যামেরায় তুলুন')} icon={CameraIcon} tone="white" onPress={() => void choose(true)} /> : null}
+            <Button3D label={t('গ্যালারি থেকে বাছুন')} icon={ImageIcon} tone="ink" onPress={() => ask(false)} />
+            {Platform.OS !== 'web' ? <Button3D label={t('ক্যামেরায় তুলুন')} icon={CameraIcon} tone="white" onPress={() => ask(true)} /> : null}
             <Button3D label={t('অবতার বা অন্য কিছু বদলান')} tone="white" onPress={() => {
               setPhotoSheet(false);
               onEdit();
@@ -675,13 +694,13 @@ function BadgesSheet({ open, onClose, list }: { open: boolean; onClose: () => vo
   );
 }
 
-const ABOUT_POINTS: [string, string][] = [
-  ['🧭', 'বাংলাদেশের ২৩০+ ঘোরার জায়গা, ছবি, মৌসুম আর পথের তথ্য'],
-  ['🛡️', 'লাইভ আবহাওয়া, বায়ুর মান, ভূমিকম্প ও দুর্যোগ সতর্কতা'],
-  ['🤖', 'AI ট্রাভেল অ্যাসিস্ট্যান্ট ও এক মিনিটে ট্রিপ প্ল্যান'],
-  ['👥', 'গ্রুপ ট্রিপ: লাইভ ম্যাপ, চ্যাট, হাজিরা, খরচের হিসাব'],
-  ['🆘', 'SOS: ৯৯৯-এ কল, বিশ্বস্ত মানুষদের লোকেশনসহ বার্তা'],
-  ['🪪', 'ডিজিটাল ট্রাভেল পাসপোর্ট: জেলা, ব্যাজ আর স্মৃতি'],
+const ABOUT_POINTS: [LucideIcon, string, string][] = [
+  [Compass, colors.limeTint, 'বাংলাদেশের ২৩০+ ঘোরার জায়গা, ছবি, মৌসুম আর পথের তথ্য'],
+  [ShieldCheck, colors.okTint, 'লাইভ আবহাওয়া, বায়ুর মান, ভূমিকম্প ও দুর্যোগ সতর্কতা'],
+  [Sparkles, colors.infoTint, 'AI ট্রাভেল অ্যাসিস্ট্যান্ট ও এক মিনিটে ট্রিপ প্ল্যান'],
+  [UsersRound, colors.warnTint, 'গ্রুপ ট্রিপ: লাইভ ম্যাপ, চ্যাট, হাজিরা, খরচের হিসাব'],
+  [Siren, '#FBE1E2', 'SOS: ৯৯৯-এ কল, বিশ্বস্ত মানুষদের লোকেশনসহ বার্তা'],
+  [BookMarked, colors.limeTint, 'ডিজিটাল ট্রাভেল পাসপোর্ট: জেলা, ব্যাজ আর স্মৃতি'],
 ];
 
 /** Profile → About: logo, version, what the app does, who made it, data credits. */
@@ -693,9 +712,7 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
         <View style={{ width: 96, height: 96, borderRadius: 28, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           <Image source={require('../../../assets/brand/terrava-icon.webp')} style={{ width: 96, height: 96 }} contentFit="cover" />
         </View>
-        <Txt size={28} weight={800} color={colors.white} style={{ letterSpacing: 2 }}>
-          TERRAVA
-        </Txt>
+        <Image source={require('../../../assets/brand/terrava-wordmark.png')} style={{ width: 176, height: 44, marginTop: 4 }} contentFit="contain" tintColor={colors.white} accessibilityLabel="TERRAVA" />
         <Txt size={15} color="#C9CBCF" align="center">
           {t('বাংলাদেশ ঘুরে দেখার নিরাপদ, স্মার্ট সঙ্গী')}
         </Txt>
@@ -714,9 +731,11 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
       </View>
 
       <View style={{ gap: 10 }}>
-        {ABOUT_POINTS.map(([icon, text]) => (
+        {ABOUT_POINTS.map(([Icon, tint, text]) => (
           <View key={text} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 18, borderWidth: 2, borderColor: colors.border, padding: 12 }}>
-            <Txt size={22}>{icon}</Txt>
+            <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon size={20} color={colors.ink} strokeWidth={2.1} />
+            </View>
             <Txt size={15} weight={600} style={{ flex: 1 }}>
               {t(text)}
             </Txt>
@@ -739,9 +758,12 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
       <Txt size={12.5} color={colors.text3}>
         {t('তথ্যসূত্র: OpenStreetMap ও MapTiler (ম্যাপ), Open-Meteo (আবহাওয়া), USGS, NASA EONET ও GIBS, GDACS (দুর্যোগ ও স্যাটেলাইট), উইকিপিডিয়া (জায়গার বিবরণ), Groq (AI)।')}
       </Txt>
-      <Txt size={12.5} color={colors.text4} align="center">
-        {`TERRAVA ${APP_VERSION} · ${APP_TEAM} · © ${new Date().getFullYear()}`}
-      </Txt>
+      <View style={{ alignItems: 'center', gap: 6 }}>
+        <Image source={require('../../../assets/brand/terrava-wordmark.png')} style={{ width: 96, height: 24 }} contentFit="contain" tintColor={colors.text4} accessibilityLabel="TERRAVA" />
+        <Txt size={12.5} color={colors.text4} align="center">
+          {`${APP_VERSION} · ${APP_TEAM} · © ${new Date().getFullYear()}`}
+        </Txt>
+      </View>
     </SheetFrame>
   );
 }

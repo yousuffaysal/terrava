@@ -5,13 +5,14 @@
  * sees. Everything saves to Supabase in one go.
  */
 import { router } from 'expo-router';
-import { ChevronLeft, Lock } from 'lucide-react-native';
+import { ChevronLeft, Lock, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { FadeInDown, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CameraIcon, CheckIcon, CloseIcon, ImageIcon, LocateIcon } from '@/components/icons';
+import { TRAVEL_STYLE_ICON } from '@/components/travelStyle';
 import { Txt } from '@/components/Txt';
 import { Avatar, IconButton, isPhoto, type AvatarId, type AvatarRef } from '@/components/ui';
 import { useT } from '@/i18n';
@@ -165,7 +166,7 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center', paddingHorizontal: space.screenX }}>
             <PhotoAction icon={ImageIcon} label={t('গ্যালারি')} onPress={() => pick(false)} />
             {Platform.OS !== 'web' ? <PhotoAction icon={CameraIcon} label={t('ক্যামেরা')} onPress={() => pick(true)} /> : null}
-            <PhotoAction label={t('অবতার')} emoji="🙂" active={showAvatars} onPress={() => setShowAvatars((v) => !v)} />
+            <PhotoAction icon={UserRound} label={t('অবতার')} active={showAvatars} onPress={() => setShowAvatars((v) => !v)} />
             {isPhoto(avatar) ? <PhotoAction icon={CloseIcon} label={t('ছবি সরান')} onPress={() => setAvatar('av-1')} /> : null}
           </View>
           {showAvatars ? (
@@ -230,7 +231,7 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
           <Section title={t('ভ্রমণের ধরন')}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {TRAVEL_STYLES.map((s) => (
-                <ChipButton key={s.key} label={`${s.emoji}  ${t(s.label)}`} active={style === s.key} onPress={() => setStyle(style === s.key ? null : s.key)} />
+                <ChipButton key={s.key} icon={TRAVEL_STYLE_ICON[s.key]} label={t(s.label)} active={style === s.key} onPress={() => setStyle(style === s.key ? null : s.key)} />
               ))}
             </View>
           </Section>
@@ -423,7 +424,7 @@ function Input({ style, ...props }: TextInputProps) {
   );
 }
 
-function ChipButton({ label, active, onPress, small }: { label: string; active: boolean; onPress: () => void; small?: boolean }) {
+function ChipButton({ label, active, onPress, small, icon: Icon }: { label: string; active: boolean; onPress: () => void; small?: boolean; icon?: LucideIcon }) {
   return (
     <Pressable
       onPress={onPress}
@@ -434,6 +435,9 @@ function ChipButton({ label, active, onPress, small }: { label: string; active: 
         paddingHorizontal: small ? 14 : 16,
         borderRadius: 23,
         justifyContent: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
         backgroundColor: active ? colors.ink : colors.white,
         borderWidth: 2,
         borderBottomWidth: active ? 2 : 4,
@@ -441,6 +445,7 @@ function ChipButton({ label, active, onPress, small }: { label: string; active: 
         transform: [{ scale: pressed ? 0.95 : 1 }],
       })}
     >
+      {Icon ? <Icon size={17} color={active ? colors.lime : colors.teal} strokeWidth={2.2} /> : null}
       <Txt size={small ? 14.5 : 15.5} weight={700} color={active ? colors.lime : colors.ink}>
         {label}
       </Txt>
@@ -450,13 +455,11 @@ function ChipButton({ label, active, onPress, small }: { label: string; active: 
 
 function PhotoAction({
   icon: Icon,
-  emoji,
   label,
   onPress,
   active,
 }: {
-  icon?: typeof CameraIcon;
-  emoji?: string;
+  icon: typeof CameraIcon | LucideIcon;
   label: string;
   onPress: () => void;
   active?: boolean;
@@ -478,7 +481,7 @@ function PhotoAction({
         transform: [{ scale: pressed ? 0.95 : 1 }],
       })}
     >
-      {Icon ? <Icon size={18} color={active ? colors.lime : colors.ink} strokeWidth={2.2} /> : <Txt size={15}>{emoji}</Txt>}
+      <Icon size={18} color={active ? colors.lime : colors.ink} strokeWidth={2.2} />
       <Txt size={14.5} weight={700} color={active ? colors.lime : colors.ink}>
         {label}
       </Txt>

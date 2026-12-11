@@ -1,7 +1,7 @@
 /** S06 Destination detail: hero, live condition with source + time, practical info, "Plan with AI". */
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, ChevronRight, FileText, Mountain, Route, Share2, Soup, Sparkles } from 'lucide-react-native';
+import { Camera, ChevronLeft, ChevronRight, FileText, Mountain, Route, Share2, Soup, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -117,9 +117,12 @@ export default function DestinationDetail() {
                 paddingVertical: 2,
               }}
             >
-              <Txt size={10} color="#fff" numberOfLines={1}>
-                {`📷 ${credit}`}
-              </Txt>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <Camera size={11} color="#fff" />
+                <Txt size={10} color="#fff" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {credit}
+                </Txt>
+              </View>
             </View>
           ) : null}
         </View>

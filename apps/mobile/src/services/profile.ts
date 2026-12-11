@@ -5,6 +5,7 @@
  * which only the owner can read.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
 import type { AvatarRef } from '@/components/ui';
@@ -13,12 +14,12 @@ import { supabase } from '@/lib/supabase';
 import { useSession } from './auth';
 
 export const TRAVEL_STYLES = [
-  { key: 'backpacker', label: 'ব্যাকপ্যাকার', emoji: '🎒' },
-  { key: 'explorer', label: 'অভিযাত্রী', emoji: '🧭' },
-  { key: 'comfort', label: 'আরামপ্রিয়', emoji: '🛏️' },
-  { key: 'family', label: 'পরিবার নিয়ে', emoji: '👨‍👩‍👧' },
-  { key: 'photographer', label: 'ফটোগ্রাফার', emoji: '📷' },
-  { key: 'foodie', label: 'খাদ্যরসিক', emoji: '🍛' },
+  { key: 'backpacker', label: 'ব্যাকপ্যাকার' },
+  { key: 'explorer', label: 'অভিযাত্রী' },
+  { key: 'comfort', label: 'আরামপ্রিয়' },
+  { key: 'family', label: 'পরিবার নিয়ে' },
+  { key: 'photographer', label: 'ফটোগ্রাফার' },
+  { key: 'foodie', label: 'খাদ্যরসিক' },
 ] as const;
 export type TravelStyle = (typeof TRAVEL_STYLES)[number]['key'];
 
@@ -220,10 +221,11 @@ export type PickedPhoto = { uri: string; mime: string; base64: string | null };
 
 /**
  * Opens the gallery or camera with a square crop. Resolves to null when the
- * traveller cancels; throws ProfileError('upload') for a refused camera or a file over 5 MB.
+ * traveller cancels; throws ProfileError('upload') for a refused camera or an unreadable photo.
  */
 export async function pickPhoto(camera: boolean): Promise<PickedPhoto | null> {
-  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6, allowsEditing: true, aspect: [1, 1], base64: true };
+  // No base64 from the picker: a full-size phone photo as base64 is tens of MB and crashes the app.
+  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, allowsEditing: true, aspect: [1, 1] };
   if (camera) {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) throw new ProfileError('upload');
@@ -231,10 +233,17 @@ export async function pickPhoto(camera: boolean): Promise<PickedPhoto | null> {
   const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   const a = res.canceled ? null : res.assets?.[0];
   if (!a) return null;
-  if (a.fileSize && a.fileSize > 5 * 1024 * 1024) throw new ProfileError('upload');
-  // Edited picks are JPEG on both platforms.
-  const mime = a.mimeType && /png|webp/.test(a.mimeType) ? a.mimeType : 'image/jpeg';
-  return { uri: a.uri, mime, base64: a.base64 ?? null };
+  // Shrink to a 720px square JPEG (about 80 KB) before it ever reaches JavaScript.
+  try {
+    const small = await manipulateAsync(a.uri, a.width > 720 || a.height > 720 ? [{ resize: a.width >= a.height ? { width: 720 } : { height: 720 } }] : [], {
+      compress: 0.75,
+      format: SaveFormat.JPEG,
+      base64: true,
+    });
+    return { uri: small.uri, mime: 'image/jpeg', base64: small.base64 ?? null };
+  } catch {
+    throw new ProfileError('upload');
+  }
 }
 
 /** Uploads a picked photo and makes it the profile picture straight away. */
