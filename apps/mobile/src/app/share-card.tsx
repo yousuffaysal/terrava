@@ -29,6 +29,8 @@ import {
   addDays,
   badgeFor,
   CardError,
+  realDriveMin,
+  roughDriveMin,
   roughRoadKm,
   SUBTITLES,
   tripDates,
@@ -135,7 +137,12 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
   const save = useSaveCard();
   const remove = useDeleteCard();
 
-  const km = route.data?.km ?? (route.isLoading ? null : roughRoadKm(card.from, card.to));
+  // Road distance and driving time from the route service; a straight-line estimate shows at once
+  // (marked ≈) until it arrives, or if it can't be reached.
+  const roadKm = route.data?.km ?? null;
+  const km = roadKm ?? roughRoadKm(card.from, card.to);
+  const driveMin = route.data?.min ? realDriveMin(route.data.min) : roughDriveMin(km);
+  const estimated = roadKm == null;
   const previewW = Math.min(width - 40, 420);
   const set = (patch: Partial<CardData>) => {
     setCard((c) => ({ ...c, ...patch }));
@@ -161,7 +168,7 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
   async function persist() {
     if (!session) return false;
     const imageBase64 = await capture('base64');
-    const savedId = await save.mutateAsync({ id: cardId, data: card, km, newPhoto, imageBase64 });
+    const savedId = await save.mutateAsync({ id: cardId, data: card, km, driveMin, newPhoto, imageBase64 });
     setCardId(savedId);
     setNewPhoto(null);
     return true;
@@ -232,7 +239,7 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
         <View style={{ alignItems: 'center' }}>
           <View style={{ borderRadius: 18, overflow: 'hidden', shadowColor: colors.ink, shadowOpacity: 0.25, shadowRadius: 22, shadowOffset: { width: 0, height: 16 }, elevation: 10, backgroundColor: colors.teal }}>
             <View ref={cardRef} collapsable={false}>
-              <TripShareCard data={card} width={previewW} km={km} path={route.data?.path ?? null} />
+              <TripShareCard data={card} width={previewW} km={km} driveMin={driveMin} estimated={estimated} path={route.data?.path ?? null} />
             </View>
           </View>
           {route.isLoading ? (

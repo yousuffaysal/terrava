@@ -4,7 +4,7 @@
  * returns the distance and a thinned path (≤ 160 points) — never the key.
  *
  * POST { from: { lat, lng }, to: { lat, lng } }  (signed-in users only)
- * 200  { km: number, path: [lat, lng][] }
+ * 200  { km: number, min: number (driving time), path: [lat, lng][] }
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
   const f = data?.features?.[0];
   const coords = f?.geometry?.coordinates as [number, number][] | undefined;
   const metres = f?.properties?.summary?.distance as number | undefined;
+  const seconds = f?.properties?.summary?.duration as number | undefined;
   if (!coords?.length || !metres) return json(502, { error: 'route_unavailable', detail: 'empty' });
-  return json(200, { km: Math.round(metres / 1000), path: thin(coords).map(([lng, lat]) => [Math.round(lat * 1e5) / 1e5, Math.round(lng * 1e5) / 1e5]) });
+  return json(200, { km: Math.round(metres / 1000), min: seconds ? Math.round(seconds / 60) : null, path: thin(coords).map(([lng, lat]) => [Math.round(lat * 1e5) / 1e5, Math.round(lng * 1e5) / 1e5]) });
 });

@@ -35,7 +35,7 @@ export type CardData = {
   badge: BadgeKind;
 };
 
-export type SavedCard = CardData & { id: string; photoPath: string | null; imagePath: string | null; distanceKm: number | null; createdAt: string };
+export type SavedCard = CardData & { id: string; photoPath: string | null; imagePath: string | null; distanceKm: number | null; driveMin: number | null; createdAt: string };
 
 export const SUBTITLES = ['ADVENTURE', 'ESCAPE', 'GETAWAY', 'JOURNEY', 'DIARIES', 'WEEKEND'] as const;
 
@@ -118,7 +118,28 @@ export function roughRoadKm(a: CardPoint, b: CardPoint) {
   return Math.round(6371 * 2 * Math.asin(Math.sqrt(h)) * 1.3);
 }
 
-export type TripRoute = { km: number; path: [number, number][] };
+export type TripRoute = { km: number; min: number | null; path: [number, number][] };
+
+/**
+ * openrouteservice times assume free-flowing roads at speed limits, about half
+ * of what a Dhaka → Cox's Bazar (≈ 9–10 h) or Dhaka → Sajek trip really takes.
+ * This factor brings them to realistic door-to-door times on Bangladesh roads.
+ */
+const BD_TRAFFIC = 2;
+const quarter = (min: number) => Math.max(15, Math.round(min / 15) * 15);
+
+/** Realistic driving time from the route service's free-flow minutes. */
+export const realDriveMin = (orsMin: number) => quarter(orsMin * BD_TRAFFIC);
+
+/** Driving time from distance alone (~40 km/h door to door), until the real route arrives. */
+export const roughDriveMin = (km: number) => quarter((km / 40) * 60);
+
+/** "~9h 30m" / "~45m" (always approximate). */
+export function driveText(min: number) {
+  const h = Math.floor(min / 60);
+  const m = Math.round(min % 60);
+  return `~${h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`}`;
+}
 
 /** Road route from the trip-route function (openrouteservice); null while loading or if unavailable. */
 export function useTripRoute(from: CardPoint, to: CardPoint) {
@@ -154,6 +175,7 @@ type Row = {
   to_lat: number;
   to_lng: number;
   distance_km: number | null;
+  drive_min: number | null;
   start_date: string;
   days: number;
   places: number;
@@ -179,6 +201,7 @@ function fromRow(r: Row, badge: BadgeKind): SavedCard {
     from: { name: r.from_name, lat: r.from_lat, lng: r.from_lng },
     to: { name: r.to_name, lat: r.to_lat, lng: r.to_lng },
     distanceKm: r.distance_km,
+    driveMin: r.drive_min,
     startDate: r.start_date,
     days: r.days,
     places: r.places,
@@ -191,7 +214,7 @@ function fromRow(r: Row, badge: BadgeKind): SavedCard {
 }
 
 const COLS =
-  'id, destination_slug, title, subtitle, place_line, caption, day_no, photo_path, from_name, from_lat, from_lng, to_name, to_lat, to_lng, distance_km, start_date, days, places, friends, theme, image_path, created_at';
+  'id, destination_slug, title, subtitle, place_line, caption, day_no, photo_path, from_name, from_lat, from_lng, to_name, to_lat, to_lng, distance_km, drive_min, start_date, days, places, friends, theme, image_path, created_at';
 
 /** The signed-in traveller's saved cards, newest first. The badge is re-derived by the caller from the place. */
 export function useMyCards() {
@@ -235,7 +258,7 @@ export function useSaveCard() {
   const session = useSession();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, data, km, newPhoto, imageBase64 }: { id?: string; data: CardData; km: number | null; newPhoto: PickedPhoto | null; imageBase64: string }) => {
+    mutationFn: async ({ id, data, km, driveMin, newPhoto, imageBase64 }: { id?: string; data: CardData; km: number | null; driveMin: number | null; newPhoto: PickedPhoto | null; imageBase64: string }) => {
       const uid = session?.user.id;
       if (!uid) throw new CardError('sign-in');
       const fields = {
@@ -252,6 +275,7 @@ export function useSaveCard() {
         to_lat: data.to.lat,
         to_lng: data.to.lng,
         distance_km: km,
+        drive_min: driveMin,
         start_date: data.startDate,
         days: data.days,
         places: data.places,

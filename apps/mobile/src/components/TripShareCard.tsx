@@ -15,7 +15,7 @@ import { toMap } from '@/components/BdMap';
 import { TileMap } from '@/components/TileMap';
 import { avatarSource } from '@/components/ui';
 import bdMap from '@/data/bd-map.json';
-import { BADGES, placeCode, tripDates, type BadgeKind, type CardData, type CardTheme } from '@/services/shareCards';
+import { BADGES, driveText, placeCode, tripDates, type BadgeKind, type CardData, type CardTheme } from '@/services/shareCards';
 import { brandFont, uiFont, type Weight } from '@/theme/fonts';
 
 export const CARD_W = 1080;
@@ -67,10 +67,14 @@ export type TripShareCardProps = {
   data: CardData;
   width: number;
   km: number | null;
+  /** Driving time in minutes. */
+  driveMin?: number | null;
+  /** True while the numbers are straight-line estimates (shown with ≈). */
+  estimated?: boolean;
   path: [number, number][] | null;
 };
 
-export function TripShareCard({ data, width, km, path }: TripShareCardProps) {
+export function TripShareCard({ data, width, km, driveMin, estimated, path }: TripShareCardProps) {
   const k = width / CARD_W;
   const u = (v: number) => v * k;
   const th = THEMES[data.theme];
@@ -334,8 +338,8 @@ export function TripShareCard({ data, width, km, path }: TripShareCardProps) {
               <View style={{ position: 'absolute', top: u(6), left: 0, right: 0, alignItems: 'center' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: u(8), height: u(34), paddingHorizontal: u(14), borderRadius: u(17), backgroundColor: INK }}>
                   <Plane size={u(18)} color={LIME} fill={LIME} style={{ transform: [{ rotate: '45deg' }] }} />
-                  <T s={u(17)} w={800} color={LIME}>
-                    {km != null ? `${km.toLocaleString('en-US')} km` : '— km'}
+                  <T s={u(driveMin ? 15.5 : 17)} w={800} color={LIME}>
+                    {km != null ? `${estimated ? '≈ ' : ''}${km.toLocaleString('en-US')} km${driveMin ? ` · ${driveText(driveMin)}` : ''}` : '— km'}
                   </T>
                 </View>
               </View>
