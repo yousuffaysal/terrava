@@ -5,9 +5,10 @@
  * check-ins (place_visits), posts and trips; nothing is made up.
  */
 import { router, type Href } from 'expo-router';
-import { BookMarked, Compass, Info, Languages, LogIn, LogOut, ShieldCheck, Siren, SlidersHorizontal, Sparkles, UsersRound, type LucideIcon } from 'lucide-react-native';
+import { BookMarked, ChevronDown, Compass, Heart, Info, Languages, LogIn, LogOut, ShieldCheck, Siren, SlidersHorizontal, Sparkles, UsersRound, type LucideIcon } from 'lucide-react-native';
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, View } from 'react-native';
+import Reanimated, { FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -692,6 +693,74 @@ const ABOUT_POINTS: [LucideIcon, string, string][] = [
   [BookMarked, colors.limeTint, 'ডিজিটাল ট্রাভেল পাসপোর্ট: জেলা, ব্যাজ আর স্মৃতি'],
 ];
 
+const MAKERS: { name: string; initials: string; bg: string; fg: string }[] = [
+  { name: 'Yousuf H Faysal', initials: 'YF', bg: colors.lime, fg: colors.ink },
+  { name: 'Israt Jahan', initials: 'IJ', bg: '#E0393E', fg: colors.white },
+  { name: 'Rayhan Ahmed', initials: 'RA', bg: colors.teal, fg: colors.limeBright },
+];
+
+/** About → who made it: a dropdown that opens into a short love letter to Bangladesh and the three makers. */
+function MadeBy() {
+  const { t, n } = useT();
+  const [open, setOpen] = useState(false);
+  const turn = useSharedValue(0);
+  const chevron = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 180}deg` }] }));
+  const toggle = () => {
+    turn.value = withTiming(open ? 0 : 1, { duration: 260 });
+    setOpen(!open);
+  };
+  return (
+    <View style={{ backgroundColor: colors.deepGreen, borderRadius: 24, overflow: 'hidden', borderBottomWidth: 6, borderBottomColor: '#03352E' }}>
+      <Pressable onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
+        {/* the flag, drawn: green field, red sun a little left of centre */}
+        <View style={{ width: 52, height: 38, borderRadius: 8, backgroundColor: '#006A4E', justifyContent: 'center', paddingLeft: 13, borderWidth: 2, borderColor: 'rgba(255,255,255,0.18)' }}>
+          <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: '#F42A41' }} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt size={13} weight={700} color="#9FD3C7">
+            {t('তৈরি করেছে')}
+          </Txt>
+          <Txt size={19} weight={800} color={colors.white}>
+            {`${APP_TEAM} · ${n(MAKERS.length)} ${t('জন')}`}
+          </Txt>
+        </View>
+        <Reanimated.View style={[{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }, chevron]}>
+          <ChevronDown size={20} color={colors.ink} strokeWidth={2.6} />
+        </Reanimated.View>
+      </Pressable>
+      {open ? (
+        <Reanimated.View entering={FadeInDown.duration(280)} exiting={FadeOut.duration(150)} style={{ paddingHorizontal: 16, paddingBottom: 18, gap: 14 }}>
+          <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+          <Txt size={15.5} color="#E4F1EC" style={{ lineHeight: 25 }}>
+            {t('এক টুকরো সবুজ, মাঝখানে লাল সূর্য, আর ছাপ্পান্ন হাজার বর্গমাইল জুড়ে অগণিত গল্প। পাহাড়ের গায়ে জমে থাকা মেঘ, হাওরের থইথই জল, সুন্দরবনের নিস্তব্ধতা, সমুদ্রের অবিরাম ঢেউ। আমরা চেয়েছি মানুষ এই দেশটাকে নতুন চোখে দেখুক, নিরাপদে ঘুরুক, আর আরেকবার ভালোবাসুক।')}
+          </Txt>
+          <Txt size={16.5} weight={800} color={colors.lime} style={{ lineHeight: 25 }}>
+            {t('এই অ্যাপ আমাদের দেশের প্রতি ভালোবাসার একটা চিঠি, কোড দিয়ে লেখা।')}
+          </Txt>
+          <View style={{ gap: 10 }}>
+            {MAKERS.map((m) => (
+              <View key={m.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: 18, padding: 10 }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: m.bg, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.25)' }}>
+                  <Txt size={15} font="label" weight={800} color={m.fg}>
+                    {m.initials}
+                  </Txt>
+                </View>
+                <Txt size={17} weight={700} color={colors.white} style={{ flex: 1 }}>
+                  {m.name}
+                </Txt>
+                <Heart size={16} color="#F42A41" fill="#F42A41" />
+              </View>
+            ))}
+          </View>
+          <Txt size={13.5} weight={600} color="#9FD3C7" align="center">
+            {t('লাল-সবুজের তিন স্বপ্নবাজ')}
+          </Txt>
+        </Reanimated.View>
+      ) : null}
+    </View>
+  );
+}
+
 /** Profile → About: logo, version, what the app does, who made it, data credits. */
 function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, lang } = useT();
@@ -732,17 +801,7 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
         ))}
       </View>
 
-      <View style={{ backgroundColor: colors.limeTint, borderRadius: 20, padding: 16, gap: 4 }}>
-        <Txt size={13} weight={700} color={colors.text3}>
-          {t('তৈরি করেছে')}
-        </Txt>
-        <Txt size={20} weight={800}>
-          {APP_TEAM}
-        </Txt>
-        <Txt size={14} color={colors.text2}>
-          {t('বাংলাদেশে ভ্রমণকে সহজ আর নিরাপদ করতে ভালোবাসা দিয়ে বানানো।')}
-        </Txt>
-      </View>
+      <MadeBy />
 
       <Txt size={12.5} color={colors.text3}>
         {t('তথ্যসূত্র: OpenStreetMap ও MapTiler (ম্যাপ), Open-Meteo (আবহাওয়া), USGS, NASA EONET ও GIBS, GDACS (দুর্যোগ ও স্যাটেলাইট), উইকিপিডিয়া (জায়গার বিবরণ), Groq (AI)।')}
