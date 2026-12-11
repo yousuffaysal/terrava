@@ -112,8 +112,8 @@ export default function GroupSos() {
           </View>
 
           <View style={{ flexDirection: 'row', gap: 12 }}>
-            <Button3D label={t('লোকেশন দেখুন')} icon={PinIcon} tone="white" fontSize={17} style={{ flex: 1 }} disabled={e?.lat == null} onPress={openMap} />
-            <Button3D label={t('কল করুন')} icon={PhoneIcon} tone="red" fontSize={17} style={{ flex: 1 }} disabled={!who?.phone} onPress={() => Linking.openURL(`tel:${who?.phone}`)} />
+            <Button3D label={t('লোকেশন দেখুন')} icon={PinIcon} tone="white" fontSize={16} style={{ flex: 1 }} disabled={e?.lat == null} onPress={openMap} />
+            <Button3D label={t('কল করুন')} icon={PhoneIcon} tone="red" fontSize={16} style={{ flex: 1 }} disabled={!who?.phone} onPress={() => Linking.openURL(`tel:${who?.phone}`)} />
           </View>
           <Button3D label={t('৯৯৯-এ কল করুন')} icon={SirenIcon} tone="ink" height={54} fontSize={17} onPress={() => Linking.openURL('tel:999')} />
 

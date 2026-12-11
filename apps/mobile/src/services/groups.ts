@@ -20,6 +20,10 @@ const avatarOf = (path: string | null | undefined, seed: string): AvatarId => {
   return AVATARS[Math.abs(h) % AVATARS.length];
 };
 
+// Each subscription gets its own channel: supabase-js reuses a channel with the same
+// name, and adding listeners to an already-joined channel throws.
+let channelSeq = 0;
+
 /** Invalidate a query whenever rows of `table` for this trip change. */
 export function useLive(table: string, tripId: string | undefined, key: QueryKey, filterColumn = 'trip_id') {
   const qc = useQueryClient();
@@ -27,7 +31,7 @@ export function useLive(table: string, tripId: string | undefined, key: QueryKey
   useEffect(() => {
     if (!tripId) return;
     const ch = supabase
-      .channel(`${table}:${tripId}:${k}`)
+      .channel(`${table}:${tripId}:${k}:${++channelSeq}`)
       .on('postgres_changes', { event: '*', schema: 'public', table, filter: `${filterColumn}=eq.${tripId}` }, () =>
         qc.invalidateQueries({ queryKey: JSON.parse(k) }),
       )
@@ -705,7 +709,7 @@ export function useGroupSos() {
   useEffect(() => {
     if (!uid) return;
     const ch = supabase
-      .channel(`group-sos:${uid}`)
+      .channel(`group-sos:${uid}:${++channelSeq}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sos_events' }, () => qc.invalidateQueries({ queryKey: ['group-sos', uid] }))
       .subscribe();
     return () => {

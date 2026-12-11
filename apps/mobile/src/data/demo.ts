@@ -58,12 +58,3 @@ export const riskTopics: {
   { key: 'health', title: 'স্বাস্থ্যঝুঁকি', value: 'ম্যালেরিয়া, মাঝারি', status: 'warn', icon: 'Droplet' },
   { key: 'gov', title: 'সরকারি নিষেধাজ্ঞা', value: 'বর্তমানে নেই', status: 'ok', icon: 'Ban' },
 ];
-
-/** S10: trusted contacts who receive the live location. */
-export const sosContacts = [
-  { name: 'মা', avatar: 'av-2' as const },
-  { name: 'ভাইয়া', avatar: 'av-3' as const },
-  { name: 'তানিয়া', avatar: 'av-t' as const },
-];
-
-export const sosLocation = 'রুইলুই পাড়া, সাজেক · ২৩.৩৮° উ, ৯২.২৯° পূ';

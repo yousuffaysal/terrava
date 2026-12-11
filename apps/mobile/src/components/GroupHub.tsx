@@ -178,13 +178,13 @@ function PhoneRow({ g }: { g: Group }) {
           style={{ flex: 1, height: 46, borderRadius: 14, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.paper, paddingHorizontal: 12, fontSize: 16, fontFamily: uiFont(lang, 600), color: colors.ink }}
         />
         <Pressable
-          disabled={share.isPending || (phone.trim() === (mine.phone ?? '')) || (!!phone.trim() && !valid)}
+          disabled={share.isPending || phone.trim() === (mine.phone ?? '') || (!!phone.trim() && !valid)}
           onPress={() => share.mutate(phone.trim() || null)}
           accessibilityRole="button"
           style={({ pressed }) => ({ height: 46, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.ink, justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}
         >
           <Txt size={15} weight={700} color={colors.lime}>
-            {phone.trim() ? t('সেভ') : t('সরান')}
+            {phone.trim() || !mine.phone ? t('সেভ') : t('সরান')}
           </Txt>
         </Pressable>
       </View>

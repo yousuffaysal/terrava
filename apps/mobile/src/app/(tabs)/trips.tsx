@@ -98,7 +98,7 @@ function JoinCard({ onJoined }: { onJoined: (id: string) => void }) {
           autoCapitalize="characters"
           autoCorrect={false}
           onSubmitEditing={valid ? submit : undefined}
-          style={{ flex: 1, height: 52, borderRadius: 16, borderWidth: 2, borderColor: valid ? colors.ink : colors.border, paddingHorizontal: 14, fontSize: 19, letterSpacing: 2, fontFamily: labelFont(700), color: colors.ink, backgroundColor: colors.paper }}
+          style={{ flex: 1, minWidth: 0, height: 52, borderRadius: 16, borderWidth: 2, borderColor: valid ? colors.ink : colors.border, paddingHorizontal: 14, fontSize: 19, letterSpacing: 2, fontFamily: labelFont(700), color: colors.ink, backgroundColor: colors.paper }}
         />
         <Button3D
           label={t('যোগ দিন')}
@@ -106,7 +106,8 @@ function JoinCard({ onJoined }: { onJoined: (id: string) => void }) {
           height={52}
           depth={5}
           radius={16}
-          fontSize={17}
+          fontSize={16}
+          style={{ width: 112 }}
           disabled={!valid || join.isPending}
           busy={join.isPending ? <ActivityIndicator color={colors.limeBright} /> : undefined}
           onPress={submit}

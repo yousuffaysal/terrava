@@ -247,5 +247,18 @@
 "জায়গার নাম, যেমন: রুইলুই হেলিপ্যাড": "Place name, e.g. Ruilui Helipad",
 "ম্যাপে পিন বসবে আপনার বর্তমান অবস্থানে": "The pin goes at your current location",
 "লোকেশন বন্ধ: পিন বসবে গন্তব্যের কেন্দ্রে": "Location off: the pin goes at the destination centre",
-"জায়গার নাম লিখুন": "Type a place name"
+"জায়গার নাম লিখুন": "Type a place name",
+"বিশ্বস্ত মানুষ": "Trusted people",
+"SOS পাঠালে এঁদের কাছে আপনার লোকেশনসহ SMS যাবে। সর্বোচ্চ ৫ জন।": "When you send SOS, they get an SMS with your location. Up to 5 people.",
+"নাম, যেমন: মা": "Name, e.g. Mum",
+"সম্পর্ক (ঐচ্ছিক)": "Relation (optional)",
+"যোগ করুন": "Add",
+"SMS তৈরি": "SMS ready",
+"আবার SMS পাঠান": "Send SMS again",
+"সবাইকে লোকেশন SMS করুন": "SMS my location to everyone",
+"আবার ৯৯৯": "Call 999 again",
+"স্লাইড করলে ৯৯৯-এ কল যাবে। বিশ্বস্ত মানুষ যোগ করলে তাঁদের লোকেশন পাঠানো যাবে।": "Slide to call 999. Add trusted people to send them your location.",
+"বিশ্বস্ত মানুষ যোগ করুন": "Add trusted people",
+"যোগ": "Add",
+"লোকেশন চালু করলে অবস্থান পাঠানো যাবে": "Turn on location to send your position"
 }
