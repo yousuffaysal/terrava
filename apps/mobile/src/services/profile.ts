@@ -5,10 +5,11 @@
  * which only the owner can read.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import { manipulateAsync, SaveFormat, type Action } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
 import type { AvatarRef } from '@/components/ui';
+import { Sentry } from '@/lib/sentry';
 import { supabase } from '@/lib/supabase';
 
 import { useSession } from './auth';
@@ -224,24 +225,37 @@ export type PickedPhoto = { uri: string; mime: string; base64: string | null };
  * traveller cancels; throws ProfileError('upload') for a refused camera or an unreadable photo.
  */
 export async function pickPhoto(camera: boolean): Promise<PickedPhoto | null> {
-  // No base64 from the picker: a full-size phone photo as base64 is tens of MB and crashes the app.
-  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, allowsEditing: true, aspect: [1, 1] };
+  // No system crop screen (allowsEditing): in Expo Go on recent iOS it closes right after
+  // the pick and reports "cancelled". We square-crop ourselves below instead.
+  // No base64 from the picker either: a full-size photo as base64 can run the app out of memory.
+  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.9, allowsEditing: false, exif: false };
+  Sentry.addBreadcrumb({ category: 'photo', message: `open ${camera ? 'camera' : 'library'}` });
   if (camera) {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) throw new ProfileError('upload');
   }
-  const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-  const a = res.canceled ? null : res.assets?.[0];
-  if (!a) return null;
-  // Shrink to a 720px square JPEG (about 80 KB) before it ever reaches JavaScript.
+  let res: ImagePicker.ImagePickerResult;
   try {
-    const small = await manipulateAsync(a.uri, a.width > 720 || a.height > 720 ? [{ resize: a.width >= a.height ? { width: 720 } : { height: 720 } }] : [], {
-      compress: 0.75,
-      format: SaveFormat.JPEG,
-      base64: true,
-    });
-    return { uri: small.uri, mime: 'image/jpeg', base64: small.base64 ?? null };
-  } catch {
+    res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+  } catch (e) {
+    Sentry.captureException(e, { tags: { flow: 'photo', step: 'picker' } });
+    throw new ProfileError('upload');
+  }
+  const a = res.canceled ? null : res.assets?.[0];
+  Sentry.addBreadcrumb({ category: 'photo', message: a ? `picked ${a.width}x${a.height} ${a.mimeType ?? ''}` : 'cancelled' });
+  if (!a) return null;
+  // Centre square, 720px JPEG (about 80 KB), done natively before anything reaches JavaScript.
+  try {
+    const side = Math.min(a.width, a.height);
+    const actions: Action[] =
+      side > 0
+        ? [{ crop: { originX: Math.floor((a.width - side) / 2), originY: Math.floor((a.height - side) / 2), width: side, height: side } }, { resize: { width: Math.min(side, 720) } }]
+        : [{ resize: { width: 720 } }];
+    const small = await manipulateAsync(a.uri, actions, { compress: 0.78, format: SaveFormat.JPEG, base64: true });
+    if (!small.base64) throw new Error('no base64');
+    return { uri: small.uri, mime: 'image/jpeg', base64: small.base64 };
+  } catch (e) {
+    Sentry.captureException(e, { tags: { flow: 'photo', step: 'resize' } });
     throw new ProfileError('upload');
   }
 }
@@ -258,11 +272,15 @@ export function useSetPhoto() {
       let path: string;
       try {
         path = await uploadAvatar(uid, photo.uri, photo.mime, photo.base64);
-      } catch {
+      } catch (e) {
+        Sentry.captureException(e, { tags: { flow: 'photo', step: 'upload' } });
         throw new ProfileError('upload');
       }
       const { error } = await supabase.from('profiles').update({ avatar_path: path }).eq('id', uid);
-      if (error) throw new ProfileError('save');
+      if (error) {
+        Sentry.captureException(error, { tags: { flow: 'photo', step: 'save' } });
+        throw new ProfileError('save');
+      }
       if (old && old !== path && old.startsWith(`${uid}/`)) void supabase.storage.from('avatars').remove([old]);
       // Show it at once, then refetch.
       qc.setQueryData(['profile', uid], (p: Profile | null | undefined) => (p ? { ...p, avatar: path } : p));

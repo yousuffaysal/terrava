@@ -6,7 +6,7 @@
  */
 import { router, type Href } from 'expo-router';
 import { BookMarked, Compass, Info, Languages, LogIn, LogOut, ShieldCheck, Siren, SlidersHorizontal, Sparkles, UsersRound, type LucideIcon } from 'lucide-react-native';
-import { useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useState, type ComponentType, type ReactNode } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -231,22 +231,11 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
   const [photoSheet, setPhotoSheet] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [photoErr, setPhotoErr] = useState(false);
-  // iOS can't show the photo picker while the sheet is still closing, so the
-  // choice waits for the sheet's onDismiss (Android has no such event and no such limit).
-  const pending = useRef<boolean | null>(null);
+  // iOS can't show the photo picker while the sheet is still closing, so wait for
+  // its fade-out to finish before opening it.
   const ask = (camera: boolean) => {
-    if (Platform.OS === 'ios') {
-      pending.current = camera;
-      setPhotoSheet(false);
-    } else {
-      setPhotoSheet(false);
-      void choose(camera);
-    }
-  };
-  const onSheetDismiss = () => {
-    const camera = pending.current;
-    pending.current = null;
-    if (camera !== null) void choose(camera);
+    setPhotoSheet(false);
+    setTimeout(() => void choose(camera), Platform.OS === 'ios' ? 550 : 0);
   };
   const choose = async (camera: boolean) => {
     setPhotoErr(false);
@@ -389,7 +378,7 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
           ) : null}
         </View>
       </View>
-      <Modal visible={photoSheet} transparent animationType="fade" onRequestClose={() => setPhotoSheet(false)} onDismiss={onSheetDismiss}>
+      <Modal visible={photoSheet} transparent animationType="fade" onRequestClose={() => setPhotoSheet(false)}>
         <Pressable onPress={() => setPhotoSheet(false)} style={{ flex: 1, backgroundColor: 'rgba(20,21,24,0.45)', justifyContent: 'flex-end', padding: 16 }}>
           <View style={{ backgroundColor: colors.paper, borderRadius: 28, padding: 16, gap: 10, marginBottom: 20 }}>
             <Txt size={19} weight={800} style={{ paddingHorizontal: 4 }}>
