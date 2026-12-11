@@ -51,6 +51,13 @@
         {
           "locationWhenInUsePermission": "TERRAVA uses your location to show nearby places and safety alerts, and to send your position with an SOS."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TERRAVA lets you attach a photo to a condition report or your memory card.",
+          "cameraPermission": "TERRAVA lets you take a photo for a condition report."
+        }
       ]
     ],
     "scheme": "terrava",

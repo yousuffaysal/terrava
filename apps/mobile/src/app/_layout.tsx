@@ -57,6 +57,7 @@ function RootLayout() {
         <Stack.Screen name="preferences" />
         <Stack.Screen name="plan/new" />
         <Stack.Screen name="trip/[id]" />
+        <Stack.Screen name="community" />
       </Stack>
     </QueryClientProvider>
   );

@@ -230,6 +230,81 @@ do $$ declare n int; begin
   end;
 end $$;
 
+-- ── Group trips (migration 9) ──
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+do $$ declare r jsonb; tid uuid; pid uuid; o1 uuid; rc uuid; sc uuid; begin
+  r := public.create_group_trip('CSE batch', 'sajek-valley', (now() at time zone 'Asia/Dhaka')::date, (now() at time zone 'Asia/Dhaka')::date + 2);
+  tid := (r->>'id')::uuid;
+  if (r->>'code') !~ '^[A-Z]{3}[0-9]{4}$' then raise exception 'FAIL bad invite code %', r->>'code'; end if;
+  insert into public.trip_messages (trip_id, user_id, kind, meeting_place, meeting_at) values (tid, '00000000-0000-0000-0000-00000000000a', 'meeting', 'Helipad', now());
+  insert into public.trip_polls (id, trip_id, question, created_by) values (gen_random_uuid(), tid, 'Day 2?', '00000000-0000-0000-0000-00000000000a') returning id into pid;
+  insert into public.trip_poll_options (poll_id, label) values (pid, 'Konglak') returning id into o1;
+  insert into public.trip_roll_calls (trip_id, kind, label, created_by) values (tid, 'roll', 'Bus', '00000000-0000-0000-0000-00000000000a') returning id into rc;
+  insert into public.trip_roll_calls (trip_id, kind, label, created_by) values (tid, 'safety', 'Night', '00000000-0000-0000-0000-00000000000a') returning id into sc;
+  insert into public.trip_member_locations (trip_id, user_id, lat, lng) values (tid, '00000000-0000-0000-0000-00000000000a', 23.38, 92.29);
+  perform set_config('test.group', tid::text, true);
+  perform set_config('test.code', r->>'code', true);
+  perform set_config('test.poll', pid::text, true);
+  perform set_config('test.opt', o1::text, true);
+  perform set_config('test.roll', rc::text, true);
+  perform set_config('test.safety', sc::text, true);
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+do $$ declare tid uuid := current_setting('test.group')::uuid; n int; begin
+  if exists (select 1 from public.trip_messages where trip_id = tid) then raise exception 'FAIL non-member reads group chat'; end if;
+  if exists (select 1 from public.trip_member_locations where trip_id = tid) then raise exception 'FAIL non-member reads live locations'; end if;
+  begin
+    insert into public.trip_messages (trip_id, user_id, body) values (tid, '00000000-0000-0000-0000-00000000000b', 'hi');
+    raise exception 'FAIL non-member posted in group chat';
+  exception when insufficient_privilege then null;
+  end;
+  if public.join_group_by_code(lower(current_setting('test.code'))) <> tid then raise exception 'FAIL join by code'; end if;
+  if not exists (select 1 from public.trip_messages where trip_id = tid) then raise exception 'FAIL member cannot read chat after joining'; end if;
+  if not exists (select 1 from public.trip_member_locations where trip_id = tid) then raise exception 'FAIL member cannot see locations during trip'; end if;
+  insert into public.trip_messages (trip_id, user_id, body) values (tid, '00000000-0000-0000-0000-00000000000b', 'hello');
+  begin
+    insert into public.trip_messages (trip_id, user_id, kind, meeting_place) values (tid, '00000000-0000-0000-0000-00000000000b', 'meeting', 'X');
+    raise exception 'FAIL member announced a meeting point';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.trip_messages (trip_id, user_id, body) values (tid, '00000000-0000-0000-0000-00000000000a', 'spoof');
+    raise exception 'FAIL member posted as someone else';
+  exception when insufficient_privilege then null;
+  end;
+  insert into public.trip_poll_votes (poll_id, user_id, option_id) values (current_setting('test.poll')::uuid, '00000000-0000-0000-0000-00000000000b', current_setting('test.opt')::uuid);
+  insert into public.trip_roll_marks (roll_call_id, user_id, marked_by) values (current_setting('test.safety')::uuid, '00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b');
+  begin
+    insert into public.trip_roll_marks (roll_call_id, user_id, marked_by) values (current_setting('test.safety')::uuid, '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b');
+    raise exception 'FAIL member marked someone else safe';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.trip_polls (trip_id, question, created_by) values (tid, 'x', '00000000-0000-0000-0000-00000000000b');
+    raise exception 'FAIL member created a poll';
+  exception when insufficient_privilege then null;
+  end;
+  update public.trip_messages set pinned = true where trip_id = tid;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL member pinned a message'; end if;
+  insert into public.trip_expenses (trip_id, paid_by, label, amount_bdt, created_by) values (tid, '00000000-0000-0000-0000-00000000000b', 'Bus', 4000, '00000000-0000-0000-0000-00000000000b');
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+do $$ declare tid uuid := current_setting('test.group')::uuid; begin
+  -- leader marks B present at the bus roll call
+  insert into public.trip_roll_marks (roll_call_id, user_id, marked_by) values (current_setting('test.roll')::uuid, '00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000a');
+  begin
+    update public.trip_messages set body = 'edited' where trip_id = tid and user_id = '00000000-0000-0000-0000-00000000000b';
+    raise exception 'FAIL message edited';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  if (select count(*) from public.trip_poll_votes where poll_id = current_setting('test.poll')::uuid) <> 1 then raise exception 'FAIL leader cannot see votes'; end if;
+  if (select count(*) from public.trip_expenses where trip_id = tid) <> 1 then raise exception 'FAIL leader cannot see expenses'; end if;
+end $$;
+
 -- ── Anonymous: reads published destinations only ──
 reset role;
 set local role anon;
@@ -247,6 +322,11 @@ do $$ begin
   begin
     perform public.claim_ai_quota('trip_plan');
     raise exception 'FAIL anon could call claim_ai_quota';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.join_group_by_code('ABC1234');
+    raise exception 'FAIL anon could join a group';
   exception when insufficient_privilege then null;
   end;
 end $$;

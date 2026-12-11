@@ -153,6 +153,7 @@ export type CommunityPost = {
   confirmCount: number;
   likeCount: number;
   createdAt: string;
+  isMine: boolean;
   author: { name: string; avatar: AvatarId };
   destination: { slug: string; name: { bn: string; en: string } } | null;
 };
@@ -173,6 +174,7 @@ export function useCommunityFeed(limit = 20, destinationId?: string) {
         confirmCount: r.confirm_count,
         likeCount: r.like_count,
         createdAt: r.created_at,
+        isMine: !!r.is_mine,
         author: { name: r.author_name, avatar: (/^av-\d$/.test(r.author_avatar ?? '') ? r.author_avatar : 'av-2') as AvatarId },
         destination: r.destination_slug ? { slug: r.destination_slug, name: { bn: r.destination_name_bn, en: r.destination_name_en } } : null,
       }));

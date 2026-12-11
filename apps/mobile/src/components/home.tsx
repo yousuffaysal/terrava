@@ -18,7 +18,7 @@ import { useMyTrips, useTrip } from '@/services/trips';
 import { colors, space } from '@/theme/tokens';
 import { BN_MONTHS, EN_MONTHS, dateRange, daysUntil } from '@/utils/dates';
 
-import { ArrowRightIcon, CheckCircleIcon, ChevronRightIcon, DropIcon, FogIcon, HillsIcon, PlusIcon, ThumbIcon } from './icons';
+import { ArrowRightIcon, CheckCircleIcon, ChevronRightIcon, ClockIcon, DropIcon, FogIcon, HillsIcon, PlusIcon, ThumbIcon } from './icons';
 import { SaveButton } from './SaveButton';
 import { Txt } from './Txt';
 import { Avatar, AvatarStack, Raised, type AvatarId } from './ui';
@@ -564,13 +564,29 @@ export function HolidayCard({ plan, ideas, onIdeas }: { plan: HolidayPlan; ideas
 
 // ── 11 Community ──────────────────────────────────────────────
 
-export function CommunityCard({ post }: { post: CommunityPost }) {
+export function CommunityCard({
+  post,
+  photoHeight = 190,
+  liked,
+  confirmed,
+  onLike,
+  onConfirm,
+}: {
+  post: CommunityPost;
+  photoHeight?: number;
+  liked?: boolean;
+  confirmed?: boolean;
+  onLike?: () => void;
+  /** "I saw this too": only offered on other people's reports that are not verified yet. */
+  onConfirm?: () => void;
+}) {
   const { t, n, lang } = useT();
   const verified = post.status === 'verified';
-  const tone = verified ? '#1E7A45' : colors.warnText;
+  const tone = verified ? '#1E7A45' : '#7A4B00';
+  const StatusIcon = verified ? CheckCircleIcon : ClockIcon;
   const where = post.destination ? `${post.destination.name[lang]} · ` : '';
   return (
-    <View style={{ backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16, gap: 14 }}>
+    <View style={{ backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Avatar id={post.author.avatar} diameter={44} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -583,25 +599,57 @@ export function CommunityCard({ post }: { post: CommunityPost }) {
         </View>
       </View>
       <Txt size={17}>{post.body}</Txt>
-      {post.photoUrl ? <Photo source={{ uri: post.photoUrl }} radius={20} style={{ height: 190 }} /> : null}
+      {post.photoUrl ? <Photo source={{ uri: post.photoUrl }} radius={20} style={{ height: photoHeight }} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 }}>
-          <CheckCircleIcon size={20} color={tone} strokeWidth={2.2} />
+          <StatusIcon size={20} color={tone} strokeWidth={2.2} />
           <Txt size={15} weight={600} color={tone} numberOfLines={1} style={{ flexShrink: 1 }}>
             {verified
               ? lang === 'bn'
-                ? `${n(post.confirmCount)} জন ভ্রমণকারী নিশ্চিত করেছেন`
-                : `Confirmed by ${post.confirmCount} travellers`
+                ? `${n(post.confirmCount)} জন নিশ্চিত করেছেন`
+                : `Confirmed by ${post.confirmCount}`
               : t('যাচাই চলছে')}
           </Txt>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <ThumbIcon size={18} color={colors.text2} strokeWidth={2.1} />
-          <Txt size={15} color={colors.text2}>
+        <Pressable
+          onPress={onLike}
+          disabled={!onLike}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('ভালো লেগেছে')}
+          accessibilityState={{ selected: !!liked }}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, transform: [{ scale: pressed ? 0.9 : 1 }] })}
+        >
+          <ThumbIcon size={18} color={liked ? colors.teal : colors.text2} strokeWidth={liked ? 2.6 : 2.1} />
+          <Txt size={15} weight={liked ? 700 : 400} color={liked ? colors.teal : colors.text2}>
             {n(post.likeCount)}
           </Txt>
-        </View>
+        </Pressable>
       </View>
+      {onConfirm && !verified && !post.isMine ? (
+        <Pressable
+          onPress={onConfirm}
+          accessibilityRole="button"
+          accessibilityState={{ selected: !!confirmed }}
+          style={({ pressed }) => ({
+            height: 44,
+            borderRadius: 14,
+            backgroundColor: confirmed ? colors.limeTint : colors.paper,
+            borderWidth: 2,
+            borderColor: confirmed ? colors.limeDark : colors.border,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+          })}
+        >
+          <CheckCircleIcon size={18} color={confirmed ? colors.teal : colors.ink} strokeWidth={2.2} />
+          <Txt size={15.5} weight={600} color={confirmed ? colors.teal : colors.ink}>
+            {t(confirmed ? 'আপনি নিশ্চিত করেছেন' : 'আমিও দেখেছি, ঠিক আছে')}
+          </Txt>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

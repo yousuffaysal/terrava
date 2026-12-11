@@ -125,5 +125,19 @@
 "এখন উত্তর দেওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।": "Can't answer right now. Please try again in a moment.",
 "পাঠান": "Send",
 "আগে একটি ট্রিপ তৈরি করুন": "Create a trip first",
-"যোগ হচ্ছে…": "Adding…"
+"যোগ হচ্ছে…": "Adding…",
+"আপনার রুটে এখনো কোনো রিপোর্ট নেই": "No reports on your route yet",
+"এখনো কোনো রিপোর্ট নেই": "No reports yet",
+"প্রথম রিপোর্টটি আপনিই দিন, অন্য ভ্রমণকারীরা উপকৃত হবেন।": "Be the first to report; other travellers will thank you.",
+"কোথায়?": "Where?",
+"রাস্তা, আবহাওয়া, ভিড় বা নিরাপত্তা নিয়ে যা দেখছেন লিখুন": "What do you see? Roads, weather, crowds or safety",
+"ছবি তুলুন": "Take photo",
+"গ্যালারি": "Gallery",
+"পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।": "Couldn't send. Check your connection and try again.",
+"অন্য তিনজন ভ্রমণকারী নিশ্চিত করলে রিপোর্টটি যাচাইকৃত হবে।": "Your report is verified once three other travellers confirm it.",
+"পাঠানো হচ্ছে…": "Sending…",
+"রিপোর্ট পাঠান": "Send report",
+"ভালো লেগেছে": "Like",
+"আপনি নিশ্চিত করেছেন": "You confirmed this",
+"আমিও দেখেছি, ঠিক আছে": "I saw this too"
 }

@@ -76,3 +76,6 @@ export const BookmarkFilledIcon = make(['M6 3h12v18l-6-4-6 4z'], true);
 export const FilterIcon = make(['M4 6h16M7 12h10M10 18h4']);
 export const CloseIcon = make(['M6 6l12 12M18 6L6 18']);
 export const SendIcon = make(['M21 3L10 14M21 3l-7 18-4-7-7-4z']);
+export const CameraIcon = make(['M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z', circle(12, 13.5, 3.5)]);
+export const ClockIcon = make([circle(12, 12, 9), 'M12 7v5l3 2']);
+export const ImageIcon = make(['M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z', 'M3 16l5-5 4 4 3-3 6 6', circle(15.5, 8.5, 1.5)]);
