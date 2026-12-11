@@ -5,13 +5,16 @@
  * check-ins (place_visits), posts and trips; nothing is made up.
  */
 import { router, type Href } from 'expo-router';
-import { Languages, LogIn, LogOut, SlidersHorizontal } from 'lucide-react-native';
+import { Info, Languages, LogIn, LogOut, SlidersHorizontal } from 'lucide-react-native';
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { DestinationRow } from '@/components/DestinationRow';
+import { APP_TEAM, APP_VERSION } from '@/config';
+import { Image } from 'expo-image';
+
 import { Photo } from '@/components/home';
 import {
   CameraIcon,
@@ -522,6 +525,7 @@ function SavedTile({ d }: { d: Destination }) {
 
 function Settings({ onLang, signedIn }: { onLang: () => void; signedIn?: boolean }) {
   const { t, lang } = useT();
+  const [about, setAbout] = useState(false);
   return (
     <View style={{ gap: 10, marginTop: 6 }}>
       <Txt size={23} weight={700}>
@@ -529,7 +533,9 @@ function Settings({ onLang, signedIn }: { onLang: () => void; signedIn?: boolean
       </Txt>
       <Row icon={SlidersHorizontal} label={t('ভ্রমণের পছন্দ বদলান')} onPress={() => router.push('/preferences')} />
       <Row icon={Languages} label={lang === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন'} onPress={onLang} />
+      <Row icon={Info} label={t('অ্যাপ সম্পর্কে')} onPress={() => setAbout(true)} />
       {signedIn ? <Row icon={LogOut} label={t('সাইন আউট')} onPress={() => signOut()} danger /> : null}
+      <AboutSheet open={about} onClose={() => setAbout(false)} />
     </View>
   );
 }
@@ -665,6 +671,77 @@ function BadgesSheet({ open, onClose, list }: { open: boolean; onClose: () => vo
           </View>
         );
       })}
+    </SheetFrame>
+  );
+}
+
+const ABOUT_POINTS: [string, string][] = [
+  ['🧭', 'বাংলাদেশের ২৩০+ ঘোরার জায়গা, ছবি, মৌসুম আর পথের তথ্য'],
+  ['🛡️', 'লাইভ আবহাওয়া, বায়ুর মান, ভূমিকম্প ও দুর্যোগ সতর্কতা'],
+  ['🤖', 'AI ট্রাভেল অ্যাসিস্ট্যান্ট ও এক মিনিটে ট্রিপ প্ল্যান'],
+  ['👥', 'গ্রুপ ট্রিপ: লাইভ ম্যাপ, চ্যাট, হাজিরা, খরচের হিসাব'],
+  ['🆘', 'SOS: ৯৯৯-এ কল, বিশ্বস্ত মানুষদের লোকেশনসহ বার্তা'],
+  ['🪪', 'ডিজিটাল ট্রাভেল পাসপোর্ট: জেলা, ব্যাজ আর স্মৃতি'],
+];
+
+/** Profile → About: logo, version, what the app does, who made it, data credits. */
+function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t, lang } = useT();
+  return (
+    <SheetFrame open={open} onClose={onClose} title={t('অ্যাপ সম্পর্কে')}>
+      <View style={{ backgroundColor: colors.ink, borderRadius: 28, padding: 22, alignItems: 'center', gap: 10, borderBottomWidth: 6, borderBottomColor: '#000' }}>
+        <View style={{ width: 96, height: 96, borderRadius: 28, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          <Image source={require('../../../assets/brand/terrava-icon.webp')} style={{ width: 96, height: 96 }} contentFit="cover" />
+        </View>
+        <Txt size={28} weight={800} color={colors.white} style={{ letterSpacing: 2 }}>
+          TERRAVA
+        </Txt>
+        <Txt size={15} color="#C9CBCF" align="center">
+          {t('বাংলাদেশ ঘুরে দেখার নিরাপদ, স্মার্ট সঙ্গী')}
+        </Txt>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+          <View style={{ paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: colors.lime, justifyContent: 'center' }}>
+            <Txt size={14.5} weight={800}>
+              {lang === 'bn' ? `ভার্সন ${toBanglaDigits(APP_VERSION)}` : `Version ${APP_VERSION}`}
+            </Txt>
+          </View>
+          <View style={{ paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: colors.darkRaised, justifyContent: 'center' }}>
+            <Txt size={14.5} weight={800} color={colors.lime}>
+              {APP_TEAM}
+            </Txt>
+          </View>
+        </View>
+      </View>
+
+      <View style={{ gap: 10 }}>
+        {ABOUT_POINTS.map(([icon, text]) => (
+          <View key={text} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 18, borderWidth: 2, borderColor: colors.border, padding: 12 }}>
+            <Txt size={22}>{icon}</Txt>
+            <Txt size={15} weight={600} style={{ flex: 1 }}>
+              {t(text)}
+            </Txt>
+          </View>
+        ))}
+      </View>
+
+      <View style={{ backgroundColor: colors.limeTint, borderRadius: 20, padding: 16, gap: 4 }}>
+        <Txt size={13} weight={700} color={colors.text3}>
+          {t('তৈরি করেছে')}
+        </Txt>
+        <Txt size={20} weight={800}>
+          {APP_TEAM}
+        </Txt>
+        <Txt size={14} color={colors.text2}>
+          {t('বাংলাদেশে ভ্রমণকে সহজ আর নিরাপদ করতে ভালোবাসা দিয়ে বানানো।')}
+        </Txt>
+      </View>
+
+      <Txt size={12.5} color={colors.text3}>
+        {t('তথ্যসূত্র: OpenStreetMap ও MapTiler (ম্যাপ), Open-Meteo (আবহাওয়া), USGS, NASA EONET ও GIBS, GDACS (দুর্যোগ ও স্যাটেলাইট), উইকিপিডিয়া (জায়গার বিবরণ), Groq (AI)।')}
+      </Txt>
+      <Txt size={12.5} color={colors.text4} align="center">
+        {`TERRAVA ${APP_VERSION} · ${APP_TEAM} · © ${new Date().getFullYear()}`}
+      </Txt>
     </SheetFrame>
   );
 }

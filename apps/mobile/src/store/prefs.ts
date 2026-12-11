@@ -6,6 +6,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { SHOW_INTRO_EVERY_LAUNCH } from '@/config';
+
 export const INTERESTS = [
   { key: 'hills', label: 'পাহাড়', icon: 'Mountain' },
   { key: 'sea', label: 'সমুদ্র', icon: 'Waves' },
@@ -57,3 +59,16 @@ export const usePrefs = create<PrefsState>()(
     { name: 'terrava-prefs', storage: createJSONStorage(() => AsyncStorage) },
   ),
 );
+
+// Testing mode: every JS load (app start or reload) begins with the intro again.
+// Interests and companions are kept, so the preferences step is pre-filled.
+if (SHOW_INTRO_EVERY_LAUNCH) {
+  const replay = () => usePrefs.setState({ onboarded: false });
+  if (usePrefs.persist.hasHydrated()) replay();
+  else {
+    const off = usePrefs.persist.onFinishHydration(() => {
+      replay();
+      off();
+    });
+  }
+}
