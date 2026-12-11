@@ -18,7 +18,7 @@ import { useSession } from '@/services/auth';
 import { uiFont } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
 
-const STARTERS = ['এই মাসে কোথায় যাব?', 'ভিড় কম কোথায়?', 'সাজেকে কী নিয়ে যাব?'];
+const STARTERS = ['এই মাসে কোথায় যাব?', 'ভিড় কম কোথায়?', 'পাহাড়ে যেতে কী কী নিয়ে যাব?'];
 
 export default function Assistant() {
   const { t, lang } = useT();

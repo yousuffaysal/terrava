@@ -4,18 +4,19 @@
  * badges, "যেতে চাই" saved places. Everything comes from the traveller's own
  * check-ins (place_visits), posts and trips; nothing is made up.
  */
-import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Languages, LogIn, LogOut, SlidersHorizontal } from 'lucide-react-native';
 import { useState, type ComponentType, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import { DestinationRow } from '@/components/DestinationRow';
 import { Photo } from '@/components/home';
 import {
   CameraIcon,
   CheckIcon,
+  ChevronRightIcon,
   FlameIcon,
   GlobeIcon,
   HillsIcon,
@@ -26,21 +27,20 @@ import {
   PinIcon,
   SeaSunIcon,
   ShareIcon,
+  SparkleIcon,
   TeaIcon,
   UsersIcon,
 } from '@/components/icons';
 import { Pad, TabScreen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
-import { Avatar, Button3D, Card, SectionHeader, type AvatarId } from '@/components/ui';
+import { Avatar, Button3D, Card, SectionHeader } from '@/components/ui';
 import { toBanglaDigits, useLangStore, useT } from '@/i18n';
-import { supabase } from '@/lib/supabase';
 import { signOut, useSession } from '@/services/auth';
 import { photoOf, useDestinations, type Destination } from '@/services/destinations';
 import { useMyLocation } from '@/services/location';
 import { badges, passportStats, useActivityCounts, useDistricts, useVisits, type Badge, type BadgeKey, type PassportStats } from '@/services/passport';
-import { useProfile } from '@/services/profile';
+import { THEMES, TRAVEL_STYLES, useProfile, type Profile as ProfileRow, type ThemeKey } from '@/services/profile';
 import { useSavedIds } from '@/services/saved';
-import { uiFont } from '@/theme/fonts';
 import { colors, radius } from '@/theme/tokens';
 
 type IconC = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -57,7 +57,6 @@ const BADGE_ICON: Record<BadgeKey, IconC> = {
   districts: PinIcon,
 };
 
-const AVATAR_CHOICES: AvatarId[] = ['av-1', 'av-2', 'av-3', 'av-4', 'av-5', 'av-6', 'av-7', 'av-8', 'av-9'];
 
 export default function Profile() {
   const { t, lang, n } = useT();
@@ -70,7 +69,7 @@ export default function Profile() {
   const visits = useVisits().data ?? [];
   const districts = useDistricts().data ?? [];
   const activity = useActivityCounts().data ?? { reports: 0, groupsLed: 0 };
-  const [sheet, setSheet] = useState<null | 'districts' | 'badges' | 'edit'>(null);
+  const [sheet, setSheet] = useState<null | 'districts' | 'badges'>(null);
   const [allSaved, setAllSaved] = useState(false);
 
   const items = data?.items ?? [];
@@ -80,8 +79,10 @@ export default function Profile() {
   const savedPlaces = items.filter((d) => d.id && saved.data?.has(d.id));
 
   const since = profile ? new Date(profile.createdAt).getFullYear() : null;
-  const home = profile?.homeArea ?? loc.place?.split(',').pop()?.trim() ?? t('ঢাকা');
-  const subtitle = since ? (lang === 'bn' ? `${home} · ${toBanglaDigits(String(since))} থেকে ভ্রমণ করছেন` : `${home} · travelling since ${since}`) : home;
+  const home = profile?.homeArea ?? (loc.status === 'granted' ? loc.place?.split(',').pop()?.trim() : null) ?? '';
+  const subtitle = since
+    ? [home, lang === 'bn' ? `${toBanglaDigits(String(since))} থেকে ভ্রমণ করছেন` : `travelling since ${since}`].filter(Boolean).join(' · ')
+    : home;
 
   const share = () =>
     Share.share({
@@ -116,57 +117,15 @@ export default function Profile() {
   return (
     <TabScreen>
       <Pad gap={18}>
-        {/* Header: avatar, name, home · since, share */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Pressable onPress={() => setSheet('edit')} accessibilityRole="button" accessibilityLabel={t('প্রোফাইল এডিট করুন')}>
-            <Avatar id={profile?.avatar ?? 'av-1'} diameter={72} ring={colors.lime} />
-            <View
-              style={{
-                position: 'absolute',
-                right: -2,
-                bottom: -2,
-                width: 26,
-                height: 26,
-                borderRadius: 13,
-                backgroundColor: colors.ink,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderWidth: 2,
-                borderColor: colors.paper,
-              }}
-            >
-              <PencilIcon size={13} color={colors.lime} strokeWidth={2.4} />
-            </View>
-          </Pressable>
-          <View style={{ flex: 1 }}>
-            <Txt size={26} weight={700} numberOfLines={1}>
-              {profile?.displayName ?? '…'}
-            </Txt>
-            <Txt size={15.5} color={colors.text2} numberOfLines={1}>
-              {subtitle}
-            </Txt>
-          </View>
-          <Pressable
-            onPress={share}
-            accessibilityRole="button"
-            accessibilityLabel={t('শেয়ার করুন')}
-            style={({ pressed }) => ({
-              width: 48,
-              height: 48,
-              borderRadius: 24,
-              backgroundColor: colors.white,
-              borderWidth: 2,
-              borderColor: colors.border,
-              alignItems: 'center',
-              justifyContent: 'center',
-              transform: [{ scale: pressed ? 0.94 : 1 }],
-            })}
-          >
-            <ShareIcon size={20} color={colors.ink} strokeWidth={2.1} />
-          </Pressable>
-        </View>
+        {/* Header: theme band, photo, name, @handle, bio, chips */}
+        <ProfileHeader
+          profile={profile}
+          subtitle={subtitle}
+          onEdit={() => router.push('/profile-edit' as Href)}
+          onShare={share}
+        />
 
-        <PassportCard stats={stats} onPress={() => setSheet('districts')} />
+        <PassportCard stats={stats} theme={profile?.theme ?? 'lime'} onPress={() => setSheet('districts')} />
 
         {/* Badges */}
         <View style={{ gap: 12 }}>
@@ -257,12 +216,162 @@ export default function Profile() {
 
       <DistrictsSheet open={sheet === 'districts'} onClose={() => setSheet(null)} stats={stats} />
       <BadgesSheet open={sheet === 'badges'} onClose={() => setSheet(null)} list={list} />
-      {sheet === 'edit' && profile ? <EditSheet onClose={() => setSheet(null)} name={profile.displayName} avatar={profile.avatar} /> : null}
     </TabScreen>
   );
 }
 
-function PassportCard({ stats, onPress }: { stats: PassportStats; onPress: () => void }) {
+function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: ProfileRow | null | undefined; subtitle: string; onEdit: () => void; onShare: () => void }) {
+  const { t, lang } = useT();
+  const th = THEMES[profile?.theme ?? 'lime'];
+  const style = TRAVEL_STYLES.find((s) => s.key === profile?.travelStyle);
+  const chips = [style ? `${style.emoji} ${t(style.label)}` : null, profile?.dreamDestination ? `✨ ${lang === 'bn' ? 'স্বপ্ন' : 'Dream'}: ${profile.dreamDestination}` : null].filter(
+    Boolean,
+  ) as string[];
+  return (
+    <View style={{ gap: 14 }}>
+      <View style={{ borderRadius: 32, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 6 }}>
+        {/* Theme band with drifting contour lines */}
+        <View style={{ height: 92, backgroundColor: th.band }}>
+          <Svg width="100%" height="92" viewBox="0 0 360 92" preserveAspectRatio="none" style={{ position: 'absolute' }}>
+            {[0, 1, 2, 3].map((i) => (
+              <Path
+                key={i}
+                d={`M-10 ${70 - i * 16} C 60 ${40 - i * 16}, 120 ${95 - i * 16}, 190 ${60 - i * 16} S 300 ${30 - i * 14}, 380 ${55 - i * 16}`}
+                stroke={th.on}
+                strokeOpacity={0.16}
+                strokeWidth={2}
+                fill="none"
+              />
+            ))}
+          </Svg>
+          <View style={{ position: 'absolute', right: 12, top: 12, flexDirection: 'row', gap: 8 }}>
+            <RoundBtn onPress={onShare} label={t('শেয়ার করুন')}>
+              <ShareIcon size={19} color={colors.ink} strokeWidth={2.1} />
+            </RoundBtn>
+          </View>
+        </View>
+        <View style={{ paddingHorizontal: 18, paddingBottom: 18 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: -48 }}>
+            <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={t('ছবি বদলান')}>
+              <Avatar id={profile?.avatar ?? 'av-1'} diameter={96} ring={colors.white} />
+              <View
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  bottom: 2,
+                  width: 32,
+                  height: 32,
+                  borderRadius: 16,
+                  backgroundColor: colors.ink,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderWidth: 3,
+                  borderColor: colors.white,
+                }}
+              >
+                <CameraIcon size={15} color={colors.lime} strokeWidth={2.4} />
+              </View>
+            </Pressable>
+            <Pressable
+              onPress={onEdit}
+              accessibilityRole="button"
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                height: 42,
+                paddingHorizontal: 16,
+                borderRadius: 21,
+                backgroundColor: colors.ink,
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+              })}
+            >
+              <PencilIcon size={16} color={colors.lime} strokeWidth={2.4} />
+              <Txt size={15} weight={700} color={colors.white}>
+                {t('এডিট')}
+              </Txt>
+            </Pressable>
+          </View>
+          <View style={{ marginTop: 10, gap: 2 }}>
+            <Txt size={26} weight={800} numberOfLines={1}>
+              {profile ? (profile.nameFromEmail ? t('নাম যোগ করুন') : profile.displayName) : '…'}
+            </Txt>
+            {profile?.username ? (
+              <Txt size={15} weight={600} color={th.accent === colors.lime ? colors.teal : th.accent}>
+                {`@${profile.username}`}
+              </Txt>
+            ) : null}
+            {subtitle ? (
+              <Txt size={14.5} color={colors.text3} numberOfLines={1}>
+                {subtitle}
+              </Txt>
+            ) : null}
+          </View>
+          {profile?.bio ? (
+            <Txt size={15.5} color={colors.text2} style={{ marginTop: 10 }}>
+              {profile.bio}
+            </Txt>
+          ) : null}
+          {chips.length ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+              {chips.map((c) => (
+                <View key={c} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: colors.paper, justifyContent: 'center' }}>
+                  <Txt size={14} weight={600} numberOfLines={1}>
+                    {c}
+                  </Txt>
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
+      </View>
+      {profile && (profile.nameFromEmail || !profile.bio || profile.avatar === 'av-1') ? (
+        <Pressable
+          onPress={onEdit}
+          accessibilityRole="button"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.limeTint, borderRadius: 22, padding: 14 }}
+        >
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+            <SparkleIcon size={20} color={colors.ink} strokeWidth={2.2} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt size={16} weight={700}>
+              {t('প্রোফাইল সম্পূর্ণ করুন')}
+            </Txt>
+            <Txt size={13.5} color={colors.text2}>
+              {[profile.nameFromEmail && t('নাম'), profile.avatar === 'av-1' && t('ছবি'), !profile.bio && t('পরিচিতি')].filter(Boolean).join(' · ')}
+            </Txt>
+          </View>
+          <ChevronRightIcon size={20} color={colors.ink} strokeWidth={2.3} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+function RoundBtn({ onPress, label, children }: { onPress: () => void; label: string; children: ReactNode }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({
+        width: 42,
+        height: 42,
+        borderRadius: 21,
+        backgroundColor: 'rgba(255,255,255,0.9)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        transform: [{ scale: pressed ? 0.92 : 1 }],
+      })}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+function PassportCard({ stats, theme, onPress }: { stats: PassportStats; theme: ThemeKey; onPress: () => void }) {
+  const th = THEMES[theme];
   const { t, n } = useT();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t('ডিজিটাল ট্রাভেল পাসপোর্ট')}>
@@ -270,11 +379,11 @@ function PassportCard({ stats, onPress }: { stats: PassportStats; onPress: () =>
         <View style={{ paddingBottom: pressed ? 2 : 6, marginTop: pressed ? 4 : 0 }}>
           <View style={{ position: 'absolute', left: 0, right: 0, top: 6, bottom: 0, borderRadius: 30, backgroundColor: '#000' }} />
           <View style={{ backgroundColor: colors.ink, borderRadius: 30, overflow: 'hidden' }}>
-            <View style={{ backgroundColor: colors.lime, paddingVertical: 14, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Txt size={17} weight={700}>
+            <View style={{ backgroundColor: theme === 'ink' ? colors.lime : th.band, paddingVertical: 14, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Txt size={17} weight={700} color={theme === 'ink' ? colors.ink : th.on}>
                 {t('ডিজিটাল ট্রাভেল পাসপোর্ট')}
               </Txt>
-              <GlobeIcon size={24} color={colors.ink} strokeWidth={2.1} />
+              <GlobeIcon size={24} color={theme === 'ink' ? colors.ink : th.on} strokeWidth={2.1} />
             </View>
             <View style={{ paddingVertical: 18, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
               <View style={{ flex: 1.3 }}>
@@ -499,70 +608,6 @@ function BadgesSheet({ open, onClose, list }: { open: boolean; onClose: () => vo
           </View>
         );
       })}
-    </SheetFrame>
-  );
-}
-
-function EditSheet({ onClose, name, avatar }: { onClose: () => void; name: string; avatar: AvatarId }) {
-  const { t, lang } = useT();
-  const session = useSession();
-  const qc = useQueryClient();
-  const [value, setValue] = useState(name);
-  const [pick, setPick] = useState<AvatarId>(avatar);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState(false);
-  const save = async () => {
-    if (!session || !value.trim()) return;
-    setBusy(true);
-    setErr(false);
-    const { error } = await supabase
-      .from('profiles')
-      .update({ display_name: value.trim().slice(0, 60), avatar_path: pick })
-      .eq('id', session.user.id);
-    setBusy(false);
-    if (error) return setErr(true);
-    await qc.invalidateQueries({ queryKey: ['profile'] });
-    onClose();
-  };
-  return (
-    <SheetFrame open onClose={onClose} title={t('প্রোফাইল এডিট করুন')}>
-      <Txt size={15} weight={700}>
-        {t('নাম')}
-      </Txt>
-      <TextInput
-        value={value}
-        onChangeText={setValue}
-        maxLength={60}
-        style={{
-          height: 56,
-          borderRadius: 18,
-          borderWidth: 2,
-          borderColor: colors.ink,
-          borderBottomWidth: 4,
-          backgroundColor: colors.white,
-          paddingHorizontal: 16,
-          fontSize: 17,
-          fontFamily: uiFont(lang, 600),
-          color: colors.ink,
-        }}
-        accessibilityLabel={t('নাম')}
-      />
-      <Txt size={15} weight={700}>
-        {t('ছবি')}
-      </Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {AVATAR_CHOICES.map((a) => (
-          <Pressable key={a} onPress={() => setPick(a)} accessibilityRole="button" accessibilityState={{ selected: pick === a }}>
-            <Avatar id={a} diameter={58} ring={pick === a ? colors.teal : 'transparent'} />
-          </Pressable>
-        ))}
-      </View>
-      {err ? (
-        <Txt size={14} color={colors.red}>
-          {t('কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।')}
-        </Txt>
-      ) : null}
-      <Button3D label={busy ? t('সেভ হচ্ছে…') : t('সেভ')} onPress={save} disabled={busy || !value.trim()} />
     </SheetFrame>
   );
 }

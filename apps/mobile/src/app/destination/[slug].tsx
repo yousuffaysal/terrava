@@ -1,30 +1,23 @@
 /** S06 Destination detail: hero, live condition with source + time, practical info, "Plan with AI". */
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, ChevronRight, Cloud, CloudFog, CloudLightning, CloudRain, FileText, Mountain, Navigation, Route, Share2, Soup, Sparkles, Sun } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, FileText, Mountain, Route, Share2, Soup, Sparkles } from 'lucide-react-native';
+import { useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CheckIcon, PinIcon } from '@/components/icons';
 import { SaveButton } from '@/components/SaveButton';
-import { TileMap, mapConfigured } from '@/components/TileMap';
+import { interactiveMapConfigured, PlaceMapSection } from '@/components/InteractiveMap';
+import { LiveConditions } from '@/components/LiveConditions';
 import { Txt } from '@/components/Txt';
 import { IconButton } from '@/components/ui';
-import { formatKm, formatNumber, timeAgo, useT, type Lang } from '@/i18n';
+import { formatKm, timeAgo, useT } from '@/i18n';
 import { conditionStatus, distanceKm, photoCredit, photoOf, useDestination } from '@/services/destinations';
 import { useSession } from '@/services/auth';
 import { useMyLocation } from '@/services/location';
 import { useCheckIn, useRemoveVisit, useVisits } from '@/services/passport';
-import { dayLabel, skyLabel, skyOf, useForecast, type Sky } from '@/services/weather';
 import { colors, radius, space } from '@/theme/tokens';
-
-const SKY_ICON: Record<Sky, typeof Sun> = {
-  sun: Sun,
-  cloud: Cloud,
-  fog: CloudFog,
-  rain: CloudRain,
-  storm: CloudLightning,
-};
 
 function directions(lat: number, lng: number, name: string) {
   const ll = `${lat},${lng}`;
@@ -32,72 +25,6 @@ function directions(lat: number, lng: number, name: string) {
   const native = Platform.OS === 'ios' ? `maps://?daddr=${ll}&q=${encodeURIComponent(name)}` : `geo:${ll}?q=${ll}(${encodeURIComponent(name)})`;
   if (Platform.OS === 'web') return void Linking.openURL(web);
   Linking.openURL(native).catch(() => Linking.openURL(web));
-}
-
-function Forecast({ lat, lng, lang }: { lat: number; lng: number; lang: Lang }) {
-  const { t } = useT();
-  const f = useForecast(lat, lng);
-  if (!f.data)
-    return (
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          backgroundColor: colors.white,
-          borderRadius: 18,
-          padding: 14,
-        }}
-      >
-        <Cloud size={22} color={colors.text3} />
-        <Txt size={14} color={colors.text2} style={{ flex: 1 }}>
-          {f.isError ? t('আবহাওয়া এখন পাওয়া যাচ্ছে না') : t('আবহাওয়া লোড হচ্ছে…')}
-        </Txt>
-      </View>
-    );
-  return (
-    <View
-      style={{
-        backgroundColor: colors.white,
-        borderRadius: 18,
-        padding: 12,
-        gap: 8,
-      }}
-    >
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {f.data.map((day, i) => {
-          const Icon = SKY_ICON[skyOf(day.code)];
-          return (
-            <View
-              key={day.date}
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                gap: 4,
-                paddingVertical: 6,
-                borderRadius: 14,
-                backgroundColor: i === 0 ? colors.paper : 'transparent',
-              }}
-            >
-              <Txt size={13} weight={700} color={colors.text2} numberOfLines={1}>
-                {dayLabel(day.date, i, lang)}
-              </Txt>
-              <Icon size={26} color={colors.ink} />
-              <Txt size={15} weight={800}>
-                {`${formatNumber(day.max, lang)}° / ${formatNumber(day.min, lang)}°`}
-              </Txt>
-              <Txt size={12} color={colors.text3} numberOfLines={1}>
-                {day.rain != null && day.rain >= 20 ? `${skyLabel(day.code, lang)} · ${formatNumber(day.rain, lang)}%` : skyLabel(day.code, lang)}
-              </Txt>
-            </View>
-          );
-        })}
-      </View>
-      <Txt size={11} color={colors.text3} style={{ textAlign: 'right' }}>
-        Open-Meteo
-      </Txt>
-    </View>
-  );
 }
 
 const tone = {
@@ -123,6 +50,7 @@ export default function DestinationDetail() {
   const { t, lang } = useT();
   const insets = useSafeAreaInsets();
   const me = useMyLocation();
+  const [scrollOn, setScrollOn] = useState(true);
 
   if (!d) {
     return (
@@ -161,7 +89,7 @@ export default function DestinationDetail() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }} showsVerticalScrollIndicator={false}>
+      <ScrollView scrollEnabled={scrollOn} showsVerticalScrollIndicator={false}>
         <View style={{ height: 300 + insets.top, backgroundColor: colors.limeTint }}>
           {image ? (
             <Image source={image} style={{ flex: 1 }} contentFit="cover" transition={200} />
@@ -267,79 +195,8 @@ export default function DestinationDetail() {
               </View>
               <ChevronRight size={22} color={c.fg} />
             </View>
-            <Forecast lat={d.lat} lng={d.lng} lang={lang} />
+            <LiveConditions lat={d.lat} lng={d.lng} name={d.name[lang]} />
           </Pressable>
-
-          {mapConfigured ? (
-            <View style={{ gap: 10 }}>
-              <TileMap
-                height={200}
-                maxZoom={11}
-                points={[
-                  {
-                    key: d.slug,
-                    lat: d.lat,
-                    lng: d.lng,
-                    tone: 'teal',
-                  },
-                ]}
-                renderPoint={(_, x, y) => (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      left: x - 20,
-                      top: y - 46,
-                      alignItems: 'center',
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 20,
-                        backgroundColor: colors.teal,
-                        borderWidth: 3,
-                        borderColor: colors.white,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Mountain size={20} color={colors.limeBright} />
-                    </View>
-                    <View
-                      style={{
-                        width: 3,
-                        height: 8,
-                        backgroundColor: colors.white,
-                      }}
-                    />
-                  </View>
-                )}
-              />
-              <Pressable
-                onPress={() => directions(d.lat, d.lng, d.name.en)}
-                accessibilityRole="button"
-                style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  height: 52,
-                  borderRadius: 18,
-                  borderWidth: 2,
-                  borderBottomWidth: 5,
-                  borderColor: colors.border,
-                  backgroundColor: colors.white,
-                  transform: [{ scale: pressed ? 0.98 : 1 }],
-                })}
-              >
-                <Navigation size={20} color={colors.teal} />
-                <Txt size={16} weight={800} color={colors.teal}>
-                  {t('ম্যাপে রাস্তা দেখুন')}
-                </Txt>
-              </Pressable>
-            </View>
-          ) : null}
 
           {info.length ? (
             <View style={{ gap: 18 }}>
@@ -377,6 +234,31 @@ export default function DestinationDetail() {
             </View>
           ) : null}
         </View>
+
+        {/* Full-bleed map, blended into the page; the CTA floats over its lower edge. */}
+        {interactiveMapConfigured ? (
+          <View style={{ marginTop: 18 }}>
+            <View style={{ paddingHorizontal: space.screenX, gap: 2 }}>
+              <Txt size={23} weight={800}>
+                {t('ম্যাপে দেখুন')}
+              </Txt>
+              <Txt size={14} color={colors.text2}>
+                {t('স্যাটেলাইট, হাইব্রিড বা ট্রেইল ম্যাপ বেছে নিন, জুম করে কাছ থেকে দেখুন')}
+              </Txt>
+            </View>
+            <PlaceMapSection
+              lat={d.lat}
+              lng={d.lng}
+              name={d.name[lang]}
+              height={480 + insets.bottom + 92}
+              bottomInset={insets.bottom + 92}
+              onDirections={() => directions(d.lat, d.lng, d.name.en)}
+              onInteract={(on) => setScrollOn(!on)}
+            />
+          </View>
+        ) : (
+          <View style={{ height: 120 + insets.bottom }} />
+        )}
       </ScrollView>
 
       {/* Floating top buttons over the hero */}

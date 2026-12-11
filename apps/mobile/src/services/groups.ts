@@ -6,15 +6,15 @@ import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/
 import * as Location from 'expo-location';
 import { useEffect, useSyncExternalStore } from 'react';
 
-import type { AvatarId } from '@/components/ui';
+import type { AvatarId, AvatarRef } from '@/components/ui';
 import type { Lang } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 import { useSession } from './auth';
 
 const AVATARS: AvatarId[] = ['av-1', 'av-2', 'av-3', 'av-4', 'av-5', 'av-6', 'av-7', 'av-8', 'av-9'];
-const avatarOf = (path: string | null | undefined, seed: string): AvatarId => {
-  if (path && (AVATARS as string[]).includes(path)) return path as AvatarId;
+const avatarOf = (path: string | null | undefined, seed: string): AvatarRef => {
+  if (path) return path;
   let h = 0;
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) | 0;
   return AVATARS[Math.abs(h) % AVATARS.length];
@@ -47,7 +47,7 @@ export function useLive(table: string, tripId: string | undefined, key: QueryKey
 export type Member = {
   userId: string;
   name: string;
-  avatar: AvatarId;
+  avatar: AvatarRef;
   role: 'owner' | 'leader' | 'member';
   phone: string | null;
 };

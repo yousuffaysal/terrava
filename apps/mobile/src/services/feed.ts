@@ -6,7 +6,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 
-import type { AvatarId } from '@/components/ui';
+import type { AvatarRef } from '@/components/ui';
 import { toBanglaDigits, type Lang } from '@/i18n';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 
@@ -154,7 +154,7 @@ export type CommunityPost = {
   likeCount: number;
   createdAt: string;
   isMine: boolean;
-  author: { name: string; avatar: AvatarId };
+  author: { name: string; avatar: AvatarRef };
   destination: { slug: string; name: { bn: string; en: string } } | null;
 };
 
@@ -175,7 +175,7 @@ export function useCommunityFeed(limit = 20, destinationId?: string) {
         likeCount: r.like_count,
         createdAt: r.created_at,
         isMine: !!r.is_mine,
-        author: { name: r.author_name, avatar: (/^av-\d$/.test(r.author_avatar ?? '') ? r.author_avatar : 'av-2') as AvatarId },
+        author: { name: r.author_name, avatar: r.author_avatar || 'av-2' },
         destination: r.destination_slug ? { slug: r.destination_slug, name: { bn: r.destination_name_bn, en: r.destination_name_en } } : null,
       }));
     },

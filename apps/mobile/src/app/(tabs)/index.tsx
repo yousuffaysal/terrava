@@ -7,7 +7,7 @@
  */
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import {
   Carousel,
@@ -35,6 +35,7 @@ import {
   HistoryIcon,
   IslandIcon,
   MicIcon,
+  NavProfileIcon,
   NatureIcon,
   NearIcon,
   PinIcon,
@@ -52,6 +53,7 @@ import { Avatar, SectionHeader } from '@/components/ui';
 import { formatKm, useT } from '@/i18n';
 import { distanceKm, isInSeason, photoOf, useDestinations, type Destination } from '@/services/destinations';
 import { useCommunityFeed, useNextHoliday, useSafetyAlerts } from '@/services/feed';
+import { useSession } from '@/services/auth';
 import { refreshLocation, useMyLocation } from '@/services/location';
 import { searchDestinations } from '@/services/search';
 import { firstName, useProfile } from '@/services/profile';
@@ -106,9 +108,16 @@ export default function Home() {
 
   const now = new Date();
   const month = now.getMonth();
-  const name = firstName(profile?.displayName);
+  const session = useSession();
+  const name = profile && !profile.nameFromEmail ? firstName(profile.displayName) : '';
   const hello = name ? `${t(greeting(now.getHours()))}, ${name}` : t(greeting(now.getHours()));
-  const place = loc.place ?? (loc.status === 'asking' || loc.status === 'idle' ? t('অবস্থান খোঁজা হচ্ছে…') : t('ঢাকা'));
+  const locOff = loc.status === 'denied' || loc.status === 'unavailable';
+  const place =
+    loc.status === 'granted'
+      ? (loc.place ?? t('আপনার অবস্থান'))
+      : loc.status === 'asking' || loc.status === 'idle'
+        ? t('অবস্থান খোঁজা হচ্ছে…')
+        : t('লোকেশন বন্ধ · চালু করুন');
 
   // Rules-based picks until a recommender exists (TRD §4.4).
   const km = (d: Destination) => distanceKm(loc.coords, d);
@@ -128,15 +137,25 @@ export default function Home() {
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <Pressable onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={t('প্রোফাইল')}>
-        <Avatar id={profile?.avatar ?? 'av-1'} diameter={46} ring={colors.lime} />
+        {session && profile ? (
+          <Avatar id={profile.avatar} diameter={46} ring={colors.lime} />
+        ) : (
+          <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+            <NavProfileIcon size={22} color={colors.text3} strokeWidth={2.1} />
+          </View>
+        )}
       </Pressable>
-      <Pressable onPress={() => void refreshLocation()} accessibilityRole="button" style={{ flex: 1, minWidth: 0 }}>
+      <Pressable
+        onPress={() => (loc.status === 'denied' ? void Linking.openSettings() : void refreshLocation(true))}
+        accessibilityRole="button"
+        style={{ flex: 1, minWidth: 0 }}
+      >
         <Txt size={14} color={colors.text2}>
           {t('আপনার অবস্থান')}
         </Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <PinIcon size={18} color={colors.ink} strokeWidth={2.3} />
-          <Txt size={18} weight={700} numberOfLines={1} style={{ flexShrink: 1 }}>
+          <PinIcon size={18} color={locOff ? colors.red : colors.ink} strokeWidth={2.3} />
+          <Txt size={18} weight={700} numberOfLines={1} color={locOff ? colors.red : colors.ink} style={{ flexShrink: 1 }}>
             {place}
           </Txt>
           <ChevronDownIcon size={18} color={colors.ink} strokeWidth={2.3} />
@@ -355,7 +374,15 @@ export default function Home() {
         <Reveal style={{ gap: 12 }}>
           <SectionHeader
             title={t('কাছাকাছি')}
-            subtitle={within.length ? (lang === 'bn' ? `${loc.place ?? 'ঢাকা'} থেকে ${n(60)} কিমির মধ্যে` : `Within 60 km of ${loc.place ?? 'Dhaka'}`) : t('আপনার সবচেয়ে কাছে')}
+            subtitle={
+              loc.status !== 'granted'
+                ? t('লোকেশন চালু করলে আপনার কাছের জায়গা দেখাব')
+                : within.length
+                  ? lang === 'bn'
+                    ? `${loc.place ?? 'আপনার অবস্থান'} থেকে ${n(60)} কিমির মধ্যে`
+                    : `Within 60 km of ${loc.place ?? 'you'}`
+                  : t('আপনার সবচেয়ে কাছে')
+            }
             onSeeAll={() => explore({ sort: 'near' })}
           />
           {nearby.map(({ d, km: k }) => (

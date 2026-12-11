@@ -6,14 +6,6 @@
  */
 import type { Status } from '@/components/ui';
 
-export const demoUser = {
-  name: 'রাফি',
-  fullName: 'রাফি আহমেদ',
-  location: 'মিরপুর, ঢাকা',
-  coords: { lat: 23.8223, lng: 90.3654 },
-  avatar: 'av-1' as const,
-};
-
 export const categories = [
   { key: 'hills', label: 'পাহাড়', tint: '#EAF5C3', icon: 'Mountain' },
   { key: 'sea', label: 'সমুদ্র', tint: '#DCEEFA', icon: 'Waves' },

@@ -55,8 +55,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "TERRAVA lets you attach a photo to a condition report or your memory card.",
-          "cameraPermission": "TERRAVA lets you take a photo for a condition report."
+          "photosPermission": "TERRAVA lets you choose a profile photo or attach a photo to a condition report.",
+          "cameraPermission": "TERRAVA lets you take a profile photo or a photo for a condition report."
         }
       ]
     ],

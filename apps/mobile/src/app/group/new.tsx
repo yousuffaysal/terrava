@@ -17,7 +17,7 @@ import { Txt } from '@/components/Txt';
 import { Avatar, Button3D, Raised } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useSession } from '@/services/auth';
-import { useDestinations } from '@/services/destinations';
+import { isInSeason, useDestinations } from '@/services/destinations';
 import { inviteLink, useCreateGroup } from '@/services/groups';
 import { useProfile } from '@/services/profile';
 import { addDays, toIsoDate } from '@/services/starterPlan';
@@ -34,7 +34,7 @@ export default function NewGroup() {
   const create = useCreateGroup();
 
   const [title, setTitle] = useState('');
-  const [slug, setSlug] = useState(params.slug ?? 'sajek-valley');
+  const [slug, setSlug] = useState<string | null>(params.slug ?? null);
   const [start, setStart] = useState(() => addDays(toIsoDate(new Date()), 7));
   const [end, setEnd] = useState(() => addDays(toIsoDate(new Date()), 9));
   const [open, setOpen] = useState<'start' | 'end' | null>(null);
@@ -43,7 +43,7 @@ export default function NewGroup() {
   const [error, setError] = useState<string | null>(null);
 
   const items = dests?.items ?? [];
-  const dest = items.find((d) => d.slug === slug) ?? items[0];
+  const dest = items.find((d) => d.slug === slug) ?? items.find((d) => isInSeason(d)) ?? items[0];
   const made = create.data;
   const link = made ? inviteLink(made.code) : null;
 

@@ -11,10 +11,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Txt } from '@/components/Txt';
 import { IconButton } from '@/components/ui';
-import { demoUser } from '@/data/demo';
 import { toBanglaDigits, toLatinDigits, useT } from '@/i18n';
 import { useSession } from '@/services/auth';
-import { useDestinations } from '@/services/destinations';
+import { isInSeason, useDestinations } from '@/services/destinations';
+import { useMyLocation } from '@/services/location';
+import { useProfile } from '@/services/profile';
 import { addDays, buildPackingList, buildStarterPlan, toIsoDate } from '@/services/starterPlan';
 import { requestAiPlan, useCreatePlannedTrip } from '@/services/trips';
 import { shortDate } from '@/utils/dates';
@@ -40,12 +41,16 @@ export default function NewTrip() {
   const prefCompanions = usePrefs((s) => s.companions);
   const create = useCreatePlannedTrip();
 
-  const [slug, setSlug] = useState(params.slug ?? 'sajek-valley');
+  const [slug, setSlug] = useState<string | null>(params.slug ?? null);
   const [start, setStart] = useState(() => addDays(toIsoDate(new Date()), 7));
   const [days, setDays] = useState(3);
   const [people, setPeople] = useState(prefCompanions === 'solo' ? 1 : 4);
   const [companions, setCompanions] = useState<string>(prefCompanions ?? 'friends');
-  const [origin, setOrigin] = useState(lang === 'bn' ? demoUser.location : 'Mirpur, Dhaka');
+  const loc = useMyLocation();
+  const home = useProfile().data?.homeArea;
+  // Start from where the traveller really is (or their saved home), never a made-up area.
+  const [origin, setOrigin] = useState(() => (loc.status === 'granted' && loc.place) || home || '');
+  const fromWhere = () => origin.trim() || (loc.status === 'granted' && loc.place) || home || (lang === 'bn' ? 'ঢাকা' : 'Dhaka');
   const [budgetOn, setBudgetOn] = useState(false);
   const [budget, setBudget] = useState('');
   const [working, setWorking] = useState(false);
@@ -53,8 +58,11 @@ export default function NewTrip() {
   const [open, setOpen] = useState<Open>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // An unknown slug (old link, unpublished place) falls back to the first destination instead of a blank form.
-  const destination = data?.items.find((d) => d.slug === slug) ?? data?.items[0];
+  // No place chosen yet (or an unknown slug): suggest one that is in season and matches the traveller's interests.
+  const interests = usePrefs((s) => s.interests) as string[];
+  const all = data?.items ?? [];
+  const suggested = all.find((d) => isInSeason(d) && d.categories.some((c) => interests.includes(c))) ?? all.find((d) => isInSeason(d)) ?? all[0];
+  const destination = all.find((d) => d.slug === slug) ?? suggested;
   const end = addDays(start, days - 1);
   const fmt = (iso: string) => shortDate(iso, lang);
   const num = (v: number) => (lang === 'bn' ? toBanglaDigits(String(v)) : String(v));
@@ -74,14 +82,14 @@ export default function NewTrip() {
       days,
       people,
       companions,
-      origin: origin.trim() || demoUser.location,
+      origin: fromWhere(),
       budget_bdt: budgetNum,
       wishes: wishes.trim() || undefined,
       lang,
     });
     // AI unavailable or over the daily limit: save the rules-based draft instead, labelled as such.
     const fromAi = 'items' in ai;
-    const items = fromAi ? ai.items : buildStarterPlan({ destination, startDate: start, days, origin: origin.trim() || demoUser.location, lang, wishes });
+    const items = fromAi ? ai.items : buildStarterPlan({ destination, startDate: start, days, origin: fromWhere(), lang, wishes });
     const packing = fromAi && ai.packing.length ? ai.packing : buildPackingList(destination, lang);
     try {
       const id = await create.mutateAsync({
@@ -132,7 +140,7 @@ export default function NewTrip() {
         <Field icon={MapPin} label={t('কোথায়')} value={destination?.name[lang] ?? '…'} onPress={() => setOpen(open === 'where' ? null : 'where')} open={open === 'where'}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {(data?.items ?? []).map((d) => (
-              <Choice key={d.slug} label={d.name[lang]} on={d.slug === slug} onPress={() => {
+              <Choice key={d.slug} label={d.name[lang]} on={d.slug === destination?.slug} onPress={() => {
                   setSlug(d.slug);
                   setOpen(null);
                 }} />
@@ -177,6 +185,8 @@ export default function NewTrip() {
           <TextInput
             value={origin}
             onChangeText={setOrigin}
+            placeholder={t('যেমন: উত্তরা, ঢাকা')}
+            placeholderTextColor={colors.text4}
             maxLength={120}
             style={{ fontSize: 18, fontFamily: uiFont(lang, 700), color: colors.ink, padding: 0 }}
             accessibilityLabel={t('কোথা থেকে')}

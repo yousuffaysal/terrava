@@ -209,8 +209,20 @@ const avatars = {
   'av-t': require('../../assets/avatars/av-t.svg'),
 };
 export type AvatarId = keyof typeof avatars;
+/** A bundled avatar id, or an uploaded photo (path in the `avatars` bucket or a full URL). */
+export type AvatarRef = AvatarId | (string & {});
 
-export function Avatar({ id, diameter = 44, ring }: { id: AvatarId; diameter?: number; ring?: string }) {
+const STORAGE = process.env.EXPO_PUBLIC_SUPABASE_URL;
+export function avatarSource(ref: AvatarRef) {
+  if (ref in avatars) return avatars[ref as AvatarId];
+  if (/^https?:|^file:|^data:/.test(ref)) return { uri: ref };
+  return { uri: `${STORAGE}/storage/v1/object/public/avatars/${ref}` };
+}
+
+/** True for a stored photo path ("<uid>/<file>"), false for bundled ids. */
+export const isPhoto = (ref: string | null | undefined): ref is string => !!ref && !(ref in avatars);
+
+export function Avatar({ id, diameter = 44, ring }: { id: AvatarRef; diameter?: number; ring?: string }) {
   return (
     <View
       style={{
@@ -223,12 +235,12 @@ export function Avatar({ id, diameter = 44, ring }: { id: AvatarId; diameter?: n
         backgroundColor: colors.paper,
       }}
     >
-      <Image source={avatars[id]} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+      <Image source={avatarSource(id)} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={150} cachePolicy="memory-disk" />
     </View>
   );
 }
 
-export function AvatarStack({ ids, diameter = 40, ring = colors.white }: { ids: AvatarId[]; diameter?: number; ring?: string }) {
+export function AvatarStack({ ids, diameter = 40, ring = colors.white }: { ids: AvatarRef[]; diameter?: number; ring?: string }) {
   return (
     <View style={{ flexDirection: 'row' }}>
       {ids.map((id, i) => (
