@@ -280,5 +280,6 @@
 "গিয়েছি · লোকেশনে যাচাই করা": "Been here · verified on site",
 "গিয়েছি · পাসপোর্টে যোগ হয়েছে": "Been here · added to passport",
 "আমি এখানে গিয়েছি": "I've been here",
-"আবার চাপলে পাসপোর্ট থেকে সরে যাবে।": "Tap again to remove it from your passport."
+"আবার চাপলে পাসপোর্ট থেকে সরে যাবে।": "Tap again to remove it from your passport.",
+"এই মুহূর্তে আর ইমেইল পাঠানো যাচ্ছে না, ঘণ্টায় সীমা আছে। আগে পাঠানো ইমেইলের লিংক এখনো কাজ করবে, ইনবক্স ও স্প্যাম দেখুন।": "Can't send another email right now (there's an hourly limit). The link in the email you already got still works, so check your inbox and spam."
 }

@@ -89,7 +89,7 @@ export async function signOut() {
 export function authErrorMessage(err: unknown): string {
   const status = (err as { status?: number })?.status;
   const msg = String((err as { message?: string })?.message ?? '').toLowerCase();
-  if (status === 429 || msg.includes('rate limit')) return 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
+  if (status === 429 || msg.includes('rate limit')) return 'এই মুহূর্তে আর ইমেইল পাঠানো যাচ্ছে না, ঘণ্টায় সীমা আছে। আগে পাঠানো ইমেইলের লিংক এখনো কাজ করবে, ইনবক্স ও স্প্যাম দেখুন।';
   if (msg.includes('expired') || msg.includes('invalid')) return 'কোড বা লিংকের মেয়াদ শেষ অথবা ভুল। আবার পাঠান।';
   if (msg.includes('network') || msg.includes('fetch')) return 'ইন্টারনেট সংযোগ নেই।';
   return 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।';
