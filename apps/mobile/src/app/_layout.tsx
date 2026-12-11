@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 
 import { GroupSosWatcher } from '@/components/GroupSosWatcher';
+import { queryClient } from '@/lib/queryClient';
 import { SplashIntro } from '@/components/SplashIntro';
 import { useLangStore } from '@/i18n';
 import { Sentry } from '@/lib/sentry';
@@ -18,7 +19,6 @@ import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 
 function RootLayout() {
   useAuthListener();

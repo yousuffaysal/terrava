@@ -30,7 +30,7 @@ export type Destination = {
     level: ConditionLevel;
     label: { bn: string; en: string };
     source: string | null;
-    updatedAt: string; // ISO
+    updatedAt: string | null; // ISO; null for bundled offline data
   };
   roadInfo: { bn: string; en: string } | null;
   localFood: { bn: string; en: string } | null;
@@ -104,7 +104,8 @@ function fromRow(r: Row): Destination {
       level: r.condition_level,
       label: { bn: r.condition_label_bn, en: r.condition_label_en },
       source: r.condition_source,
-      updatedAt: r.condition_updated_at ?? new Date(Date.now() - (r.condition_hours_ago ?? 0) * 3_600_000).toISOString(),
+      // The bundled seed has no real timestamp; never present it as fresh.
+      updatedAt: r.condition_updated_at ?? null,
     },
     roadInfo: pair(r.road_info_bn, r.road_info_en),
     localFood: pair(r.local_food_bn, r.local_food_en),

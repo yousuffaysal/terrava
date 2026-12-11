@@ -37,7 +37,7 @@ export default function Community() {
   const saved = useSavedIds();
   const { data: dests } = useDestinations();
   const [tab, setTab] = useState<'recent' | 'route'>('recent');
-  const [composer, setComposer] = useState(params.report === '1');
+  const [composer, setComposer] = useState(params.report === '1' && !!session);
   const [composerKey, setComposerKey] = useState(0);
   const [search, setSearch] = useState<string | null>(null);
   const [reveal] = useState(() => new RevealController());
@@ -175,7 +175,7 @@ export default function Community() {
             {!feed.isLoading && posts.length === 0 ? (
               <View style={{ backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 18, gap: 4 }}>
                 <Txt size={17} weight={700}>
-                  {t(tab === 'route' ? 'আপনার রুটে এখনো কোনো রিপোর্ট নেই' : 'এখনো কোনো রিপোর্ট নেই')}
+                  {feed.isError ? t('আপডেট আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।') : t(tab === 'route' ? 'আপনার রুটে এখনো কোনো রিপোর্ট নেই' : 'এখনো কোনো রিপোর্ট নেই')}
                 </Txt>
                 <Txt size={15} color={colors.text2}>
                   {t('প্রথম রিপোর্টটি আপনিই দিন, অন্য ভ্রমণকারীরা উপকৃত হবেন।')}

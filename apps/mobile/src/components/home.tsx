@@ -13,6 +13,7 @@ import { timeAgo, toBanglaDigits, useT } from '@/i18n';
 import { useSession } from '@/services/auth';
 import { photoOf, type Destination } from '@/services/destinations';
 import { holidayHeadline, weekday, type CommunityPost, type HolidayPlan, type SafetyAlert } from '@/services/feed';
+import { useProfile } from '@/services/profile';
 import { useMyTrips, useTrip } from '@/services/trips';
 import { colors, space } from '@/theme/tokens';
 import { BN_MONTHS, EN_MONTHS, dateRange, daysUntil } from '@/utils/dates';
@@ -20,7 +21,7 @@ import { BN_MONTHS, EN_MONTHS, dateRange, daysUntil } from '@/utils/dates';
 import { ArrowRightIcon, CheckCircleIcon, ChevronRightIcon, ClockIcon, DropIcon, FogIcon, HillsIcon, PlusIcon, ThumbIcon } from './icons';
 import { SaveButton } from './SaveButton';
 import { Txt } from './Txt';
-import { Avatar, AvatarStack, Raised, type AvatarId } from './ui';
+import { Avatar, AvatarStack, Raised, type AvatarRef } from './ui';
 
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -689,6 +690,7 @@ export function NextTripCard() {
   const trips = useMyTrips();
   const next = (trips.data ?? []).find((tr) => tr.start_date && daysUntil(tr.end_date ?? tr.start_date) >= 0);
   const detail = useTrip(next?.id);
+  const me = useProfile().data;
 
   if (!session || !next) {
     return (
@@ -712,7 +714,8 @@ export function NextTripCard() {
   const left = Math.max(0, daysUntil(next.start_date!));
   const packing = detail.data?.packing ?? [];
   const packed = packing.filter((p) => p.packed).length;
-  const shown = (['av-3', 'av-2', 'av-4'] as AvatarId[]).slice(0, Math.min(3, next.party_size));
+  // Only the traveller's own face; the rest of the party is a count (no stock faces for real people).
+  const shown: AvatarRef[] = [me?.avatar ?? 'av-1'];
   const extra = next.party_size - shown.length;
 
   return (

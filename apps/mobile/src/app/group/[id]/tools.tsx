@@ -376,8 +376,12 @@ export default function GroupTools() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <PageHeader title={t('গ্রুপ টুলস')} />
-      {!g ? (
+      {group.isLoading ? (
         <ActivityIndicator color={colors.teal} style={{ marginTop: 40 }} />
+      ) : !g ? (
+        <Txt size={16} color={colors.text2} align="center" style={{ marginTop: 40, paddingHorizontal: 30 }}>
+          {t('গ্রুপটি পাওয়া যায়নি, অথবা আপনি এর সদস্য নন।')}
+        </Txt>
       ) : (
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: insets.bottom + 40, gap: 12 }}>
           {tab === 'expense' ? (

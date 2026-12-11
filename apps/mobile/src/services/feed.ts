@@ -36,7 +36,8 @@ export function useSafetyAlerts(limit = 5) {
         .select('id, severity, topic, destination_id, title_bn, title_en, body_bn, body_en, source, starts_at')
         .order('starts_at', { ascending: false })
         .limit(limit);
-      if (error || !data) return [];
+      if (error) throw error;
+      if (!data) return [];
       return data
         .map((r) => ({
           id: r.id,
@@ -165,7 +166,8 @@ export function useCommunityFeed(limit = 20, destinationId?: string) {
     staleTime: 60_000,
     queryFn: async (): Promise<CommunityPost[]> => {
       const { data, error } = await supabase.rpc('community_feed', { p_limit: limit, p_destination: destinationId ?? null });
-      if (error || !data) return [];
+      if (error) throw error;
+      if (!data) return [];
       return (data as Record<string, never>[]).map((r) => ({
         id: r.id,
         body: r.body,
@@ -175,7 +177,7 @@ export function useCommunityFeed(limit = 20, destinationId?: string) {
         likeCount: r.like_count,
         createdAt: r.created_at,
         isMine: !!r.is_mine,
-        author: { name: r.author_name, avatar: r.author_avatar || 'av-2' },
+        author: { name: r.author_name, avatar: r.author_avatar || (`av-${(Math.abs([...String(r.author_name ?? '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % 9) + 1}` as AvatarRef) },
         destination: r.destination_slug ? { slug: r.destination_slug, name: { bn: r.destination_name_bn, en: r.destination_name_en } } : null,
       }));
     },

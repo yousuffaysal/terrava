@@ -7,6 +7,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Lang } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
+import { toIsoDate } from './starterPlan';
+
 import { useSession } from './auth';
 import { useMyTrips } from './trips';
 
@@ -100,7 +102,7 @@ export function useAddToPacking() {
   const session = useSession();
   const trips = useMyTrips();
   const qc = useQueryClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toIsoDate(new Date()); // local (Dhaka) date, not UTC
   const next = (trips.data ?? []).find((t) => (t.end_date ?? t.start_date ?? '9999') >= today) ?? null;
   const mutation = useMutation({
     mutationFn: async (labels: string[]) => {

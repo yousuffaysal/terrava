@@ -9,6 +9,7 @@ import { Txt } from '@/components/Txt';
 import { Button3D } from '@/components/ui';
 import { formatNumber, useT } from '@/i18n';
 import { useSendMessage } from '@/services/groups';
+import { distanceKm } from '@/services/destinations';
 import { refreshLocation, useLocationStore } from '@/services/location';
 import { uiFont } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
@@ -23,7 +24,10 @@ export function MeetingSheet({ tripId, fallback, onClose }: { tripId: string; fa
   const [opened] = useState(() => Date.now());
   const at = new Date(opened + mins * 60_000);
   at.setMinutes(Math.round(at.getMinutes() / 5) * 5, 0, 0);
-  const here = loc.status === 'granted' ? loc.coords : fallback;
+  // The leader's GPS is the meeting point only when they are already near the destination;
+  // announcing from Dhaka for a place 300 km away pins the destination instead.
+  const gps = loc.status === 'granted' ? loc.coords : null;
+  const here = gps && (!fallback || distanceKm(gps, fallback) <= 25) ? gps : fallback;
 
   useEffect(() => {
     void refreshLocation();

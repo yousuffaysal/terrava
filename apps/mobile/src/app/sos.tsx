@@ -7,7 +7,7 @@
  */
 import { router } from 'expo-router';
 import { Phone } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { ActivityIndicator, Alert, Animated, Easing, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -150,6 +150,10 @@ export default function Sos() {
   const groups = useGroups();
   const loc = useMyLocation();
   const [eventId, setEventId] = useState<string | null>(null);
+  // 'none' = signed out (nothing to record); otherwise the state of the sos_events insert.
+  const [record, setRecord] = useState<'none' | 'pending' | 'ok' | 'failed'>('none');
+  const inflight = useRef<Promise<string | null> | null>(null);
+  const lastPos = useRef<{ lat: number; lng: number; accuracy: number | null } | null>(null);
   const [sent, setSent] = useState<{ lat: number; lng: number } | null | 'none'>(null);
   const [sheet, setSheet] = useState(false);
   const [smsDone, setSmsDone] = useState(false);
@@ -168,19 +172,30 @@ export default function Sos() {
     // Open the dialer first: a call matters more than anything else on this screen.
     void call999();
     const pos = await quickPosition();
+    lastPos.current = pos;
     setSent(pos ? { lat: pos.lat, lng: pos.lng } : 'none');
-    if (session) {
-      try {
-        setEventId(await recordSos(session.user.id, group?.id ?? null, pos));
-      } catch {
-        // The call is already open; the record is best-effort.
-      }
-    }
+    await saveRecord();
+  }
+
+  /** Records the SOS so the group is alerted. The call is already open, so a failure only shows a retry. */
+  async function saveRecord() {
+    if (!session) return setRecord('none');
+    setRecord('pending');
+    const p = recordSos(session.user.id, group?.id ?? null, lastPos.current).catch(() => null);
+    inflight.current = p;
+    const id = await p;
+    if (inflight.current !== p) return; // cancelled meanwhile; cancel() ends it
+    setEventId(id);
+    setRecord(id ? 'ok' : 'failed');
   }
 
   async function cancel() {
-    if (eventId) await endSos(eventId, 'cancelled');
+    // Wait for an insert still in flight, so a cancelled SOS never stays active for the group.
+    const id = eventId ?? (inflight.current ? await inflight.current : null);
+    inflight.current = null;
+    if (id) await endSos(id, 'cancelled');
     setEventId(null);
+    setRecord('none');
     setSent(null);
     setSmsDone(false);
   }
@@ -215,8 +230,21 @@ export default function Sos() {
               {t('SOS পাঠানো হয়েছে')}
             </Txt>
             <Txt size={17} color="#C9CBCF" align="center">
-              {[t('৯৯৯-এ কল হচ্ছে…'), group ? (lang === 'bn' ? `${group.title}-এর সবাই সতর্ক হয়েছেন` : `Everyone in ${group.title} has been alerted`) : null].filter(Boolean).join(' · ')}
+              {[
+                t('৯৯৯-এ কল হচ্ছে…'),
+                group && record === 'ok' ? (lang === 'bn' ? `${group.title}-এর সবাই সতর্ক হয়েছেন` : `Everyone in ${group.title} has been alerted`) : null,
+                group && record === 'pending' ? t('গ্রুপকে জানানো হচ্ছে…') : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </Txt>
+            {record === 'failed' ? (
+              <Pressable onPress={() => void saveRecord()} accessibilityRole="button" style={{ marginTop: 6, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 18, backgroundColor: colors.red }}>
+                <Txt size={15} weight={700} color={colors.white} align="center">
+                  {t('গ্রুপকে জানানো যায়নি · আবার চেষ্টা করুন')}
+                </Txt>
+              </Pressable>
+            ) : null}
           </View>
 
           {list.length ? (

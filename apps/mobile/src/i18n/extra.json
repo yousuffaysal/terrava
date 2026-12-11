@@ -141,7 +141,7 @@
 "আপনি নিশ্চিত করেছেন": "You confirmed this",
 "আমিও দেখেছি, ঠিক আছে": "I saw this too",
 "এই কোডে কোনো গ্রুপ পাওয়া যায়নি": "No group found with this code",
-"যোগ দেওয়া গেল না। আবার চেষ্টা করুন।": "Couldn’t join. Please try again.",
+"যোগ দেওয়া গেল না। আবার চেষ্টা করুন।": "Couldn't join. Please try again.",
 "কোড দিয়ে গ্রুপে যোগ দিন": "Join a group with a code",
 "যোগ দিন": "Join",
 "লিডারের কাছ থেকে ৭ অক্ষরের কোড বা লিংক নিন।": "Get the 7-character code or link from your leader.",
@@ -360,5 +360,15 @@
 "আরামপ্রিয়": "Comfort lover",
 "পরিবার নিয়ে": "With family",
 "ফটোগ্রাফার": "Photographer",
-"খাদ্যরসিক": "Foodie"
+"খাদ্যরসিক": "Foodie",
+"গ্রুপকে জানানো হচ্ছে…": "Alerting your group…",
+"গ্রুপকে জানানো যায়নি · আবার চেষ্টা করুন": "Couldn't alert your group · try again",
+"ট্রিপ দেখতে সাইন ইন করুন।": "Sign in to see this trip.",
+"আপডেট আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।": "Couldn't get updates. Check your internet and try again.",
+"আপডেট আনা যায়নি": "Couldn't get updates",
+"ইন্টারনেট দেখে একটু পরে আবার দেখুন": "Check your internet and look again in a bit",
+"সাজেশন": "suggested",
+"সাজেশন · বদলাতে চাপুন": "Suggested · tap to change",
+"অফলাইন তথ্য": "offline info",
+"উদাহরণ: অ্যাপে এভাবে দেখাবে": "Example: how it looks in the app"
 }

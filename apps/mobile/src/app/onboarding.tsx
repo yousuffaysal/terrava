@@ -181,7 +181,7 @@ function Situation({ cw }: { cw: number }) {
               </Txt>
             </View>
             <Txt size={14} color={colors.text5}>
-              {t('২ ঘণ্টা আগে হালনাগাদ')}
+              {t('উদাহরণ: অ্যাপে এভাবে দেখাবে')}
             </Txt>
           </View>
           <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>

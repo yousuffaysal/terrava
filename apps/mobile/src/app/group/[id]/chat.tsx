@@ -126,8 +126,11 @@ export default function GroupChat() {
             height={50}
             fontSize={17}
             tone={mine ? 'white' : 'teal'}
-            disabled={mark.isPending}
-            onPress={() => mark.mutate({ rollId: r.id, on: mine })}
+            disabled={mark.isPending || mine}
+            onPress={() => {
+              // Marking safe is one-way here; undoing a safety check-in by accident would alarm the group.
+              if (!mine) mark.mutate({ rollId: r.id, on: false });
+            }}
           />
         </View>
       );

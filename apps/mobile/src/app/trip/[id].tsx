@@ -24,9 +24,10 @@ import { ActivityIndicator, Pressable, ScrollView, Share, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Txt } from '@/components/Txt';
-import { IconButton } from '@/components/ui';
+import { Button3D, IconButton } from '@/components/ui';
 import { formatNumber, toBanglaDigits, useT } from '@/i18n';
 import { formatTime } from '@/utils/dates';
+import { useSession } from '@/services/auth';
 import { useTrip, useTogglePacked } from '@/services/trips';
 import { colors, radius, space } from '@/theme/tokens';
 
@@ -43,6 +44,7 @@ export default function TripPlan() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, lang } = useT();
   const insets = useSafeAreaInsets();
+  const session = useSession();
   const { data: trip, isLoading, error } = useTrip(id);
   const togglePacked = useTogglePacked(id);
   const [dayIndex, setDayIndex] = useState(0);
@@ -53,7 +55,16 @@ export default function TripPlan() {
     return dates.map((date) => ({ date, items: (trip?.items ?? []).filter((i) => i.item_date === date) }));
   }, [trip]);
 
-  if (isLoading || !trip) {
+  if (!session || error || (!isLoading && !trip)) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.paper, paddingTop: insets.top + 16, paddingHorizontal: space.screenX, gap: 16 }}>
+        <IconButton icon={ChevronLeft} label={t('ফিরে যান')} onPress={() => router.back()} />
+        <Txt size={16}>{!session ? t('ট্রিপ দেখতে সাইন ইন করুন।') : t('ট্রিপটি খোলা যায়নি।')}</Txt>
+        {!session ? <Button3D label={t('সাইন ইন করুন')} tone="ink" onPress={() => router.push('/sign-in')} /> : null}
+      </View>
+    );
+  }
+  if (!trip) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.paper, paddingTop: insets.top + 16, paddingHorizontal: space.screenX, gap: 16 }}>
         <IconButton icon={ChevronLeft} label={t('ফিরে যান')} onPress={() => router.back()} />
@@ -127,7 +138,11 @@ export default function TripPlan() {
                   }}
                 >
                   <Txt size={18} weight={800} color={on ? colors.white : colors.ink}>
-                    {lang === 'bn' ? `দিন ${toBanglaDigits(String(k + 1))}` : `Day ${k + 1}`}
+                    {(() => {
+                      // Day number counts from the trip's start date, so a plan with a gap still labels days correctly.
+                      const no = trip.start_date ? Math.round((Date.parse(d.date) - Date.parse(trip.start_date)) / 86_400_000) + 1 : k + 1;
+                      return lang === 'bn' ? `দিন ${toBanglaDigits(String(no))}` : `Day ${no}`;
+                    })()}
                   </Txt>
                 </Pressable>
               );

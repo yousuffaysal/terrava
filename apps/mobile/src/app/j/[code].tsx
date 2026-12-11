@@ -42,7 +42,7 @@ export default function JoinByLink() {
       ) : !valid || join.isError ? (
         <>
           <Txt size={17} align="center" color={colors.red}>
-            {t('এই কোডে কোনো গ্রুপ পাওয়া যায়নি')}
+            {!valid || (join.error as Error | null)?.message === 'not_found' ? t('এই কোডে কোনো গ্রুপ পাওয়া যায়নি') : t('যোগ দেওয়া গেল না। আবার চেষ্টা করুন।')}
           </Txt>
           <Button3D label={t('ট্রিপে যান')} onPress={() => router.replace({ pathname: '/trips', params: { seg: 'group' } } as unknown as Href)} style={{ alignSelf: 'stretch' }} />
         </>

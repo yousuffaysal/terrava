@@ -100,7 +100,7 @@ export default function NewTrip() {
           destination_id: destination.id,
           party_size: people,
           companions,
-          origin: origin.trim(),
+          origin: fromWhere(),
           budget_bdt: budgetNum,
           wishes: wishes.trim() || undefined,
           plan_source: fromAi ? 'ai' : 'draft',
@@ -137,7 +137,7 @@ export default function NewTrip() {
           </Txt>
         </View>
 
-        <Field icon={MapPin} label={t('কোথায়')} value={destination?.name[lang] ?? '…'} onPress={() => setOpen(open === 'where' ? null : 'where')} open={open === 'where'}>
+        <Field icon={MapPin} label={t('কোথায়')} value={destination ? (slug ? destination.name[lang] : `${destination.name[lang]} · ${t('সাজেশন')}`) : '…'} onPress={() => setOpen(open === 'where' ? null : 'where')} open={open === 'where'}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {(data?.items ?? []).map((d) => (
               <Choice key={d.slug} label={d.name[lang]} on={d.slug === destination?.slug} onPress={() => {

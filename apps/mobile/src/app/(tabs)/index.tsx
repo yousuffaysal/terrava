@@ -100,7 +100,8 @@ export default function Home() {
   const all = data?.items ?? [];
   const profile = useProfile().data;
   const loc = useMyLocation();
-  const alerts = useSafetyAlerts().data ?? [];
+  const alertsQ = useSafetyAlerts();
+  const alerts = alertsQ.data ?? [];
   const holiday = useNextHoliday().data;
   const community = useCommunityFeed(1).data ?? [];
   const interests = usePrefs((st) => st.interests) as string[];
@@ -319,10 +320,10 @@ export default function Home() {
           {!alerts.length ? (
             <View style={{ backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16 }}>
               <Txt size={17} weight={700}>
-                {t('এখন কোনো সতর্কতা নেই')}
+                {alertsQ.isError ? t('আপডেট আনা যায়নি') : t('এখন কোনো সতর্কতা নেই')}
               </Txt>
               <Txt size={14.5} color={colors.text2}>
-                {t('নতুন কিছু হলে এখানে সবার আগে জানাব')}
+                {alertsQ.isError ? t('ইন্টারনেট দেখে একটু পরে আবার দেখুন') : t('নতুন কিছু হলে এখানে সবার আগে জানাব')}
               </Txt>
             </View>
           ) : null}

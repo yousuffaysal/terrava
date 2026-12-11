@@ -189,7 +189,7 @@ export default function DestinationDetail() {
                 </Txt>
                 {d.condition.source ? (
                   <Txt size={14} color={c.fg}>
-                    {`${d.condition.source} · ${t('হালনাগাদ')} ${timeAgo(d.condition.updatedAt, lang)}`}
+                    {d.condition.updatedAt ? `${d.condition.source} · ${t('হালনাগাদ')} ${timeAgo(d.condition.updatedAt, lang)}` : `${d.condition.source} · ${t('অফলাইন তথ্য')}`}
                   </Txt>
                 ) : null}
               </View>

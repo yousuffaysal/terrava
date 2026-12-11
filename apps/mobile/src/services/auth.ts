@@ -9,6 +9,7 @@ import * as Linking from 'expo-linking';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 
+import { queryClient } from '@/lib/queryClient';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 import { setSentryUser } from '@/lib/sentry';
 
@@ -86,7 +87,12 @@ export async function completeFromUrl(url: string) {
 }
 
 export async function signOut() {
+  const uid = (await supabase.auth.getSession()).data.session?.user.id;
+  // Loaded lazily: groups.ts imports this file.
+  if (uid) await import('./groups').then((g) => g.stopAllSharing(uid)).catch(() => {});
   await supabase.auth.signOut();
+  // Trip, group and chat caches are not keyed by user: drop them so the next account starts clean.
+  queryClient.clear();
 }
 
 /** Map Supabase auth errors to a Bangla message (translated by t()). */

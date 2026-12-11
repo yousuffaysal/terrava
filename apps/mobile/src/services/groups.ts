@@ -24,15 +24,19 @@ const avatarOf = (path: string | null | undefined, seed: string): AvatarRef => {
 // name, and adding listeners to an already-joined channel throws.
 let channelSeq = 0;
 
-/** Invalidate a query whenever rows of `table` for this trip change. */
-export function useLive(table: string, tripId: string | undefined, key: QueryKey, filterColumn = 'trip_id') {
+/**
+ * Invalidate a query whenever rows of `table` for this trip change. `filterColumn`
+ * null listens to the whole table (votes, acks, marks have no trip_id); Realtime
+ * only delivers rows RLS lets this user read, so that is the user's own groups.
+ */
+export function useLive(table: string, tripId: string | undefined, key: QueryKey, filterColumn: string | null = 'trip_id') {
   const qc = useQueryClient();
   const k = JSON.stringify(key);
   useEffect(() => {
     if (!tripId) return;
     const ch = supabase
       .channel(`${table}:${tripId}:${k}:${++channelSeq}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table, filter: `${filterColumn}=eq.${tripId}` }, () =>
+      .on('postgres_changes', { event: '*', schema: 'public', table, ...(filterColumn ? { filter: `${filterColumn}=eq.${tripId}` } : {}) }, () =>
         qc.invalidateQueries({ queryKey: JSON.parse(k) }),
       )
       .subscribe();
@@ -189,7 +193,10 @@ export function useSetRole(tripId: string) {
       const { error } = await supabase.from('trip_members').update({ role }).match({ trip_id: tripId, user_id: userId });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['group', tripId] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['group', tripId] });
+      void qc.invalidateQueries({ queryKey: ['groups'] });
+    },
   });
 }
 
@@ -201,7 +208,10 @@ export function useSharePhone(tripId: string) {
       const { error } = await supabase.from('trip_members').update({ contact_phone: phone }).match({ trip_id: tripId, user_id: session!.user.id });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['group', tripId] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['group', tripId] });
+      void qc.invalidateQueries({ queryKey: ['groups'] });
+    },
   });
 }
 
@@ -258,6 +268,7 @@ export function useMessages(tripId: string | undefined) {
     },
   });
   useLive('trip_messages', tripId, key);
+  useLive('trip_message_acks', tripId, key, null);
   return q;
 }
 
@@ -369,6 +380,7 @@ export function usePolls(tripId: string | undefined) {
     },
   });
   useLive('trip_polls', tripId, key);
+  useLive('trip_poll_votes', tripId, key, null);
   return q;
 }
 
@@ -400,7 +412,11 @@ export function useCreatePoll(tripId: string) {
       const { error: e2 } = await supabase
         .from('trip_poll_options')
         .insert(options.map((label, i) => ({ poll_id: data.id, label: label.trim(), sort_order: i })));
-      if (e2) throw e2;
+      if (e2) {
+        // No half-made polls: an option-less poll would show up empty in the hub.
+        await supabase.from('trip_polls').delete().eq('id', data.id);
+        throw e2;
+      }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['polls', tripId] }),
   });
@@ -420,7 +436,9 @@ export function useMemberLocations(tripId: string | undefined) {
     queryFn: async (): Promise<MemberLocation[]> => {
       const { data, error } = await supabase.from('trip_member_locations').select('user_id, lat, lng, updated_at').eq('trip_id', tripId!);
       if (error) throw error;
-      return data.map((r) => ({ userId: r.user_id, lat: r.lat, lng: r.lng, updatedAt: r.updated_at }));
+      // A fix older than 15 minutes is not "live" (the app was closed); leave it off the map.
+      const fresh = Date.now() - 15 * 60_000;
+      return data.filter((r) => new Date(r.updated_at).getTime() >= fresh).map((r) => ({ userId: r.user_id, lat: r.lat, lng: r.lng, updatedAt: r.updated_at }));
     },
   });
   useLive('trip_member_locations', tripId, key);
@@ -512,6 +530,7 @@ export function useRollCalls(tripId: string | undefined) {
     },
   });
   useLive('trip_roll_calls', tripId, key);
+  useLive('trip_roll_marks', tripId, key, null);
   return q;
 }
 
@@ -731,4 +750,12 @@ export function useSosEvent(id: string | undefined) {
       return data;
     },
   });
+}
+
+/** Sign-out: stop every GPS watcher and remove this user's shared positions. */
+export async function stopAllSharing(userId: string) {
+  watchers.forEach((w) => w.remove());
+  watchers.clear();
+  emit();
+  await supabase.from('trip_member_locations').delete().eq('user_id', userId);
 }

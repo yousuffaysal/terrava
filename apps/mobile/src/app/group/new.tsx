@@ -108,6 +108,11 @@ export default function NewGroup() {
             <Txt size={18} weight={700} numberOfLines={1}>
               {dest ? dest.name[lang] : '…'}
             </Txt>
+            {dest && !slug && !made ? (
+              <Txt size={13} color={colors.teal} weight={600}>
+                {t('সাজেশন · বদলাতে চাপুন')}
+              </Txt>
+            ) : null}
           </FieldCard>
 
           <View style={{ flexDirection: 'row', gap: 10 }}>

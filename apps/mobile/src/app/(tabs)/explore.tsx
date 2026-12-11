@@ -218,7 +218,7 @@ export default function Explore() {
         onClose={() => setFiltersOpen(false)}
         category={category}
         gemsOnly={gemsOnly}
-        count={(c, g) => (data?.items ?? []).filter((d) => (!c || d.categories.includes(c)) && (!g || d.hiddenGem)).length}
+        count={(c, g) => (data?.items ?? []).filter((d) => (!c || d.categories.includes(c)) && (!g || d.hiddenGem) && (mode !== 'season' || isInSeason(d))).length}
         onApply={(c, g) => {
           setCategory(c);
           setGemsOnly(g);
