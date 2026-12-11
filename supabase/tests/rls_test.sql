@@ -305,6 +305,33 @@ do $$ declare tid uuid := current_setting('test.group')::uuid; begin
   if (select count(*) from public.trip_expenses where trip_id = tid) <> 1 then raise exception 'FAIL leader cannot see expenses'; end if;
 end $$;
 
+-- ── Passport: check-ins are private, `verified` only from real proximity ──
+reset role;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+do $$ declare v public.place_visits; sajek uuid; n int; begin
+  select id into sajek from public.destinations where slug = 'sajek-valley';
+  v := public.check_in(sajek, 23.8103, 90.4125); -- from Dhaka: far away
+  if v.verified then raise exception 'FAIL check_in verified from far away'; end if;
+  v := public.check_in(sajek, 23.3826, 92.2986); -- at Sajek
+  if not v.verified then raise exception 'FAIL check_in not verified on site'; end if;
+  v := public.check_in(sajek); -- a later check-in without GPS keeps it verified
+  if not v.verified then raise exception 'FAIL check_in lost verification'; end if;
+  begin
+    insert into public.place_visits (user_id, destination_id, verified) select '00000000-0000-0000-0000-00000000000a', id, true from public.destinations where slug = 'kuakata';
+    raise exception 'FAIL direct insert into place_visits allowed';
+  exception when insufficient_privilege then null;
+  end;
+  if (select count(*) from public.districts) <> 64 then raise exception 'FAIL districts not readable'; end if;
+end $$;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+do $$ declare n int; begin
+  if exists (select 1 from public.place_visits) then raise exception 'FAIL B can read A''s visits'; end if;
+  delete from public.place_visits where user_id = '00000000-0000-0000-0000-00000000000a';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL B deleted A''s visits'; end if;
+end $$;
+
 -- ── Anonymous: reads published destinations only ──
 reset role;
 set local role anon;
@@ -327,6 +354,11 @@ do $$ begin
   begin
     perform public.join_group_by_code('ABC1234');
     raise exception 'FAIL anon could join a group';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.check_in(gen_random_uuid());
+    raise exception 'FAIL anon could check in';
   exception when insufficient_privilege then null;
   end;
 end $$;

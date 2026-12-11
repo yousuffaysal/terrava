@@ -158,8 +158,13 @@ export function SectionHeader({
         ) : null}
       </View>
       {onSeeAll ? (
-        <Pressable onPress={onSeeAll} accessibilityRole="link" hitSlop={10} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
-          <Txt size={15} weight={600} numberOfLines={1} style={{ borderBottomWidth: 2.5, borderBottomColor: colors.lime, paddingBottom: 1 }}>
+        <Pressable
+          onPress={onSeeAll}
+          accessibilityRole="link"
+          hitSlop={10}
+          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, borderBottomWidth: 2.5, borderBottomColor: colors.lime, paddingBottom: 1 })}
+        >
+          <Txt size={15} weight={600} numberOfLines={1}>
             {link ?? t('সব দেখুন')}
           </Txt>
         </Pressable>

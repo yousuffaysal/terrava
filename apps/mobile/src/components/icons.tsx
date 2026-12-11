@@ -98,3 +98,9 @@ export const RollIcon = make(['M8 4h8v3H8z', 'M6 5.5H5a1 1 0 00-1 1V20a1 1 0 001
 export const SparkleIcon = make(['M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', 'M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z']);
 export const LocateIcon = make([circle(12, 12, 4), 'M12 2v3M12 19v3M2 12h3M19 12h3']);
 export const LogoutIcon = make(['M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3', 'M10 8l-4 4 4 4M6 12h10']);
+// S14 passport and badges
+export const GlobeIcon = make([circle(12, 12, 9), 'M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18']);
+export const FlameIcon = make(['M12 22a7 7 0 007-7c0-5-4-7-4.5-12-2.5 2-5.5 5-5.5 9-1-.5-2-2-2-3.5-1.5 1.5-2 4-2 6.5a7 7 0 007 7z']);
+export const MapFoldIcon = make(['M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z', 'M9 4v14M15 6v14']);
+export const SeaSunIcon = make(['M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2', circle(16, 7, 3)]);
+export const PencilIcon = make(['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4']);

@@ -54,6 +54,33 @@ export async function completeEmailLink(code: string) {
   if (error) throw error;
 }
 
+/**
+ * Finish sign-in from whatever the email link brought back: a PKCE `code`, an
+ * implicit-flow `#access_token`, or a `token_hash` (custom email templates).
+ */
+export async function completeFromUrl(url: string) {
+  const q = new URLSearchParams([url.split('?')[1]?.split('#')[0], url.split('#')[1]].filter(Boolean).join('&'));
+  const desc = q.get('error_description');
+  if (desc) throw new Error(desc);
+  const code = q.get('code');
+  if (code) return completeEmailLink(code);
+  const access = q.get('access_token');
+  const refresh = q.get('refresh_token');
+  if (access && refresh) {
+    const { error } = await supabase.auth.setSession({ access_token: access, refresh_token: refresh });
+    if (error) throw error;
+    return;
+  }
+  const hash = q.get('token_hash');
+  const type = q.get('type');
+  if (hash) {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: hash, type: (type === 'signup' ? 'signup' : type === 'magiclink' ? 'magiclink' : 'email') as 'email' });
+    if (error) throw error;
+    return;
+  }
+  throw new Error('invalid link');
+}
+
 export async function signOut() {
   await supabase.auth.signOut();
 }

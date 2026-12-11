@@ -15,10 +15,10 @@ import { Reveal } from '@/components/Reveal';
 import { Pad, TabScreen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { Button3D, Raised } from '@/components/ui';
-import { destinationImages } from '@/data/images';
 import { useT } from '@/i18n';
 import { useSession } from '@/services/auth';
 import { useGroups, useJoinGroup } from '@/services/groups';
+import { usePhotoForSlug } from '@/services/destinations';
 import { useMyTrips } from '@/services/trips';
 import { dateRange } from '@/utils/dates';
 import { labelFont } from '@/theme/fonts';
@@ -198,6 +198,7 @@ function PersonalPane() {
   const session = useSession();
   const trips = useMyTrips();
   const list = (trips.data ?? []).filter((tr) => !tr.is_group);
+  const photoFor = usePhotoForSlug();
 
   if (!session) return <SignInCard text={t('সাইন ইন করলে ট্রিপ সেভ হবে, বন্ধুদের সাথে শেয়ার করা যাবে।')} />;
   if (trips.isLoading) return <ActivityIndicator color={colors.teal} style={{ marginTop: 24 }} />;
@@ -225,7 +226,7 @@ function PersonalPane() {
   return (
     <View style={{ gap: 12 }}>
       {list.map((trip, i) => {
-        const img = trip.destination ? destinationImages[trip.destination.slug] : undefined;
+        const img = photoFor(trip.destination?.slug);
         return (
           <Reveal key={trip.id} delay={Math.min(i, 4) * 60}>
             <Pressable

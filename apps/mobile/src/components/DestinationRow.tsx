@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { destinationImages } from '@/data/images';
 import { formatKm, useT } from '@/i18n';
 import { useSession } from '@/services/auth';
-import { distanceKm, type Destination } from '@/services/destinations';
+import { distanceKm, photoOf, type Destination } from '@/services/destinations';
 import { useMyLocation } from '@/services/location';
 import { useSavedIds, useToggleSaved } from '@/services/saved';
 import { colors } from '@/theme/tokens';
@@ -48,7 +47,7 @@ export function DestinationRow({ d, index, highlight }: { d: Destination; index?
       }}
     >
       <View>
-        <Photo source={destinationImages[d.slug]} radius={18} style={{ width: 96, height: 96 }} />
+        <Photo source={photoOf(d)} radius={18} style={{ width: 96, height: 96 }} />
         {index !== undefined ? (
           <View
             style={{

@@ -8,11 +8,16 @@
  * springs ahead, the trailing edge follows, so it stretches and settles).
  * Press and drag along the bar and the pill follows your finger, lighting
  * each tab it passes; release to switch to the tab under it.
+ *
+ * The pill runs on the native driver (translateX + scaleX), so it keeps
+ * flowing while the next screen mounts on the JS thread. Touch positions are
+ * taken from pageX against the row's measured origin: locationX is relative
+ * to whichever icon or label was hit, which used to pick the wrong tab.
  */
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
-import { Animated, PanResponder, Pressable, useWindowDimensions, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ComponentType } from 'react';
+import { Animated, PanResponder, Pressable, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { useT } from '@/i18n';
@@ -76,55 +81,81 @@ export function BottomNav({ state, navigateToTab }: BottomTabBarProps) {
   const [left] = useState(() => new Animated.Value(xOf(Math.max(0, focusedIndex))));
   const [right] = useState(() => new Animated.Value(xOf(Math.max(0, focusedIndex)) + col));
   const [squash] = useState(() => new Animated.Value(1));
-  const [hover, setHover] = useState<number | null>(null);
-  const lastIndex = useRef(focusedIndex);
+  const [hover, setHoverState] = useState<number | null>(null);
+  const hoverRef = useRef<number | null>(null);
+  const setHover = (i: number | null) => {
+    hoverRef.current = i;
+    setHoverState(i);
+  };
+  const target = useRef(focusedIndex);
+  const rowRef = useRef<ComponentRef<typeof View>>(null);
+  const rowX = useRef(SIDE);
   const lit = hover ?? focusedIndex;
 
-  // Flow the pill to the focused tab: leading edge fast, trailing edge soft.
+  // Flow the pill to tab i: leading edge fast, trailing edge soft, a squish that wobbles back.
   const flowTo = (i: number, from: number) => {
+    target.current = i;
     const goingRight = i >= from;
-    const fast = { stiffness: 420, damping: 32, mass: 0.9, useNativeDriver: false };
-    const soft = { stiffness: 170, damping: 22, mass: 1, useNativeDriver: false };
+    const fast = { stiffness: 380, damping: 30, mass: 0.9, useNativeDriver: true };
+    const soft = { stiffness: 150, damping: 20, mass: 1, useNativeDriver: true };
     Animated.parallel([
       Animated.spring(left, { toValue: xOf(i), ...(goingRight ? soft : fast) }),
       Animated.spring(right, { toValue: xOf(i) + col, ...(goingRight ? fast : soft) }),
-      Animated.spring(squash, { toValue: 1, stiffness: 300, damping: 14, useNativeDriver: false }),
+      Animated.sequence([
+        Animated.timing(squash, { toValue: i === from ? 1 : 0.86, duration: 90, useNativeDriver: true }),
+        Animated.spring(squash, { toValue: 1, stiffness: 260, damping: 9, useNativeDriver: true }),
+      ]),
     ]).start();
   };
 
+  // Navigation from elsewhere (links, back button): follow it. Taps already flowed.
+  useEffect(() => {
+    if (focusedIndex < 0 || target.current === focusedIndex) return;
+    flowTo(focusedIndex, target.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusedIndex]);
+
+  // Width change (rotation): jump into place.
   useEffect(() => {
     if (focusedIndex < 0) return;
-    flowTo(focusedIndex, lastIndex.current);
-    lastIndex.current = focusedIndex;
+    left.setValue(xOf(focusedIndex));
+    right.setValue(xOf(focusedIndex) + col);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusedIndex, col]);
+  }, [col]);
 
+  const xIn = (e: GestureResponderEvent) => e.nativeEvent.pageX - rowX.current;
   const indexAt = (x: number) => Math.max(0, Math.min(n - 1, Math.floor((x - PAD + GAP / 2) / (col + GAP))));
+  const go = (i: number) => {
+    const route = routes[i];
+    flowTo(i, focusedIndex);
+    // Let the pill start on the native side before the next screen renders.
+    if (route && i !== focusedIndex) requestAnimationFrame(() => navigateToTab(route.key));
+  };
 
   const responder = useMemo(
     () =>
+      // Refs here are read in touch callbacks only, never during render.
+      // eslint-disable-next-line react-hooks/refs
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (e) => {
-          setHover(indexAt(e.nativeEvent.locationX));
-          Animated.spring(squash, { toValue: 0.9, stiffness: 400, damping: 18, useNativeDriver: false }).start();
+          setHover(indexAt(xIn(e)));
+          Animated.spring(squash, { toValue: 0.92, stiffness: 400, damping: 18, useNativeDriver: true }).start();
         },
         onPanResponderMove: (e, g) => {
-          if (Math.abs(g.dx) < 6) return;
-          const x = e.nativeEvent.locationX - PAD;
+          if (Math.abs(g.dx) < 8) return;
+          const x = xIn(e) - PAD;
           const l = Math.max(0, Math.min(grid - col, x - col / 2));
-          Animated.spring(left, { toValue: l, stiffness: 500, damping: 34, useNativeDriver: false }).start();
-          Animated.spring(right, { toValue: l + col, stiffness: 380, damping: 30, useNativeDriver: false }).start();
-          setHover(indexAt(e.nativeEvent.locationX));
+          Animated.spring(left, { toValue: l, stiffness: 500, damping: 34, useNativeDriver: true }).start();
+          Animated.spring(right, { toValue: l + col, stiffness: 380, damping: 30, useNativeDriver: true }).start();
+          const i = indexAt(xIn(e));
+          if (i !== hoverRef.current) setHover(i);
         },
         onPanResponderRelease: (e) => {
-          const i = indexAt(e.nativeEvent.locationX);
           setHover(null);
-          const route = routes[i];
-          if (route && i !== focusedIndex) navigateToTab(route.key);
-          else flowTo(focusedIndex, i);
+          go(indexAt(xIn(e)));
         },
         onPanResponderTerminate: () => {
           setHover(null);
@@ -205,7 +236,9 @@ export function BottomNav({ state, navigateToTab }: BottomTabBarProps) {
               }}
             >
               <Robot size={34} />
-              <View style={{ position: 'absolute', right: -3, top: -3, width: 12, height: 12, borderRadius: 6, backgroundColor: '#2BD67B', borderWidth: 2.5, borderColor: colors.ink }} />
+              <View
+                style={{ position: 'absolute', right: -3, top: -3, width: 12, height: 12, borderRadius: 6, backgroundColor: '#2BD67B', borderWidth: 2.5, borderColor: colors.ink }}
+              />
             </View>
           </View>
         )}
@@ -213,6 +246,8 @@ export function BottomNav({ state, navigateToTab }: BottomTabBarProps) {
 
       {/* Tab row */}
       <View
+        ref={rowRef}
+        onLayout={() => rowRef.current?.measureInWindow((x: number) => (rowX.current = x))}
         {...responder.panHandlers}
         accessibilityRole="tablist"
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: BAR, padding: PAD }}
@@ -223,14 +258,19 @@ export function BottomNav({ state, navigateToTab }: BottomTabBarProps) {
             position: 'absolute',
             top: PAD,
             bottom: PAD,
-            left: Animated.add(left, PAD),
-            width: Animated.subtract(right, left),
+            left: PAD,
+            width: col,
             borderRadius: 22,
             backgroundColor: colors.teal,
-            transform: [{ scaleY: squash }],
+            transform: [
+              // centre of [left, right] minus half the resting width, then stretch to its length
+              { translateX: Animated.subtract(Animated.multiply(Animated.add(left, right), 0.5), col / 2) },
+              { scaleX: Animated.divide(Animated.subtract(right, left), col) },
+              { scaleY: squash },
+            ],
           }}
         />
-        <View style={{ flex: 1, flexDirection: 'row', gap: GAP }} pointerEvents="box-none">
+        <View style={{ flex: 1, flexDirection: 'row', gap: GAP }} pointerEvents="none">
           {routes.map((route, i) => {
             const tab = TABS[route.name];
             const Icon = tab.icon;

@@ -18,6 +18,7 @@ import { Button3D, Raised } from '@/components/ui';
 import { useT } from '@/i18n';
 import { distanceKm, isInSeason, useDestinations } from '@/services/destinations';
 import { useMyLocation } from '@/services/location';
+import { searchDestinations } from '@/services/search';
 import { uiFont } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
 
@@ -32,7 +33,9 @@ const CATEGORIES = [
   { key: 'islands', label: 'দ্বীপ', tint: '#DCEEFA', icon: IslandIcon },
 ] as const;
 
-type Params = { q?: string; category?: string; sort?: string; season?: string; gems?: string };
+type Params = { q?: string; category?: string; sort?: string; season?: string; gems?: string; at?: string };
+
+const PAGE = 30;
 
 export default function Explore() {
   const { t, n, lang } = useT();
@@ -47,9 +50,10 @@ export default function Explore() {
   const [focused, setFocused] = useState<string | null>(null);
   const [sheet, setSheet] = useState(0); // >0 = open; bumping it remounts the sheet with current filters
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [shown, setShown] = useState(PAGE);
 
   // Home links set the starting filters; follow them when they change.
-  const paramKey = [params.q, params.category, params.gems, params.season, params.sort].join('|');
+  const paramKey = [params.q, params.category, params.gems, params.season, params.sort, params.at].join('|');
   const [seenKey, setSeenKey] = useState(paramKey);
   if (seenKey !== paramKey) {
     setSeenKey(paramKey);
@@ -57,20 +61,23 @@ export default function Explore() {
     setCategory(params.category ?? null);
     setGemsOnly(params.gems === '1');
     setMode(startMode(params));
+    setShown(PAGE);
   }
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (data?.items ?? [])
-      .filter((d) => {
-        if (category && !d.categories.includes(category)) return false;
-        if (gemsOnly && !d.hiddenGem) return false;
-        if (mode === 'season' && !isInSeason(d)) return false;
-        if (!q) return true;
-        return [d.name.bn, d.name.en, d.region?.bn, d.region?.en].some((s) => s?.toLowerCase().includes(q));
-      })
-      .sort((a, b) => distanceKm(loc.coords, a) - distanceKm(loc.coords, b)); // nearest first
+    const items = (data?.items ?? []).filter((d) => {
+      if (category && !d.categories.includes(category)) return false;
+      if (gemsOnly && !d.hiddenGem) return false;
+      if (mode === 'season' && !isInSeason(d)) return false;
+      return true;
+    });
+    // A search ranks by how well names match; otherwise nearest first.
+    return searchDestinations(items, query) ?? items.sort((a, b) => distanceKm(loc.coords, a) - distanceKm(loc.coords, b));
   }, [data, query, category, gemsOnly, mode, loc.coords]);
+  const onQuery = (v: string) => {
+    setQuery(v);
+    setShown(PAGE);
+  };
 
   const active = (category ? 1 : 0) + (gemsOnly ? 1 : 0);
   const mapped = results.slice(0, 9);
@@ -101,7 +108,7 @@ export default function Explore() {
             <SearchIcon size={22} color={colors.ink} strokeWidth={2.3} />
             <TextInput
               value={query}
-              onChangeText={setQuery}
+              onChangeText={onQuery}
               placeholder={t('গন্তব্য খুঁজুন')}
               placeholderTextColor={colors.text3}
               returnKeyType="search"
@@ -109,7 +116,7 @@ export default function Explore() {
               accessibilityLabel={t('গন্তব্য খুঁজুন')}
             />
             {query ? (
-              <Pressable onPress={() => setQuery('')} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('মুছুন')}>
+              <Pressable onPress={() => onQuery('')} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('মুছুন')}>
                 <CloseIcon size={18} color={colors.text3} strokeWidth={2.4} />
               </Pressable>
             ) : null}
@@ -159,9 +166,7 @@ export default function Explore() {
 
         {category || gemsOnly ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {category ? (
-              <ActiveFilter label={t(CATEGORIES.find((c) => c.key === category)?.label ?? category)} onClear={() => setCategory(null)} />
-            ) : null}
+            {category ? <ActiveFilter label={t(CATEGORIES.find((c) => c.key === category)?.label ?? category)} onClear={() => setCategory(null)} /> : null}
             {gemsOnly ? <ActiveFilter label={t('লুকানো রত্ন')} onClear={() => setGemsOnly(false)} /> : null}
           </View>
         ) : null}
@@ -192,12 +197,19 @@ export default function Explore() {
             </Txt>
           </View>
         ) : (
-          results.map((d, i) => (
-            <Reveal key={d.slug} delay={Math.min(i, 3) * 60}>
+          results.slice(0, shown).map((d, i) => (
+            <Reveal key={d.slug} delay={Math.min(i % PAGE, 3) * 60}>
               <DestinationRow d={d} index={mode === 'map' && i < mapped.length ? i : undefined} highlight={focused === d.slug} />
             </Reveal>
           ))
         )}
+        {results.length > shown ? (
+          <Button3D
+            label={lang === 'bn' ? `আরও দেখুন (${n(results.length - shown)})` : `Show more (${results.length - shown})`}
+            onPress={() => setShown((v) => v + PAGE)}
+            tone="white"
+          />
+        ) : null}
       </Pad>
 
       <FilterSheet
@@ -206,9 +218,7 @@ export default function Explore() {
         onClose={() => setFiltersOpen(false)}
         category={category}
         gemsOnly={gemsOnly}
-        count={(c, g) =>
-          (data?.items ?? []).filter((d) => (!c || d.categories.includes(c)) && (!g || d.hiddenGem)).length
-        }
+        count={(c, g) => (data?.items ?? []).filter((d) => (!c || d.categories.includes(c)) && (!g || d.hiddenGem)).length}
         onApply={(c, g) => {
           setCategory(c);
           setGemsOnly(g);
@@ -222,7 +232,15 @@ export default function Explore() {
 function Segment({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   if (active) {
     return (
-      <Raised face={colors.teal} base={colors.deepGreen} depth={3} radius={14} onPress={onPress} label={label} faceStyle={{ height: 44, paddingHorizontal: 14, justifyContent: 'center' }}>
+      <Raised
+        face={colors.teal}
+        base={colors.deepGreen}
+        depth={3}
+        radius={14}
+        onPress={onPress}
+        label={label}
+        faceStyle={{ height: 44, paddingHorizontal: 14, justifyContent: 'center' }}
+      >
         <Txt size={16} weight={600} color={colors.limeBright} numberOfLines={1}>
           {label}
         </Txt>
@@ -293,7 +311,17 @@ function FilterSheet({
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(20,21,24,0.4)' }} accessibilityLabel={t('বন্ধ করুন')} />
-      <View style={{ backgroundColor: colors.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 10, paddingHorizontal: 20, paddingBottom: insets.bottom + 16, gap: 18 }}>
+      <View
+        style={{
+          backgroundColor: colors.paper,
+          borderTopLeftRadius: 32,
+          borderTopRightRadius: 32,
+          paddingTop: 10,
+          paddingHorizontal: 20,
+          paddingBottom: insets.bottom + 16,
+          gap: 18,
+        }}
+      >
         <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#D3D0C6' }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Txt size={23} weight={700}>
@@ -307,9 +335,11 @@ function FilterSheet({
             hitSlop={10}
             accessibilityRole="button"
           >
-            <Txt size={15} weight={600} style={{ borderBottomWidth: 2.5, borderBottomColor: colors.lime }}>
-              {t('সব মুছুন')}
-            </Txt>
+            <View style={{ borderBottomWidth: 2.5, borderBottomColor: colors.lime }}>
+              <Txt size={15} weight={600}>
+                {t('সব মুছুন')}
+              </Txt>
+            </View>
           </Pressable>
         </View>
         <Txt size={16} weight={700}>
@@ -344,7 +374,19 @@ function FilterSheet({
                 >
                   <I size={30} color={colors.ink} strokeWidth={2} />
                   {on ? (
-                    <View style={{ position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: -6,
+                        right: -6,
+                        width: 22,
+                        height: 22,
+                        borderRadius: 11,
+                        backgroundColor: colors.ink,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
                       <CheckIcon size={14} color={colors.lime} strokeWidth={3} />
                     </View>
                   ) : null}
@@ -375,11 +417,7 @@ function FilterSheet({
             <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: g ? colors.limeBright : colors.white }} />
           </View>
         </Pressable>
-        <Button3D
-          label={lang === 'bn' ? `${n(total)}টি জায়গা দেখুন` : `Show ${total} places`}
-          onPress={() => onApply(c, g)}
-          disabled={total === 0}
-        />
+        <Button3D label={lang === 'bn' ? `${n(total)}টি জায়গা দেখুন` : `Show ${total} places`} onPress={() => onApply(c, g)} disabled={total === 0} />
       </View>
     </Modal>
   );

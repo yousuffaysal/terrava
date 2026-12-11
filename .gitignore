@@ -16,3 +16,6 @@ apps/mobile/assets/fonts/Melons.otf
 
 # Local tool settings
 .claude/
+
+# Expo state when started from the repo root
+.expo/

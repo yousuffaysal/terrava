@@ -93,6 +93,6 @@ export function TabScreen({
 }
 
 /** Horizontal padding wrapper for screen sections. */
-export function Pad({ children, gap = space.gap }: { children: ReactNode; gap?: number }) {
-  return <View style={{ paddingHorizontal: space.screenX, gap }}>{children}</View>;
+export function Pad({ children, gap = space.gap, zIndex }: { children: ReactNode; gap?: number; zIndex?: number }) {
+  return <View style={{ paddingHorizontal: space.screenX, gap, zIndex }}>{children}</View>;
 }

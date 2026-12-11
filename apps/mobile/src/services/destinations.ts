@@ -4,9 +4,11 @@
  * unavailable it falls back to the bundled copy so discovery still works offline.
  */
 import { useQuery } from '@tanstack/react-query';
+import type { ImageSource } from 'expo-image';
 
 import type { Status } from '@/components/ui';
 import seed from '@/data/destinations.seed.json';
+import { destinationImages } from '@/data/images';
 import type { Lang } from '@/i18n';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 
@@ -33,6 +35,17 @@ export type Destination = {
   roadInfo: { bn: string; en: string } | null;
   localFood: { bn: string; en: string } | null;
   permits: { bn: string; en: string } | null;
+  districtSlug: string | null;
+  /** Wikipedia article the description came from (CC BY-SA), if imported. */
+  textSource: { bn: string | null; en: string | null } | null;
+  countryCode: string | null;
+  /** Photo from Storage (Wikimedia Commons, credited). Null when none is stored. */
+  cover: {
+    uri: string;
+    credit: string | null;
+    licence: string | null;
+    sourceUrl: string | null;
+  } | null;
 };
 
 type Row = {
@@ -61,7 +74,17 @@ type Row = {
   local_food_en: string | null;
   permits_bn: string | null;
   permits_en: string | null;
+  cover_path?: string | null;
+  district_slug?: string | null;
+  text_source_en?: string | null;
+  text_source_bn?: string | null;
+  country_code?: string | null;
+  cover_credit?: string | null;
+  cover_licence?: string | null;
+  cover_source_url?: string | null;
 };
+
+const storageBase = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ''}/storage/v1/object/public/destinations/`;
 
 const pair = (bn: string | null, en: string | null) => (bn && en ? { bn, en } : null);
 
@@ -86,12 +109,26 @@ function fromRow(r: Row): Destination {
     roadInfo: pair(r.road_info_bn, r.road_info_en),
     localFood: pair(r.local_food_bn, r.local_food_en),
     permits: pair(r.permits_bn, r.permits_en),
+    districtSlug: r.district_slug ?? null,
+    textSource: r.text_source_en || r.text_source_bn ? { bn: r.text_source_bn ?? null, en: r.text_source_en ?? null } : null,
+    countryCode: r.country_code ?? null,
+    cover: r.cover_path
+      ? {
+          uri: storageBase + r.cover_path,
+          credit: r.cover_credit ?? null,
+          licence: r.cover_licence ?? null,
+          sourceUrl: r.cover_source_url ?? null,
+        }
+      : null,
   };
 }
 
 export const bundledDestinations: Destination[] = (seed as Row[]).map(fromRow);
 
-async function fetchDestinations(): Promise<{ items: Destination[]; offline: boolean }> {
+async function fetchDestinations(): Promise<{
+  items: Destination[];
+  offline: boolean;
+}> {
   if (!supabaseConfigured) return { items: bundledDestinations, offline: true };
   const { data, error } = await supabase.from('destination_cards').select('*').order('name_en');
   if (error || !data?.length) return { items: bundledDestinations, offline: true };
@@ -114,6 +151,24 @@ export function useDestination(slug: string | undefined) {
 }
 
 // ── Presentation helpers ──────────────────────────────────────
+
+/** The design's own photo when there is one, otherwise the stored Commons photo. */
+export function photoOf(d: Pick<Destination, 'slug' | 'cover'> | undefined): ImageSource | undefined {
+  if (!d) return undefined;
+  return destinationImages[d.slug] ?? (d.cover ? { uri: d.cover.uri } : undefined);
+}
+
+/** Photo for a place known only by slug (trips, groups). */
+export function usePhotoForSlug() {
+  const { data } = useDestinations();
+  return (slug: string | undefined) => (slug ? photoOf(data?.items.find((d) => d.slug === slug) ?? { slug, cover: null }) : undefined);
+}
+
+/** Credit line for a stored photo: "Author · Wikimedia Commons · CC BY-SA 4.0". */
+export function photoCredit(d: Destination | undefined) {
+  if (!d?.cover || destinationImages[d.slug]) return null;
+  return [d.cover.credit, d.cover.licence].filter(Boolean).join(' · ');
+}
 
 export const pick = (v: { bn: string; en: string }, lang: Lang) => v[lang];
 

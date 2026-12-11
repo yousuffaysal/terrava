@@ -9,10 +9,9 @@ import { useCallback, useId, useRef, useState, type ComponentType, type ReactNod
 import { AccessibilityInfo, Animated, Easing, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { destinationImages } from '@/data/images';
 import { timeAgo, toBanglaDigits, useT } from '@/i18n';
 import { useSession } from '@/services/auth';
-import type { Destination } from '@/services/destinations';
+import { photoOf, type Destination } from '@/services/destinations';
 import { holidayHeadline, weekday, type CommunityPost, type HolidayPlan, type SafetyAlert } from '@/services/feed';
 import { useMyTrips, useTrip } from '@/services/trips';
 import { colors, space } from '@/theme/tokens';
@@ -211,7 +210,7 @@ export function ForYouCard({ d, meta }: { d: Destination; meta: string }) {
       label={d.name[lang]}
       style={{ width: 292, height: 372, borderRadius: 30, overflow: 'hidden', backgroundColor: '#DAD8D0' }}
     >
-      <Photo source={destinationImages[d.slug]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+      <Photo source={photoOf(d)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
       <Shade height={190} />
       <View style={{ position: 'absolute', right: 14, top: 14 }}>
         <SaveButton destinationId={d.id} />
@@ -399,7 +398,7 @@ export function MonthCard({ d }: { d: Destination }) {
   const { lang } = useT();
   return (
     <PressCard onPress={() => open(d.slug)} label={d.name[lang]} style={{ width: 208, gap: 10 }}>
-      <Photo source={destinationImages[d.slug]} radius={26} style={{ width: 208, height: 240 }} />
+      <Photo source={photoOf(d)} radius={26} style={{ width: 208, height: 240 }} />
       <View style={{ gap: 2, paddingHorizontal: 4 }}>
         <Txt size={19} weight={700} numberOfLines={1}>
           {d.name[lang]}
@@ -420,7 +419,7 @@ export function GemFeature({ d }: { d: Destination }) {
       label={d.name[lang]}
       style={{ height: 220, borderRadius: 30, overflow: 'hidden', backgroundColor: '#DAD8D0' }}
     >
-      <Photo source={destinationImages[d.slug]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+      <Photo source={photoOf(d)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
       <Shade height={130} to={0.85} at={1} />
       <View pointerEvents="none" style={{ position: 'absolute', left: 20, right: 20, bottom: 18 }}>
         <Txt size={25} weight={700} color={colors.white} numberOfLines={1}>
@@ -439,7 +438,7 @@ export function GemSmall({ d }: { d: Destination }) {
   return (
     <View style={{ flex: 1 }}>
       <PressCard onPress={() => open(d.slug)} label={d.name[lang]} style={{ gap: 8 }}>
-        <Photo source={destinationImages[d.slug]} radius={24} style={{ height: 150 }} />
+        <Photo source={photoOf(d)} radius={24} style={{ height: 150 }} />
         <View style={{ paddingHorizontal: 4 }}>
           <Txt size={18} weight={700} numberOfLines={1}>
             {d.name[lang]}
@@ -471,7 +470,7 @@ export function NearbyRow({ d, km }: { d: Destination; km: number }) {
         borderRadius: 24,
       }}
     >
-      <Photo source={destinationImages[d.slug]} radius={18} style={{ width: 72, height: 72 }} />
+      <Photo source={photoOf(d)} radius={18} style={{ width: 72, height: 72 }} />
       <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
         <Txt size={18} weight={700} numberOfLines={1}>
           {d.name[lang]}

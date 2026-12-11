@@ -18,7 +18,7 @@ import { SLIDER_ONBOARDING, SlideToConfirm } from '@/components/SlideToConfirm';
 import { Txt } from '@/components/Txt';
 import { destinationImages } from '@/data/images';
 import { useLangStore, useT } from '@/i18n';
-import { isInSeason, useDestinations } from '@/services/destinations';
+import { isInSeason, photoOf, useDestinations } from '@/services/destinations';
 import { colors } from '@/theme/tokens';
 import { monthName } from '@/utils/dates';
 
@@ -122,12 +122,12 @@ function Suggestion({ cw }: { cw: number }) {
   const { t, lang } = useT();
   const { data } = useDestinations();
   const month = new Date().getMonth();
-  const pick = useMemo(() => data?.items.find((d) => isInSeason(d) && destinationImages[d.slug]) ?? data?.items.find((d) => d.slug === 'nilgiri'), [data]);
+  const pick = useMemo(() => data?.items.find((d) => isInSeason(d) && photoOf(d)) ?? data?.items.find((d) => d.slug === 'nilgiri'), [data]);
   const name = pick ? (pick.region ? `${pick.name[lang]}, ${pick.region[lang]}` : pick.name[lang]) : t('নীলগিরি, বান্দরবান');
   return (
     <>
       <Image
-        source={(pick && destinationImages[pick.slug]) || require('../../assets/slots/ob-hero-1.webp')}
+        source={photoOf(pick) || require('../../assets/slots/ob-hero-1.webp')}
         style={{ position: 'absolute', left: 0, top: 0, width: cw, height: 390, borderRadius: 36 }}
         contentFit="cover"
       />

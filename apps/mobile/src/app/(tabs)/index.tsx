@@ -25,6 +25,7 @@ import {
   NextTripCard,
   QuickTile,
   SafetyAlertCard,
+  Photo,
   SafetyAlertRow,
 } from '@/components/home';
 import {
@@ -48,11 +49,11 @@ import { Reveal } from '@/components/Reveal';
 import { Pad, TabScreen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { Avatar, SectionHeader } from '@/components/ui';
-import { destinationImages } from '@/data/images';
 import { formatKm, useT } from '@/i18n';
-import { distanceKm, isInSeason, useDestinations, type Destination } from '@/services/destinations';
+import { distanceKm, isInSeason, photoOf, useDestinations, type Destination } from '@/services/destinations';
 import { useCommunityFeed, useNextHoliday, useSafetyAlerts } from '@/services/feed';
 import { refreshLocation, useMyLocation } from '@/services/location';
+import { searchDestinations } from '@/services/search';
 import { firstName, useProfile } from '@/services/profile';
 import { usePrefs } from '@/store/prefs';
 import { uiFont } from '@/theme/fonts';
@@ -87,8 +88,9 @@ function seasonLine(m: number) {
   return 'এখন যাওয়ার সেরা সময়';
 }
 
-const photoFirst = (a: Destination, b: Destination) => Number(!destinationImages[a.slug]) - Number(!destinationImages[b.slug]);
-const explore = (params?: Record<string, string>) => router.navigate({ pathname: '/explore', params });
+const photoFirst = (a: Destination, b: Destination) => Number(!photoOf(a)) - Number(!photoOf(b));
+// `at` makes a repeated tap (same search or category) apply again.
+const explore = (params?: Record<string, string>) => router.navigate({ pathname: '/explore', params: { ...params, at: String(Date.now()) } });
 
 export default function Home() {
   const { t, lang, n } = useT();
@@ -112,7 +114,10 @@ export default function Home() {
   const km = (d: Destination) => distanceKm(loc.coords, d);
   const matched = all.filter((d) => d.categories.some((c) => interests.includes(c)) && !d.hiddenGem);
   const forYou = (matched.length >= 2 ? matched : all.filter((d) => !d.hiddenGem)).slice().sort(photoFirst).slice(0, 5);
-  const bestThisMonth = all.filter((d) => isInSeason(d) && !d.hiddenGem && !forYou.includes(d)).sort(photoFirst).slice(0, 5);
+  const bestThisMonth = all
+    .filter((d) => isInSeason(d) && !d.hiddenGem && !forYou.includes(d))
+    .sort(photoFirst)
+    .slice(0, 5);
   const gems = all.filter((d) => d.hiddenGem).sort(photoFirst);
   const byDistance = all.map((d) => ({ d, km: km(d) })).sort((a, b) => a.km - b.km);
   const within = byDistance.filter((x) => x.km <= 60);
@@ -176,7 +181,7 @@ export default function Home() {
   return (
     <TabScreen bg={CREAM} header={header} headerBg="rgba(236,231,218,0.97)" gap={34}>
       {/* 01–02 Greeting + smart search over the hero */}
-      <Pad gap={16}>
+      <Pad gap={16} zIndex={5}>
         <View style={{ zIndex: 2, gap: 2 }}>
           <Txt size={34} weight={700}>
             {hello}
@@ -231,6 +236,7 @@ export default function Home() {
           >
             <MicIcon size={20} color={colors.limeBright} strokeWidth={2.3} />
           </Pressable>
+          {query.trim() ? <Suggestions items={all} query={query} onDone={() => setQuery('')} /> : null}
         </View>
         {/* design: margin -150px -20px -66px, height 390 */}
         <View style={{ zIndex: 0, marginTop: -150, marginBottom: -66, marginHorizontal: -20 }}>
@@ -349,13 +355,7 @@ export default function Home() {
         <Reveal style={{ gap: 12 }}>
           <SectionHeader
             title={t('কাছাকাছি')}
-            subtitle={
-              within.length
-                ? lang === 'bn'
-                  ? `${loc.place ?? 'ঢাকা'} থেকে ${n(60)} কিমির মধ্যে`
-                  : `Within 60 km of ${loc.place ?? 'Dhaka'}`
-                : t('আপনার সবচেয়ে কাছে')
-            }
+            subtitle={within.length ? (lang === 'bn' ? `${loc.place ?? 'ঢাকা'} থেকে ${n(60)} কিমির মধ্যে` : `Within 60 km of ${loc.place ?? 'Dhaka'}`) : t('আপনার সবচেয়ে কাছে')}
             onSeeAll={() => explore({ sort: 'near' })}
           />
           {nearby.map(({ d, km: k }) => (
@@ -390,5 +390,84 @@ export default function Home() {
         </Reveal>
       </Pad>
     </TabScreen>
+  );
+}
+
+/** Live results under the Home search box: tap a place, or see them all in Explore. */
+function Suggestions({ items, query, onDone }: { items: Destination[]; query: string; onDone: () => void }) {
+  const { t, lang, n } = useT();
+  const found = searchDestinations(items, query) ?? [];
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        top: 64,
+        left: -2,
+        right: -2,
+        backgroundColor: colors.white,
+        borderRadius: 22,
+        borderWidth: 2,
+        borderBottomWidth: 5,
+        borderColor: colors.border,
+        padding: 8,
+        gap: 2,
+        shadowColor: '#000',
+        shadowOpacity: 0.12,
+        shadowRadius: 16,
+        shadowOffset: { width: 0, height: 8 },
+        elevation: 8,
+      }}
+    >
+      {found.length === 0 ? (
+        <Txt size={15} color={colors.text2} style={{ padding: 12 }}>
+          {t('কিছু পাওয়া যায়নি')}
+        </Txt>
+      ) : (
+        found.slice(0, 4).map((d) => (
+          <Pressable
+            key={d.slug}
+            onPress={() => {
+              onDone();
+              router.push({ pathname: '/destination/[slug]', params: { slug: d.slug } });
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+              padding: 6,
+              borderRadius: 16,
+              backgroundColor: pressed ? colors.paper : 'transparent',
+            })}
+          >
+            <Photo source={photoOf(d)} radius={12} style={{ width: 44, height: 44 }} />
+            <View style={{ flex: 1 }}>
+              <Txt size={16} weight={700} numberOfLines={1}>
+                {d.name[lang]}
+              </Txt>
+              {d.region ? (
+                <Txt size={13} color={colors.text3} numberOfLines={1}>
+                  {d.region[lang]}
+                </Txt>
+              ) : null}
+            </View>
+          </Pressable>
+        ))
+      )}
+      {found.length > 0 ? (
+        <Pressable
+          onPress={() => {
+            explore({ q: query.trim() });
+            onDone();
+          }}
+          accessibilityRole="button"
+          style={{ paddingVertical: 10, alignItems: 'center' }}
+        >
+          <Txt size={15} weight={700} color={colors.teal}>
+            {lang === 'bn' ? `সব ফলাফল দেখুন (${n(found.length)})` : `See all results (${found.length})`}
+          </Txt>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
