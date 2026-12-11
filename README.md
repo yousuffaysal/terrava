@@ -19,14 +19,19 @@ Planned (TRD §6.1): `apps/admin` (Next.js), Edge Functions, `packages/`.
 ## Backend (Supabase)
 Secrets live in two git-ignored files:
 - `apps/mobile/.env`: project URL + anon/publishable key (public by design; see `.env.example`)
-- `.env.supabase`: `SUPABASE_ACCESS_TOKEN` (personal access token, **never commit or share**)
+- `.env.supabase`: `SUPABASE_ACCESS_TOKEN` (personal access token) and server-only provider keys such as `GROQ_API_KEY` (**never commit or share**). Server keys reach Edge Functions as Supabase secrets, never the app.
 
 ```bash
 node supabase/apply.mjs --status   # applied / pending migrations
 node supabase/apply.mjs            # apply pending migrations
 node supabase/apply.mjs --seed     # …and load demo destinations
 node supabase/apply.mjs --test     # RLS tests (2 users, trip roles; rolls back)
+
+node supabase/functions.mjs secrets              # push GROQ_API_KEY etc. to Edge Function secrets
+node supabase/functions.mjs deploy ai-trip-plan  # deploy supabase/functions/<name>/
+node supabase/functions.mjs list                 # deployed functions + secret names
 ```
+Edge Functions: `ai-trip-plan` (Groq `openai/gpt-oss-120b`, strict JSON, 10 plans/user/day and 1000/day overall via `claim_ai_quota`). The app falls back to the rules-based draft when AI is unavailable.
 Every table has Row Level Security. Add a policy test to `supabase/tests/` with each new table.
 
 ## Run the mobile app

@@ -146,6 +146,31 @@ do $$ declare n int; begin
   if n <> 0 then raise exception 'FAIL B ticked A''s packing list'; end if;
 end $$;
 
+-- ── AI quota: only claim_ai_quota writes usage; per-user limit holds ──
+do $$ declare i int; begin
+  begin
+    insert into public.ai_usage (user_id, kind) values ('00000000-0000-0000-0000-00000000000b', 'trip_plan');
+    raise exception 'FAIL user inserted ai_usage directly';
+  exception when insufficient_privilege then null;
+  end;
+  for i in 1..10 loop
+    if not public.claim_ai_quota('trip_plan') then raise exception 'FAIL quota refused claim % of 10', i; end if;
+  end loop;
+  if public.claim_ai_quota('trip_plan') then raise exception 'FAIL 11th trip plan allowed in 24h'; end if;
+  if not public.claim_ai_quota('assistant') then raise exception 'FAIL assistant quota blocked by trip_plan quota'; end if;
+  begin
+    delete from public.ai_usage;
+    raise exception 'FAIL user could delete own ai_usage rows (quota reset)';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+do $$ begin
+  if exists (select 1 from public.ai_usage) then raise exception 'FAIL A can read B''s ai_usage'; end if;
+  if not public.claim_ai_quota('trip_plan') then raise exception 'FAIL A blocked by B''s quota'; end if;
+end $$;
+
 -- ── Anonymous: reads published destinations only ──
 reset role;
 set local role anon;
@@ -156,6 +181,11 @@ do $$ begin
   begin
     perform public.create_planned_trip('{"title":"x"}', '[]', '[]');
     raise exception 'FAIL anon could call create_planned_trip';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.claim_ai_quota('trip_plan');
+    raise exception 'FAIL anon could call claim_ai_quota';
   exception when insufficient_privilege then null;
   end;
 end $$;

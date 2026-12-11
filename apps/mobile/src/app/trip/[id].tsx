@@ -1,6 +1,7 @@
 /**
  * S08 Day-by-day plan: day tabs, timeline, packing checklist, optional budget.
- * Draft plans (plan_source = 'draft') are labelled as drafts, never as AI.
+ * Draft plans (plan_source = 'draft') are labelled as drafts, never as AI;
+ * AI plans carry a check-before-you-go note.
  * TODO: live co-editing presence, edit/reorder items, regenerate a day with AI.
  */
 import { router, useLocalSearchParams } from 'expo-router';
@@ -87,11 +88,11 @@ export default function TripPlan() {
           <Txt size={32} weight={800}>
             {trip.title}
           </Txt>
-          {trip.plan_source === 'draft' ? (
+          {trip.plan_source === 'draft' || trip.plan_source === 'ai' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.limeTint, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 }}>
               <Sparkles size={14} color={colors.limeDark} />
               <Txt size={13} weight={600} color={colors.text2}>
-                {t('প্রাথমিক খসড়া · AI প্ল্যান শীঘ্রই')}
+                {t(trip.plan_source === 'ai' ? 'AI প্ল্যান · যাওয়ার আগে তথ্য যাচাই করুন' : 'প্রাথমিক খসড়া · AI এখন পাওয়া যায়নি')}
               </Txt>
             </View>
           ) : null}

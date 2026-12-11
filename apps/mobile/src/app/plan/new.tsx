@@ -16,7 +16,7 @@ import { toBanglaDigits, toLatinDigits, useT } from '@/i18n';
 import { useSession } from '@/services/auth';
 import { useDestinations } from '@/services/destinations';
 import { addDays, buildPackingList, buildStarterPlan, toIsoDate } from '@/services/starterPlan';
-import { useCreatePlannedTrip } from '@/services/trips';
+import { requestAiPlan, useCreatePlannedTrip } from '@/services/trips';
 import { shortDate } from '@/utils/dates';
 import { usePrefs } from '@/store/prefs';
 import { uiFont } from '@/theme/fonts';
@@ -48,6 +48,7 @@ export default function NewTrip() {
   const [origin, setOrigin] = useState(lang === 'bn' ? demoUser.location : 'Mirpur, Dhaka');
   const [budgetOn, setBudgetOn] = useState(false);
   const [budget, setBudget] = useState('');
+  const [working, setWorking] = useState(false);
   const [wishes, setWishes] = useState('');
   const [open, setOpen] = useState<Open>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +67,22 @@ export default function NewTrip() {
     const budgetNum = budgetOn ? Number(budget.replace(/[^\d]/g, '')) : undefined;
     if (budgetOn && (!budgetNum || budgetNum <= 0)) return setError('বাজেট সংখ্যায় লিখুন অথবা বন্ধ করুন');
 
-    const items = buildStarterPlan({ destination, startDate: start, days, origin: origin.trim() || demoUser.location, lang, wishes });
+    setWorking(true);
+    const ai = await requestAiPlan({
+      slug: destination.slug,
+      start_date: start,
+      days,
+      people,
+      companions,
+      origin: origin.trim() || demoUser.location,
+      budget_bdt: budgetNum,
+      wishes: wishes.trim() || undefined,
+      lang,
+    });
+    // AI unavailable or over the daily limit: save the rules-based draft instead, labelled as such.
+    const fromAi = 'items' in ai;
+    const items = fromAi ? ai.items : buildStarterPlan({ destination, startDate: start, days, origin: origin.trim() || demoUser.location, lang, wishes });
+    const packing = fromAi && ai.packing.length ? ai.packing : buildPackingList(destination, lang);
     try {
       const id = await create.mutateAsync({
         trip: {
@@ -79,14 +95,16 @@ export default function NewTrip() {
           origin: origin.trim(),
           budget_bdt: budgetNum,
           wishes: wishes.trim() || undefined,
-          plan_source: 'draft',
+          plan_source: fromAi ? 'ai' : 'draft',
         },
         items,
-        packing: buildPackingList(destination, lang),
+        packing,
       });
       router.replace({ pathname: '/trip/[id]', params: { id } });
     } catch {
       setError('কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।');
+    } finally {
+      setWorking(false);
     }
   }
 
@@ -219,7 +237,7 @@ export default function NewTrip() {
       <View style={{ position: 'absolute', left: space.screenX, right: space.screenX, bottom: insets.bottom + 14 }}>
         <Pressable
           onPress={submit}
-          disabled={create.isPending}
+          disabled={working || create.isPending}
           accessibilityRole="button"
           style={({ pressed }) => ({
             height: 64,
@@ -234,8 +252,13 @@ export default function NewTrip() {
             transform: [{ scale: pressed ? 0.98 : 1 }],
           })}
         >
-          {create.isPending ? (
-            <ActivityIndicator color={colors.lime} />
+          {working || create.isPending ? (
+            <>
+              <ActivityIndicator color={colors.lime} />
+              <Txt size={17} weight={700} color={colors.limeBright}>
+                {t('AI প্ল্যান সাজাচ্ছে…')}
+              </Txt>
+            </>
           ) : (
             <>
               <Route size={22} color={colors.limeBright} />

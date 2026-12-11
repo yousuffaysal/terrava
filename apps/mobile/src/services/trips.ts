@@ -91,6 +91,39 @@ export type NewTrip = {
   plan_source: 'draft' | 'ai' | 'manual';
 };
 
+export type AiPlanRequest = {
+  slug: string;
+  start_date: string;
+  days: number;
+  people: number;
+  companions: string;
+  origin: string;
+  budget_bdt?: number;
+  wishes?: string;
+  lang: 'bn' | 'en';
+};
+
+/**
+ * Ask the ai-trip-plan Edge Function (Groq, server-side) for an itinerary.
+ * Returns null when AI is unavailable or the daily limit is reached, so the
+ * caller can fall back to the rules-based starter draft.
+ */
+export async function requestAiPlan(
+  req: AiPlanRequest,
+): Promise<{ items: PlanItem[]; packing: string[] } | { failed: 'quota' | 'unavailable' }> {
+  try {
+    const { data, error } = await supabase.functions.invoke('ai-trip-plan', { body: req });
+    if (error) {
+      const status = (error as { context?: { status?: number } }).context?.status;
+      return { failed: status === 429 ? 'quota' : 'unavailable' };
+    }
+    if (!Array.isArray(data?.items) || data.items.length === 0) return { failed: 'unavailable' };
+    return { items: data.items as PlanItem[], packing: Array.isArray(data.packing) ? data.packing : [] };
+  } catch {
+    return { failed: 'unavailable' };
+  }
+}
+
 export function useCreatePlannedTrip() {
   const qc = useQueryClient();
   return useMutation({

@@ -107,9 +107,9 @@ export default function Trips() {
                   <Txt size={14} color={colors.text3}>
                     {dateRange(trip.start_date, trip.end_date, lang)}
                   </Txt>
-                  {trip.plan_source === 'draft' ? (
+                  {trip.plan_source !== 'manual' ? (
                     <Txt size={12} weight={600} color={colors.limeDark}>
-                      {t('প্রাথমিক খসড়া')}
+                      {t(trip.plan_source === 'ai' ? 'AI প্ল্যান' : 'প্রাথমিক খসড়া')}
                     </Txt>
                   ) : null}
                 </View>

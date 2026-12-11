@@ -80,7 +80,10 @@
   "বিশেষ কিছু চান? এখানে লিখুন": "Anything special? Write it here",
   "সাইন ইন করে প্ল্যান করুন": "Sign in to plan",
   "ট্রিপটি খোলা যায়নি।": "Couldn't open this trip.",
-  "প্রাথমিক খসড়া · AI প্ল্যান শীঘ্রই": "Starter draft · AI plans coming soon",
   "এই ট্রিপে এখনো কোনো পরিকল্পনা নেই।": "This trip has no plan yet.",
-  "আপনার ইচ্ছা": "Your wishes"
+  "আপনার ইচ্ছা": "Your wishes",
+  "AI প্ল্যান সাজাচ্ছে…": "AI is planning your trip…",
+  "AI প্ল্যান · যাওয়ার আগে তথ্য যাচাই করুন": "AI plan · check details before you go",
+  "প্রাথমিক খসড়া · AI এখন পাওয়া যায়নি": "Starter draft · AI wasn't available",
+  "AI প্ল্যান": "AI plan"
 }

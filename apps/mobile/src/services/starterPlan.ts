@@ -1,7 +1,7 @@
 // i18n-check: bilingual-inline (Bangla and English are written side by side here; not passed through t())
 /**
- * Rules-based starter itinerary used until the server-side AI planner exists
- * (TRD Phase 6). It only uses facts we hold for the destination (road, food,
+ * Rules-based starter itinerary: the fallback when the ai-trip-plan Edge
+ * Function is unavailable or the user's daily AI limit is reached. It only uses facts we hold for the destination (road, food,
  * permits) plus generic structure, and is saved with plan_source = 'draft' so
  * the UI labels it as a draft, never as AI output.
  */
