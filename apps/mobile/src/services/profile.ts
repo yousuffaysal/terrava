@@ -110,7 +110,7 @@ export type ProfileUpdate = {
   theme: ThemeKey;
   avatar: AvatarRef;
   /** A newly picked local photo to upload (replaces `avatar`). */
-  photo?: { uri: string; mime: string } | null;
+  photo?: { uri: string; mime: string; base64?: string | null } | null;
   priv: PrivateDetails;
 };
 
@@ -119,11 +119,30 @@ const clean = (v: string | null | undefined, max: number) => {
   return s ? s : null;
 };
 
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+/** base64 → bytes, without relying on atob or FileReader (both patchy in React Native). */
+export function base64ToBytes(b64: string) {
+  const clean = b64.replace(/^data:[^,]*,/, '').replace(/[^A-Za-z0-9+/]/g, '');
+  const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
+  let o = 0;
+  for (let i = 0; i < clean.length; i += 4) {
+    const a = B64.indexOf(clean[i]);
+    const b = B64.indexOf(clean[i + 1]);
+    const c = i + 2 < clean.length ? B64.indexOf(clean[i + 2]) : -1;
+    const d = i + 3 < clean.length ? B64.indexOf(clean[i + 3]) : -1;
+    out[o++] = (a << 2) | (b >> 4);
+    if (c >= 0) out[o++] = ((b & 15) << 4) | (c >> 2);
+    if (d >= 0) out[o++] = ((c & 3) << 6) | d;
+  }
+  return out.subarray(0, o);
+}
+
 /** Upload a picked photo to avatars/<uid>/… and return its storage path. */
-async function uploadAvatar(uid: string, uri: string, mime: string) {
+async function uploadAvatar(uid: string, uri: string, mime: string, base64?: string | null) {
   const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
   const path = `${uid}/${Date.now()}.${ext}`;
-  const body = await (await fetch(uri)).arrayBuffer();
+  // The picker hands back base64; reading file:// URIs through fetch() is unreliable on device.
+  const body = base64 ? base64ToBytes(base64) : await (await fetch(uri)).arrayBuffer();
   const { error } = await supabase.storage.from('avatars').upload(path, body, { contentType: mime, upsert: true });
   if (error) throw error;
   return path;
@@ -151,7 +170,7 @@ export function useSaveProfile() {
       const old = (qc.getQueryData(['profile', uid]) as Profile | null | undefined)?.avatar;
       if (u.photo) {
         try {
-          avatar = await uploadAvatar(uid, u.photo.uri, u.photo.mime);
+          avatar = await uploadAvatar(uid, u.photo.uri, u.photo.mime, u.photo.base64);
         } catch {
           throw new ProfileError('upload');
         }

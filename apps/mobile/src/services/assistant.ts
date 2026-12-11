@@ -17,6 +17,8 @@ export type ChatMessage = {
   role: 'user' | 'assistant';
   content: string;
   checklist: string[] | null;
+  /** Destination slugs the answer is about (shown as a map + cards). */
+  places?: string[];
   suggestions?: string[];
   createdAt: string;
 };
@@ -30,13 +32,20 @@ export function useAssistantHistory() {
     queryFn: async (): Promise<ChatMessage[]> => {
       const { data, error } = await supabase
         .from('assistant_messages')
-        .select('id, role, content, checklist, created_at')
+        .select('id, role, content, checklist, places, created_at')
         .order('created_at', { ascending: false })
         .limit(40);
       if (error) throw error;
       return data
         .reverse()
-        .map((r) => ({ id: r.id, role: r.role, content: r.content, checklist: (r.checklist as string[] | null) ?? null, createdAt: r.created_at }));
+        .map((r) => ({
+          id: r.id,
+          role: r.role,
+          content: r.content,
+          checklist: (r.checklist as string[] | null) ?? null,
+          places: (r.places as string[] | null) ?? [],
+          createdAt: r.created_at,
+        }));
     },
   });
 }
@@ -57,7 +66,7 @@ export function useAskAssistant() {
         const reason: AskError = status === 429 ? 'quota' : status === 401 ? 'signin' : 'unavailable';
         throw new Error(reason);
       }
-      return data as { reply: string; checklist: string[]; suggestions: string[] };
+      return data as { reply: string; checklist: string[]; suggestions: string[]; places?: string[] };
     },
     // Show the question at once; the answer is appended when it arrives.
     onMutate: ({ message }) => {
@@ -66,6 +75,12 @@ export function useAskAssistant() {
         ...prev,
         { id: `local-${Date.now()}`, role: 'user', content: message, checklist: null, createdAt: new Date().toISOString() },
       ]);
+    },
+    // A failed question leaves the chat as it was (the retry button sends it again).
+    onError: () => {
+      const prev = qc.getQueryData<ChatMessage[]>(key) ?? [];
+      const last = prev[prev.length - 1];
+      if (last?.role === 'user' && last.id.startsWith('local-')) qc.setQueryData<ChatMessage[]>(key, prev.slice(0, -1));
     },
     onSuccess: (data) => {
       const prev = qc.getQueryData<ChatMessage[]>(key) ?? [];
@@ -76,6 +91,7 @@ export function useAskAssistant() {
           role: 'assistant',
           content: data.reply,
           checklist: data.checklist.length ? data.checklist : null,
+          places: data.places ?? [],
           suggestions: data.suggestions,
           createdAt: new Date().toISOString(),
         },

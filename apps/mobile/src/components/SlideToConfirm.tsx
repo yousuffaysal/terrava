@@ -5,7 +5,7 @@
  * Release past 80% to confirm, otherwise it springs back. Never fires on a tap.
  */
 import type { ComponentType } from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, PanResponder, View, type LayoutChangeEvent } from 'react-native';
 
 import { colors } from '@/theme/tokens';
@@ -47,6 +47,11 @@ export function SlideToConfirm({ label, icon: Icon, onConfirm, palette = SLIDER_
   const [x] = useState(() => new Animated.Value(0));
   const [track, setTrack] = useState(0);
   const max = Math.max(0, track - KNOB - PAD * 2);
+  // Latest handler without rebuilding the responder mid-drag.
+  const confirm = useRef(onConfirm);
+  useEffect(() => {
+    confirm.current = onConfirm;
+  }, [onConfirm]);
 
   const responder = useMemo(
     () =>
@@ -57,9 +62,10 @@ export function SlideToConfirm({ label, icon: Icon, onConfirm, palette = SLIDER_
         onPanResponderMove: (_, g) => x.setValue(Math.min(Math.max(g.dx, 0), max)),
         onPanResponderRelease: (_, g) => {
           if (max > 0 && g.dx >= max * THRESHOLD) {
+            // Act straight away (an SOS call must not wait for an animation), then settle the knob.
+            confirm.current();
             Animated.timing(x, { toValue: max, duration: 120, useNativeDriver: false }).start(() => {
-              onConfirm();
-              x.setValue(0);
+              setTimeout(() => x.setValue(0), 600);
             });
           } else {
             Animated.spring(x, { toValue: 0, useNativeDriver: false, bounciness: 8 }).start();
@@ -67,7 +73,7 @@ export function SlideToConfirm({ label, icon: Icon, onConfirm, palette = SLIDER_
         },
         onPanResponderTerminate: () => Animated.spring(x, { toValue: 0, useNativeDriver: false }).start(),
       }),
-    [x, max, onConfirm],
+    [x, max],
   );
 
   const labelOpacity = x.interpolate({ inputRange: [0, Math.max(1, max * 0.6)], outputRange: [1, 0], extrapolate: 'clamp' });

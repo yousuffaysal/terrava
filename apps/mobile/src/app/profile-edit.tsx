@@ -80,7 +80,7 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
   const [dream, setDream] = useState(p.dreamDestination ?? '');
   const [theme, setTheme] = useState<ThemeKey>(p.theme);
   const [avatar, setAvatar] = useState<AvatarRef>(p.avatar);
-  const [photo, setPhoto] = useState<{ uri: string; mime: string } | null>(null);
+  const [photo, setPhoto] = useState<{ uri: string; mime: string; base64?: string | null } | null>(null);
   const [phone, setPhone] = useState(priv.phone ?? '');
   const [blood, setBlood] = useState<string | null>(priv.bloodGroup);
   const [birth, setBirth] = useState(priv.birthDate ?? '');
@@ -91,16 +91,23 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
 
   async function pick(camera: boolean) {
     setError(null);
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.75, allowsEditing: true, aspect: [1, 1] };
-    if (camera) {
-      const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) return setError(t('ক্যামেরার অনুমতি দেওয়া হয়নি'));
-    }
-    const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    const a = res.canceled ? null : res.assets[0];
-    if (a) {
-      setPhoto({ uri: a.uri, mime: a.mimeType ?? 'image/jpeg' });
+    try {
+      // Square crop, small and compressed: an avatar never needs more than ~800px.
+      const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6, allowsEditing: true, aspect: [1, 1], base64: true };
+      if (camera) {
+        const perm = await ImagePicker.requestCameraPermissionsAsync();
+        if (!perm.granted) return setError(t('ক্যামেরার অনুমতি দেওয়া হয়নি'));
+      }
+      const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+      const a = res.canceled ? null : res.assets[0];
+      if (!a) return;
+      if (a.fileSize && a.fileSize > 5 * 1024 * 1024) return setError(t('ছবিটা ৫ MB-এর বেশি বড়। অন্য ছবি বেছে নিন।'));
+      // Edited picks are JPEG on both platforms; HEIC only slips through unedited.
+      const mime = a.mimeType && /png|webp/.test(a.mimeType) ? a.mimeType : 'image/jpeg';
+      setPhoto({ uri: a.uri, mime, base64: a.base64 ?? null });
       setShowAvatars(false);
+    } catch {
+      setError(t('ছবি খোলা যায়নি। আবার চেষ্টা করুন।'));
     }
   }
 
@@ -148,7 +155,7 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
         </View>
 
         <View style={{ alignItems: 'center', marginTop: -62 }}>
-          <Animated.View key={shown} entering={ZoomIn.springify().damping(14)}>
+          <Animated.View key={photo ? 'photo' : String(avatar)} entering={ZoomIn.duration(260)}>
             <Avatar id={shown} diameter={124} ring={colors.paper} />
           </Animated.View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center', paddingHorizontal: space.screenX }}>

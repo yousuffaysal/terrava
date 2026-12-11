@@ -95,7 +95,18 @@ export async function endSos(id: string, status: 'cancelled' | 'resolved') {
   return supabase.from('sos_events').update({ status, ended_at: new Date().toISOString() }).eq('id', id);
 }
 
-export const call999 = () => Linking.openURL('tel:999');
+/**
+ * Opens the phone dialer on 999. iOS shows its own "Call 999?" confirmation
+ * (apps can't skip it); Android opens the dialer with 999 filled in.
+ */
+export async function call999() {
+  try {
+    await Linking.openURL('tel:999');
+  } catch {
+    // Some iOS builds only accept telprompt:; Android may lack a dialer app (tablets).
+    await Linking.openURL(Platform.OS === 'ios' ? 'telprompt:999' : 'tel:999').catch(() => {});
+  }
+}
 
 export const mapsLink = (lat: number, lng: number) => `https://maps.google.com/?q=${lat.toFixed(5)},${lng.toFixed(5)}`;
 
