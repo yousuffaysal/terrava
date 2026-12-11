@@ -14,6 +14,8 @@ import {
 } from '@expo-google-fonts/inter';
 import { Sora_600SemiBold, Sora_700Bold, Sora_800ExtraBold } from '@expo-google-fonts/sora';
 
+import melons from '@/theme/brandFont';
+
 export const fontAssets = {
   AnekBangla_400Regular,
   AnekBangla_500Medium,
@@ -28,6 +30,7 @@ export const fontAssets = {
   Sora_600SemiBold,
   Sora_700Bold,
   Sora_800ExtraBold,
+  ...(melons ? { Melons: melons } : {}),
 };
 
 export type Weight = 400 | 500 | 600 | 700 | 800;
@@ -57,3 +60,6 @@ export function labelFont(weight: Weight): string {
  * display text falls back to Sora ExtraBold.
  */
 export const displayFont = 'Sora_800ExtraBold';
+
+/** The real Melons face where the licensed file is present (share card titles), else Sora ExtraBold. */
+export const brandFont = melons ? 'Melons' : 'Sora_800ExtraBold';

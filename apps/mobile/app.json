@@ -58,6 +58,15 @@
           "photosPermission": "TERRAVA lets you choose a profile photo or attach a photo to a condition report.",
           "cameraPermission": "TERRAVA lets you take a profile photo or a photo for a condition report."
         }
+      ],
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "TERRAVA needs your photos to add a picture to your trip card.",
+          "savePhotosPermission": "TERRAVA saves your trip card to your photos.",
+          "isAccessMediaLocationEnabled": false
+        }
       ]
     ],
     "scheme": "terrava",

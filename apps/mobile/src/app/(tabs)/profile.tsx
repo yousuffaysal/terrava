@@ -5,7 +5,7 @@
  * check-ins (place_visits), posts and trips; nothing is made up.
  */
 import { router, type Href } from 'expo-router';
-import { BookMarked, ChevronDown, Compass, Heart, Info, Languages, LogIn, LogOut, ShieldCheck, Siren, SlidersHorizontal, Sparkles, UsersRound, type LucideIcon } from 'lucide-react-native';
+import { BookMarked, ChevronDown, Compass, Heart, Info, Plus, Languages, LogIn, LogOut, ShieldCheck, Siren, SlidersHorizontal, Sparkles, UsersRound, type LucideIcon } from 'lucide-react-native';
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import Reanimated, { FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -43,6 +43,7 @@ import { Avatar, Button3D, Card, SectionHeader } from '@/components/ui';
 import { toBanglaDigits, useLangStore, useT } from '@/i18n';
 import { signOut, useSession } from '@/services/auth';
 import { photoOf, useDestinations, type Destination } from '@/services/destinations';
+import { cardFileUrl, useMyCards } from '@/services/shareCards';
 import { useMyLocation } from '@/services/location';
 import { badges, passportStats, useActivityCounts, useDistricts, useVisits, type Badge, type BadgeKey, type PassportStats } from '@/services/passport';
 import { THEMES, TRAVEL_STYLES, pickPhoto, useProfile, useSetPhoto, type Profile as ProfileRow, type ThemeKey } from '@/services/profile';
@@ -132,6 +133,8 @@ export default function Profile() {
         />
 
         <PassportCard stats={stats} theme={profile?.theme ?? 'lime'} onPress={() => setSheet('districts')} />
+
+        <MyShareCards lastSlug={stats.places[0]?.slug} />
 
         {/* Badges */}
         <View style={{ gap: 12 }}>
@@ -436,6 +439,62 @@ function RoundBtn({ onPress, label, children }: { onPress: () => void; label: st
     >
       {children}
     </Pressable>
+  );
+}
+
+/** Profile → the trip share cards this traveller made: a "new card" tile, then saved cards (tap to reopen). */
+function MyShareCards({ lastSlug }: { lastSlug?: string }) {
+  const { t, lang, n } = useT();
+  const cards = useMyCards();
+  const list = cards.data ?? [];
+  const tileW = 118;
+  const tileH = (tileW * 1350) / 1080;
+  return (
+    <View style={{ gap: 12 }}>
+      <SectionHeader
+        title={t('শেয়ার কার্ড')}
+        subtitle={list.length ? (lang === 'bn' ? `${n(list.length)}টি কার্ড` : `${list.length} cards`) : t('ট্রিপ শেষে বানান, বন্ধুদের পাঠান')}
+      />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 4 }} style={{ marginHorizontal: -4 }}>
+        <Pressable
+          onPress={() => router.push({ pathname: '/share-card', params: lastSlug ? { slug: lastSlug } : {} } as Href)}
+          accessibilityRole="button"
+          accessibilityLabel={t('নতুন শেয়ার কার্ড বানান')}
+          style={({ pressed }) => ({
+            width: tileW,
+            height: tileH,
+            marginLeft: 4,
+            borderRadius: 16,
+            backgroundColor: colors.teal,
+            borderBottomWidth: 5,
+            borderBottomColor: colors.deepGreen,
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 10,
+            padding: 10,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+          })}
+        >
+          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+            <Plus size={24} color={colors.ink} strokeWidth={2.8} />
+          </View>
+          <Txt size={14.5} weight={800} color={colors.white} align="center">
+            {t('নতুন কার্ড')}
+          </Txt>
+        </Pressable>
+        {list.map((c) => (
+          <Pressable
+            key={c.id}
+            onPress={() => router.push({ pathname: '/share-card', params: { id: c.id } } as Href)}
+            accessibilityRole="button"
+            accessibilityLabel={c.title}
+            style={({ pressed }) => ({ width: tileW, height: tileH, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.border, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+          >
+            {c.imagePath ? <Image source={{ uri: cardFileUrl(c.imagePath) }} style={{ width: tileW, height: tileH }} contentFit="cover" transition={200} /> : null}
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 

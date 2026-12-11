@@ -7,7 +7,7 @@
  *   node supabase/functions.mjs deploy ai-trip-plan  # deploy supabase/functions/<name>/
  *   node supabase/functions.mjs list                 # deployed functions and secret names
  *
- * Secrets pushed: GROQ_API_KEY (from .env.supabase) and TERRAVA_PUBLISHABLE_KEY
+ * Secrets pushed: GROQ_API_KEY, ORS_API_KEY (from .env.supabase) and TERRAVA_PUBLISHABLE_KEY
  * (the app's publishable key, which functions use to act as the calling user).
  * Values are never printed.
  */
@@ -47,6 +47,7 @@ const [cmd, name] = process.argv.slice(2);
 if (cmd === 'secrets') {
   const wanted = {
     GROQ_API_KEY: env.GROQ_API_KEY,
+    ORS_API_KEY: env.ORS_API_KEY,
     TERRAVA_PUBLISHABLE_KEY: env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
   };
   const secrets = Object.entries(wanted)

@@ -57,6 +57,8 @@ export function TileMap({
   overlay,
   renderPoint,
   layer,
+  mapStyle = STYLE,
+  attribution = true,
 }: {
   points: MapPoint[];
   height?: number;
@@ -71,6 +73,10 @@ export function TileMap({
   renderPoint?: (p: MapPoint, x: number, y: number) => ReactNode;
   /** Drawn between tiles and markers; gets a projector and pixels per metre at the centre. */
   layer?: (toXY: (lat: number, lng: number) => { x: number; y: number }, pxPerMetre: number) => ReactNode;
+  /** MapTiler style id (streets-v2, topo-v2, outdoor-v2…). */
+  mapStyle?: string;
+  /** Draw the built-in attribution; turn off only when the caller shows its own. */
+  attribution?: boolean;
 }) {
   const [w, setW] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setW(Math.round(e.nativeEvent.layout.width));
@@ -92,7 +98,7 @@ export function TileMap({
         tiles.push(
           <Image
             key={`${tx}-${ty}`}
-            source={{ uri: `https://api.maptiler.com/maps/${STYLE}/256/${z}/${wx}/${ty}@2x.png?key=${KEY}` }}
+            source={{ uri: `https://api.maptiler.com/maps/${mapStyle}/256/${z}/${wx}/${ty}@2x.png?key=${KEY}` }}
             style={{ position: 'absolute', left: tx * TILE - left, top: ty * TILE - top, width: TILE, height: TILE }}
             cachePolicy="disk"
             transition={200}
@@ -151,11 +157,13 @@ export function TileMap({
             </Pressable>
           );
         })}
-        <View style={{ position: 'absolute', right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.75)', paddingHorizontal: 6, paddingVertical: 1, borderTopLeftRadius: 8 }}>
-          <Txt font="label" size={9} color={colors.text2} style={{ lineHeight: 12 }}>
-            © MapTiler © OpenStreetMap
-          </Txt>
-        </View>
+        {attribution ? (
+          <View style={{ position: 'absolute', right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.75)', paddingHorizontal: 6, paddingVertical: 1, borderTopLeftRadius: 8 }}>
+            <Txt font="label" size={9} color={colors.text2} style={{ lineHeight: 12 }}>
+              © MapTiler © OpenStreetMap
+            </Txt>
+          </View>
+        ) : null}
       </>
     );
   }

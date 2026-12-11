@@ -1,7 +1,7 @@
 /** S06 Destination detail: hero, live condition with source + time, practical info, "Plan with AI". */
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Camera, ChevronLeft, ChevronRight, FileText, Mountain, Route, Share2, Soup, Sparkles } from 'lucide-react-native';
+import { Camera, ChevronLeft, ChevronRight, FileText, Mountain, Route, Share2, Soup, Sparkles, Ticket } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -161,7 +161,7 @@ export default function DestinationDetail() {
             ) : null}
           </View>
 
-          {d.id ? <CheckInButton destinationId={d.id} /> : null}
+          {d.id ? <CheckInButton destinationId={d.id} slug={d.slug} /> : null}
 
           {/* Condition card: always with source and freshness (Handoff §6) */}
           <Pressable
@@ -326,7 +326,7 @@ export default function DestinationDetail() {
 }
 
 /** "I've been here": adds the place (and its district) to the passport. Verified when made on site. */
-function CheckInButton({ destinationId }: { destinationId: string }) {
+function CheckInButton({ destinationId, slug }: { destinationId: string; slug: string }) {
   const { t } = useT();
   const session = useSession();
   const visits = useVisits();
@@ -375,6 +375,37 @@ function CheckInButton({ destinationId }: { destinationId: string }) {
         <Txt size={13} color={colors.text3}>
           {t('আবার চাপলে পাসপোর্ট থেকে সরে যাবে।')}
         </Txt>
+      ) : null}
+      {mine ? (
+        <Pressable
+          onPress={() => router.push({ pathname: '/share-card', params: { slug } })}
+          accessibilityRole="button"
+          style={({ pressed }) => ({
+            marginTop: 4,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            padding: 14,
+            borderRadius: 20,
+            backgroundColor: colors.teal,
+            borderBottomWidth: 5,
+            borderBottomColor: colors.deepGreen,
+            transform: [{ scale: pressed ? 0.98 : 1 }],
+          })}
+        >
+          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+            <Ticket size={22} color={colors.ink} strokeWidth={2.3} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt size={16} weight={800} color={colors.white}>
+              {t('ট্রিপের শেয়ার কার্ড বানান')}
+            </Txt>
+            <Txt size={13} color="#BFE3D9">
+              {t('ছবি, রুট আর ব্যাজসহ, বন্ধুদের পাঠানোর জন্য')}
+            </Txt>
+          </View>
+          <ChevronRight size={20} color={colors.lime} />
+        </Pressable>
       ) : null}
     </View>
   );
