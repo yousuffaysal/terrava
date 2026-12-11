@@ -752,9 +752,6 @@ function MadeBy() {
               </View>
             ))}
           </View>
-          <Txt size={13.5} weight={600} color="#9FD3C7" align="center">
-            {t('লাল-সবুজের তিন স্বপ্নবাজ')}
-          </Txt>
         </Reanimated.View>
       ) : null}
     </View>
