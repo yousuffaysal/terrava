@@ -5,9 +5,9 @@ import { BottomNav } from '@/components/BottomNav';
 import { usePrefs } from '@/store/prefs';
 
 export default function TabsLayout() {
-  // First launch: S01 splash → S02 onboarding → S03 preferences (Handoff workflow 1).
+  // First launch: S01 splash (root overlay) → S02 onboarding → S03 preferences (Handoff workflow 1).
   const onboarded = usePrefs((s) => s.onboarded);
-  if (!onboarded) return <Redirect href="/welcome" />;
+  if (!onboarded) return <Redirect href="/onboarding" />;
 
   return (
     <Tabs tabBar={(props) => <BottomNav {...props} />} screenOptions={{ headerShown: false }}>

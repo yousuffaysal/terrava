@@ -3,9 +3,11 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Animated, StyleSheet } from 'react-native';
 
 import { GroupSosWatcher } from '@/components/GroupSosWatcher';
+import { SplashIntro } from '@/components/SplashIntro';
 import { useLangStore } from '@/i18n';
 import { Sentry } from '@/lib/sentry';
 import { useAuthListener } from '@/services/auth';
@@ -42,7 +44,26 @@ function RootLayout() {
   }, [ready]);
 
   if (!ready) return null;
+  return <App />;
+}
 
+/** The S01 splash plays over the app on every start, then fades away. */
+function IntroOverlay() {
+  const [show, setShow] = useState(true);
+  const [fade] = useState(() => new Animated.Value(1));
+  const done = useCallback(() => {
+    Animated.timing(fade, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => setShow(false));
+  }, [fade]);
+  if (!show) return null;
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 100 }]}>
+      <StatusBar style="light" />
+      <SplashIntro onDone={done} />
+    </Animated.View>
+  );
+}
+
+function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="dark" />
@@ -68,6 +89,7 @@ function RootLayout() {
         <Stack.Screen name="j/[code]" />
       </Stack>
       <GroupSosWatcher />
+      <IntroOverlay />
     </QueryClientProvider>
   );
 }
