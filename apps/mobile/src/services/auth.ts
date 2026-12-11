@@ -45,8 +45,12 @@ export async function sendEmailSignIn(email: string) {
 }
 
 export async function verifyEmailCode(email: string, code: string) {
-  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' });
-  if (error) throw error;
+  const args = { email: email.trim().toLowerCase(), token: code.trim() };
+  const { error } = await supabase.auth.verifyOtp({ ...args, type: 'email' });
+  if (!error) return;
+  // A first-time address gets a sign-up confirmation code instead.
+  const second = await supabase.auth.verifyOtp({ ...args, type: 'signup' });
+  if (second.error) throw error;
 }
 
 export async function completeEmailLink(code: string) {

@@ -6,7 +6,7 @@
 import { router } from 'expo-router';
 import { ChevronLeft, Mail } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Txt } from '@/components/Txt';
@@ -26,7 +26,7 @@ export default function SignIn() {
   const [step, setStep] = useState<'email' | 'sent'>('email');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showCode, setShowCode] = useState(false);
+  const [showCode, setShowCode] = useState(true);
 
   async function openMail() {
     const gmail = Platform.OS === 'android' ? 'https://mail.google.com/mail/' : 'googlegmail://';
@@ -56,12 +56,13 @@ export default function SignIn() {
     }
   }
 
-  async function verify() {
-    if (!/^\d{6}$/.test(code.trim())) return setError('৬ অঙ্কের কোড লিখুন');
+  async function verify(value = code) {
+    if (!/^\d{6}$/.test(value.trim())) return setError('৬ অঙ্কের কোড লিখুন');
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      await verifyEmailCode(email, code);
+      await verifyEmailCode(email, value);
     } catch (e) {
       setError(authErrorMessage(e));
     } finally {
@@ -84,9 +85,10 @@ export default function SignIn() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.paper }}>
-      <View
-        style={{
-          flex: 1,
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          flexGrow: 1,
           paddingTop: insets.top + 16,
           paddingBottom: insets.bottom + 16,
           paddingHorizontal: space.screenX,
@@ -103,8 +105,8 @@ export default function SignIn() {
             {step === 'email'
               ? t('ট্রিপ, সেভ করা জায়গা আর গ্রুপ সব ডিভাইসে থাকবে। পাসওয়ার্ড লাগবে না।')
               : lang === 'bn'
-                ? `${email} ঠিকানায় একটি সাইন-ইন লিংক গেছে। এই ফোনেই ইমেলটি খুলে লিংকে চাপুন, অ্যাপ নিজেই খুলে সাইন ইন হয়ে যাবে।`
-                : `We sent a sign-in link to ${email}. Open the email on this phone and tap the link. The app opens and signs you in.`}
+                ? `${email} ঠিকানায় একটি ৬ অঙ্কের কোড আর সাইন-ইন লিংক গেছে। নিচে কোডটি লিখুন, অথবা এই ফোনে ইমেলের লিংকে চাপুন।`
+                : `We sent a 6-digit code and a sign-in link to ${email}. Enter the code below, or tap the link in the email on this phone.`}
           </Txt>
         </View>
 
@@ -146,15 +148,18 @@ export default function SignIn() {
               }}
             >
               <Txt size={14.5} color={colors.text2} style={{ flex: 1 }}>
-                {t('ইমেলের Sign in লিংকে চাপুন। কম্পিউটারে খুললে কাজ করবে না, এই ফোনেই খুলুন। ইমেল না পেলে স্প্যাম ফোল্ডার দেখুন।')}
+                {t('কোডটি ইমেলের বিষয় লাইনেও আছে। লিংক শুধু এই ফোনে কাজ করবে। ইমেল না পেলে স্প্যাম ফোল্ডার দেখুন।')}
               </Txt>
             </View>
             {showCode ? (
               <TextInput
                 value={code}
                 onChangeText={(v) => {
-                  setCode(v.replace(/\D/g, '').slice(0, 6));
+                  const next = v.replace(/\D/g, '').slice(0, 6);
+                  setCode(next);
                   setError(null);
+                  // The number pad has no Done key: the 6th digit verifies by itself.
+                  if (next.length === 6) verify(next);
                 }}
                 placeholder="123456"
                 placeholderTextColor={colors.text4}
@@ -182,11 +187,9 @@ export default function SignIn() {
           </Txt>
         ) : null}
 
-        <View style={{ flex: 1 }} />
-
         {step === 'email' || showCode ? (
           <Pressable
-            onPress={step === 'email' ? send : verify}
+            onPress={() => (step === 'email' ? send() : verify())}
             disabled={busy || !supabaseConfigured || (step === 'sent' && code.length < 6)}
             accessibilityRole="button"
             style={({ pressed }) => ({
@@ -208,11 +211,11 @@ export default function SignIn() {
             )}
           </Pressable>
         ) : null}
+
         {step === 'sent' ? (
           <Pressable
             onPress={() => {
               setStep('email');
-              setShowCode(false);
               setCode('');
             }}
             accessibilityRole="button"
@@ -223,7 +226,7 @@ export default function SignIn() {
             </Txt>
           </Pressable>
         ) : null}
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
