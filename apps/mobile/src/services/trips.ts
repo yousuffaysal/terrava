@@ -15,6 +15,7 @@ export type TripSummary = {
   end_date: string | null;
   party_size: number;
   plan_source: 'draft' | 'ai' | 'manual';
+  is_group?: boolean;
   destination: { slug: string } | null;
 };
 
@@ -36,7 +37,7 @@ export function useMyTrips() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('trips')
-        .select('id, title, start_date, end_date, party_size, plan_source, destination:destinations(slug)')
+        .select('id, title, start_date, end_date, party_size, plan_source, is_group, destination:destinations(slug)')
         .is('deleted_at', null)
         .order('start_date', { ascending: true, nullsFirst: false });
       if (error) throw error;

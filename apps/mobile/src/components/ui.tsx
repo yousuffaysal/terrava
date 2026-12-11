@@ -198,6 +198,9 @@ const avatars = {
   'av-4': require('../../assets/avatars/av-4.svg'),
   'av-5': require('../../assets/avatars/av-5.svg'),
   'av-6': require('../../assets/avatars/av-6.svg'),
+  'av-7': require('../../assets/avatars/av-7.svg'),
+  'av-8': require('../../assets/avatars/av-8.svg'),
+  'av-9': require('../../assets/avatars/av-9.svg'),
   'av-t': require('../../assets/avatars/av-t.svg'),
 };
 export type AvatarId = keyof typeof avatars;

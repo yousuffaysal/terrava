@@ -5,7 +5,7 @@
  * attribution MapTiler and OSM require. Static: no pan/zoom.
  */
 import { Image } from 'expo-image';
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 
 import { colors } from '@/theme/tokens';
@@ -55,6 +55,8 @@ export function TileMap({
   zoom: fixedZoom,
   onPointPress,
   overlay,
+  renderPoint,
+  layer,
 }: {
   points: MapPoint[];
   height?: number;
@@ -65,6 +67,10 @@ export function TileMap({
   onPointPress?: (key: string) => void;
   /** Extra absolutely-positioned content (legend, buttons). */
   overlay?: ReactNode;
+  /** Custom marker, positioned by the caller around (x, y) in map pixels. */
+  renderPoint?: (p: MapPoint, x: number, y: number) => ReactNode;
+  /** Drawn between tiles and markers; gets a projector and pixels per metre at the centre. */
+  layer?: (toXY: (lat: number, lng: number) => { x: number; y: number }, pxPerMetre: number) => ReactNode;
 }) {
   const [w, setW] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setW(Math.round(e.nativeEvent.layout.width));
@@ -94,14 +100,19 @@ export function TileMap({
         );
       }
     }
+    const toXY = (lat: number, lng: number) => {
+      const q = project(lat, lng, z);
+      return { x: q.x - left, y: q.y - top };
+    };
+    const pxPerMetre = (TILE * n) / (40075016.686 * Math.cos((center.lat * Math.PI) / 180));
     body = (
       <>
         {tiles}
+        {layer ? layer(toXY, pxPerMetre) : null}
         {points.map((p) => {
-          const q = project(p.lat, p.lng, z);
-          const x = q.x - left;
-          const y = q.y - top;
+          const { x, y } = toXY(p.lat, p.lng);
           if (x < -20 || x > w + 20 || y < 0 || y > height + 50) return null;
+          if (renderPoint) return <Fragment key={p.key}>{renderPoint(p, x, y)}</Fragment>;
           const tone = PIN[p.tone ?? 'ink'];
           return (
             <Pressable

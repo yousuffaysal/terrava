@@ -1,5 +1,5 @@
 // i18n-check: bilingual-inline (Bangla and English are written side by side here; not passed through t())
-import { toBanglaDigits, type Lang } from '@/i18n';
+import { formatNumber, toBanglaDigits, type Lang } from '@/i18n';
 
 export const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 export const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -32,4 +32,24 @@ export function formatTime(hhmm: string | undefined, lang: 'bn' | 'en') {
   if (lang === 'en') return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
   const part = h < 5 ? 'রাত' : h < 12 ? 'সকাল' : h < 16 ? 'দুপুর' : h < 18 ? 'বিকেল' : 'সন্ধ্যা';
   return `${part} ${toBanglaDigits(`${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`)}`;
+}
+
+/** "৮০০ মি" / "1.2 km", rounded the way people say it. */
+export const distLabel = (m: number, lang: Lang) =>
+  m >= 1000
+    ? lang === 'bn'
+      ? `${formatNumber(Math.round(m / 100) / 10, lang)} কিমি`
+      : `${Math.round(m / 100) / 10} km`
+    : lang === 'bn'
+      ? `${formatNumber(Math.round(m / 50) * 50, lang)} মি`
+      : `${Math.round(m / 50) * 50} m`;
+
+/** "বিকেল ৪:৩০" / "4:30 PM" from an ISO timestamp, in local time. */
+export function clock(iso: string, lang: Lang) {
+  const d = new Date(iso);
+  const h = d.getHours();
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  if (lang === 'en') return `${h % 12 || 12}:${mm} ${h < 12 ? 'AM' : 'PM'}`;
+  const part = h < 5 ? 'রাত' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
+  return `${part} ${toBanglaDigits(String(h % 12 || 12))}:${toBanglaDigits(mm)}`;
 }

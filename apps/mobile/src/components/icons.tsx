@@ -79,3 +79,22 @@ export const SendIcon = make(['M21 3L10 14M21 3l-7 18-4-7-7-4z']);
 export const CameraIcon = make(['M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z', circle(12, 13.5, 3.5)]);
 export const ClockIcon = make([circle(12, 12, 9), 'M12 7v5l3 2']);
 export const ImageIcon = make(['M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z', 'M3 16l5-5 4 4 3-3 6 6', circle(15.5, 8.5, 1.5)]);
+
+// Group-trip icons, path data copied from the design (S15–S20).
+export const FlagIcon = make(['M5 21V4M5 4h11l-2 4 2 4H5']);
+export const MapIcon = make(['M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z', 'M9 4v14M15 6v14']);
+export const WalletIcon = make(['M6 6h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3V9a3 3 0 013-3z', 'M3 10h18M16 15h2']);
+export const AlbumIcon = make(['M6 4h12a3 3 0 013 3v10a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3z', circle(9, 10, 2), 'M21 16l-5-5-9 9']);
+export const CopyIcon = make(['M11 8h6a3 3 0 013 3v6a3 3 0 01-3 3h-6a3 3 0 01-3-3v-6a3 3 0 013-3z', 'M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2']);
+export const ArchiveIcon = make(['M4.5 4h15A1.5 1.5 0 0121 5.5v2A1.5 1.5 0 0119.5 9h-15A1.5 1.5 0 013 7.5v-2A1.5 1.5 0 014.5 4z', 'M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4']);
+export const PinPushIcon = make(['M9 4h6l-1 5 3 3H7l3-3zM12 12v8']);
+export const PhoneIcon = make(['M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z']);
+export const ChatIcon = make(['M4 5h16v11H9l-5 4z']);
+export const MegaphoneIcon = make(['M3 10v4h3l8 5V5L6 10z', 'M17.5 8.5a5 5 0 010 7']);
+export const WarnIcon = make(['M12 3.5l9.5 17h-19z', 'M12 10v4.5M12 17.5h.01']);
+export const UsersIcon = make([circle(9, 8, 3.5), 'M2.5 20a6.5 6.5 0 0113 0', 'M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6']);
+export const ShareIcon = make([circle(18, 5, 2.5), circle(6, 12, 2.5), circle(18, 19, 2.5), 'M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4']);
+export const RollIcon = make(['M8 4h8v3H8z', 'M6 5.5H5a1 1 0 00-1 1V20a1 1 0 001 1h14a1 1 0 001-1V6.5a1 1 0 00-1-1h-1', 'M8.5 14l2.5 2.5 4.5-5']);
+export const SparkleIcon = make(['M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', 'M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z']);
+export const LocateIcon = make([circle(12, 12, 4), 'M12 2v3M12 19v3M2 12h3M19 12h3']);
+export const LogoutIcon = make(['M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3', 'M10 8l-4 4 4 4M6 12h10']);

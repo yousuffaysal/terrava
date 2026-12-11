@@ -3,7 +3,8 @@
  * live parts (chat, votes, locations, roll calls) refresh over Supabase Realtime.
  */
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import * as Location from 'expo-location';
+import { useEffect, useSyncExternalStore } from 'react';
 
 import type { AvatarId } from '@/components/ui';
 import type { Lang } from '@/i18n';
@@ -11,7 +12,7 @@ import { supabase } from '@/lib/supabase';
 
 import { useSession } from './auth';
 
-const AVATARS: AvatarId[] = ['av-1', 'av-2', 'av-3', 'av-4', 'av-5', 'av-6'];
+const AVATARS: AvatarId[] = ['av-1', 'av-2', 'av-3', 'av-4', 'av-5', 'av-6', 'av-7', 'av-8', 'av-9'];
 const avatarOf = (path: string | null | undefined, seed: string): AvatarId => {
   if (path && (AVATARS as string[]).includes(path)) return path as AvatarId;
   let h = 0;
@@ -53,13 +54,14 @@ export type Group = {
   startDate: string | null;
   endDate: string | null;
   inviteCode: string | null;
+  status: 'planning' | 'active' | 'completed' | 'cancelled';
   destination: { slug: string; name_bn: string; name_en: string; lat: number | null; lng: number | null } | null;
   members: Member[];
   myRole: Member['role'] | null;
 };
 
 const GROUP_SELECT =
-  'id, title, start_date, end_date, invite_code, destination:destinations(slug, name_bn, name_en), trip_members(user_id, role, membership_status, contact_phone, profile:profiles(display_name, avatar_path))';
+  'id, title, start_date, end_date, invite_code, status, destination:destinations(slug, name_bn, name_en), trip_members(user_id, role, membership_status, contact_phone, profile:profiles(display_name, avatar_path))';
 
 type GroupRow = {
   id: string;
@@ -67,6 +69,7 @@ type GroupRow = {
   start_date: string | null;
   end_date: string | null;
   invite_code: string | null;
+  status: Group['status'];
   destination: { slug: string; name_bn: string; name_en: string } | null;
   trip_members: {
     user_id: string;
@@ -95,6 +98,7 @@ function toGroup(r: GroupRow, me: string | undefined, coords?: Record<string, { 
     startDate: r.start_date,
     endDate: r.end_date,
     inviteCode: r.invite_code,
+    status: r.status,
     destination: r.destination ? { ...r.destination, lat: c?.lat ?? null, lng: c?.lng ?? null } : null,
     members,
     myRole: members.find((m) => m.userId === me)?.role ?? null,
@@ -209,6 +213,8 @@ export type Message = {
   photoUrls: string[];
   meetingPlace: string | null;
   meetingAt: string | null;
+  meetingLat: number | null;
+  meetingLng: number | null;
   pinned: boolean;
   createdAt: string;
   acks: string[];
@@ -223,7 +229,7 @@ export function useMessages(tripId: string | undefined) {
     queryFn: async (): Promise<Message[]> => {
       const { data, error } = await supabase
         .from('trip_messages')
-        .select('id, user_id, kind, body, photo_paths, meeting_place, meeting_at, pinned, created_at, acks:trip_message_acks(user_id)')
+        .select('id, user_id, kind, body, photo_paths, meeting_place, meeting_at, meeting_lat, meeting_lng, pinned, created_at, acks:trip_message_acks(user_id)')
         .eq('trip_id', tripId!)
         .order('created_at', { ascending: false })
         .limit(100);
@@ -239,6 +245,8 @@ export function useMessages(tripId: string | undefined) {
         photoUrls: (m.photo_paths as string[]).map((p) => url.get(p)).filter((u): u is string => !!u),
         meetingPlace: m.meeting_place,
         meetingAt: m.meeting_at,
+        meetingLat: m.meeting_lat,
+        meetingLng: m.meeting_lng,
         pinned: m.pinned,
         createdAt: m.created_at,
         acks: (m.acks as { user_id: string }[]).map((a) => a.user_id),
@@ -268,6 +276,8 @@ export function useSendMessage(tripId: string) {
       photos?: { uri: string; mime: string }[];
       meetingPlace?: string;
       meetingAt?: string;
+      meetingLat?: number;
+      meetingLng?: number;
     }) => {
       const photo_paths = m.photos?.length ? await Promise.all(m.photos.map((p) => uploadTripPhoto(tripId, p.uri, p.mime))) : [];
       const { error } = await supabase.from('trip_messages').insert({
@@ -278,6 +288,8 @@ export function useSendMessage(tripId: string) {
         photo_paths,
         meeting_place: m.meetingPlace ?? null,
         meeting_at: m.meetingAt ?? null,
+        meeting_lat: m.meetingLat ?? null,
+        meeting_lng: m.meetingLng ?? null,
       });
       if (error) throw error;
     },
@@ -417,7 +429,44 @@ export async function shareLocation(tripId: string, userId: string, lat: number,
     .upsert({ trip_id: tripId, user_id: userId, lat, lng, accuracy_m: accuracy ?? null, updated_at: new Date().toISOString() }, { onConflict: 'trip_id,user_id' });
 }
 
+// One foreground watcher per trip while the app is open (consent is per trip, per session).
+const watchers = new Map<string, Location.LocationSubscription>();
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+export function useIsSharing(tripId: string | undefined) {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => !!tripId && watchers.has(tripId),
+  );
+}
+
+/** Starts sharing; resolves to an error code if permission is refused or the trip window is closed. */
+export async function startSharing(tripId: string, userId: string): Promise<'ok' | 'denied' | 'window' | 'error'> {
+  if (watchers.has(tripId)) return 'ok';
+  const perm = await Location.requestForegroundPermissionsAsync();
+  if (perm.status !== 'granted') return 'denied';
+  try {
+    const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    const { error } = await shareLocation(tripId, userId, pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+    if (error) return error.code === '42501' || /row-level|window/i.test(error.message) ? 'window' : 'error';
+    const sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.Balanced, timeInterval: 30_000, distanceInterval: 40 }, (p) => {
+      void shareLocation(tripId, userId, p.coords.latitude, p.coords.longitude, p.coords.accuracy);
+    });
+    watchers.set(tripId, sub);
+    emit();
+    return 'ok';
+  } catch {
+    return 'error';
+  }
+}
+
 export async function stopSharing(tripId: string, userId: string) {
+  watchers.get(tripId)?.remove();
+  watchers.delete(tripId);
+  emit();
   return supabase.from('trip_member_locations').delete().match({ trip_id: tripId, user_id: userId });
 }
 
@@ -488,6 +537,31 @@ export function useMark(tripId: string) {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['rolls', tripId] }),
+  });
+}
+
+export function useCloseRoll(tripId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (rollId: string) => {
+      const { error } = await supabase.from('trip_roll_calls').update({ closed_at: new Date().toISOString() }).eq('id', rollId);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['rolls', tripId] }),
+  });
+}
+
+export function useArchiveGroup(tripId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (archived: boolean) => {
+      const { error } = await supabase.from('trips').update({ status: archived ? 'completed' : 'planning' }).eq('id', tripId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['group', tripId] });
+      qc.invalidateQueries({ queryKey: ['groups'] });
+    },
   });
 }
 
@@ -597,6 +671,60 @@ export function useAlbum(tripId: string | undefined) {
       if (!paths.length) return [];
       const { data: signed } = await supabase.storage.from('trips').createSignedUrls(paths, 3600);
       return (signed ?? []).map((s) => s.signedUrl).filter(Boolean) as string[];
+    },
+  });
+}
+
+// ── Group SOS (S18) ───────────────────────────────────────────
+
+export type GroupSos = { id: string; userId: string; tripId: string; lat: number | null; lng: number | null; createdAt: string };
+
+/** Active SOS events from other members of my groups (RLS limits rows to my trips). */
+export function useGroupSos() {
+  const session = useSession();
+  const qc = useQueryClient();
+  const uid = session?.user.id;
+  const q = useQuery({
+    queryKey: ['group-sos', uid],
+    enabled: !!uid,
+    refetchInterval: 120_000,
+    queryFn: async (): Promise<GroupSos[]> => {
+      const since = new Date(Date.now() - 6 * 3600_000).toISOString();
+      const { data, error } = await supabase
+        .from('sos_events')
+        .select('id, user_id, trip_id, lat, lng, created_at')
+        .eq('status', 'active')
+        .not('trip_id', 'is', null)
+        .neq('user_id', uid!)
+        .gte('created_at', since)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data.map((r) => ({ id: r.id, userId: r.user_id, tripId: r.trip_id!, lat: r.lat, lng: r.lng, createdAt: r.created_at }));
+    },
+  });
+  useEffect(() => {
+    if (!uid) return;
+    const ch = supabase
+      .channel(`group-sos:${uid}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sos_events' }, () => qc.invalidateQueries({ queryKey: ['group-sos', uid] }))
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(ch);
+    };
+  }, [uid, qc]);
+  return q;
+}
+
+export function useSosEvent(id: string | undefined) {
+  const session = useSession();
+  return useQuery({
+    queryKey: ['sos-event', id],
+    enabled: !!session && !!id,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('sos_events').select('id, user_id, trip_id, lat, lng, accuracy_m, status, created_at').eq('id', id!).maybeSingle();
+      if (error) throw error;
+      return data;
     },
   });
 }

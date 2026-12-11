@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
+import { GroupSosWatcher } from '@/components/GroupSosWatcher';
 import { useLangStore } from '@/i18n';
 import { Sentry } from '@/lib/sentry';
 import { useAuthListener } from '@/services/auth';
@@ -58,7 +59,15 @@ function RootLayout() {
         <Stack.Screen name="plan/new" />
         <Stack.Screen name="trip/[id]" />
         <Stack.Screen name="community" />
+        <Stack.Screen name="group/new" />
+        <Stack.Screen name="group/[id]/index" />
+        <Stack.Screen name="group/[id]/map" />
+        <Stack.Screen name="group/[id]/chat" />
+        <Stack.Screen name="group/[id]/tools" />
+        <Stack.Screen name="group/sos/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+        <Stack.Screen name="j/[code]" />
       </Stack>
+      <GroupSosWatcher />
     </QueryClientProvider>
   );
 }
