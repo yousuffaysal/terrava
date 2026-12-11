@@ -1,0 +1,40 @@
+# EAS Build/Update upload rules. When this file exists EAS uses it INSTEAD of
+# every .gitignore, so it repeats those rules with one difference: the licensed
+# Melons font (git-ignored because this repo is public) IS uploaded, so release
+# builds show the share card titles in the brand font.
+# Keep this in sync with .gitignore and apps/mobile/.gitignore.
+
+# --- from /.gitignore ---
+node_modules/
+.DS_Store
+*.log
+design/
+*.zip
+.env
+.env.*
+!.env.example
+.claude/
+.expo/
+# (apps/mobile/assets/fonts/Melons.otf intentionally NOT ignored here)
+
+# --- from apps/mobile/.gitignore ---
+apps/mobile/.expo/
+apps/mobile/dist/
+apps/mobile/web-build/
+apps/mobile/expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.pem
+.env*.local
+*.tsbuildinfo
+apps/mobile/ios/
+apps/mobile/android/
