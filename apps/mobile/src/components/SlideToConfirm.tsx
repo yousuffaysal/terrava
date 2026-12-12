@@ -8,7 +8,7 @@ import type { ComponentType } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, PanResponder, View, type LayoutChangeEvent } from 'react-native';
 
-import { colors } from '@/theme/tokens';
+import { colors, live, themed } from '@/theme/tokens';
 
 import { Txt } from './Txt';
 
@@ -18,14 +18,15 @@ const THRESHOLD = 0.8;
 
 export type SliderPalette = { track: string; fill: string; label: string; knob: string; icon: string; glow: string };
 
-export const SLIDER_ONBOARDING: SliderPalette = {
-  track: colors.ink,
-  fill: '#2E3226',
-  label: '#8E9197',
-  knob: colors.teal,
-  icon: colors.limeBright,
-  glow: 'rgba(205,232,74,0.35)',
-};
+/** Dark on the light page; at night the track turns lime so it still reads on the dark page. */
+export const SLIDER_ONBOARDING: SliderPalette = live(() => ({
+  track: themed(colors.ink, colors.lime),
+  fill: themed('#2E3226', '#B8CB2C'),
+  label: themed('#8E9197', '#3A4A12'),
+  knob: themed(colors.teal, colors.ink),
+  icon: themed(colors.limeBright, colors.lime),
+  glow: themed('rgba(205,232,74,0.35)', 'rgba(205,232,74,0.5)'),
+}));
 
 export const SLIDER_SOS: SliderPalette = {
   track: colors.darkRaised,
@@ -53,8 +54,10 @@ export function SlideToConfirm({ label, icon: Icon, onConfirm, palette = SLIDER_
     confirm.current = onConfirm;
   }, [onConfirm]);
 
+  // The ref is read only inside the gesture callbacks, never during render.
   const responder = useMemo(
     () =>
+      // eslint-disable-next-line react-hooks/refs
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 4,

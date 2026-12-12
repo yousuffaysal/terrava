@@ -21,8 +21,6 @@ import {
   CameraIcon,
   CheckIcon,
   ChevronRightIcon,
-  FlameIcon,
-  GlobeIcon,
   HillsIcon,
   HistoryIcon,
   ImageIcon,
@@ -39,14 +37,16 @@ import {
 import { Pad, TabScreen } from '@/components/Screen';
 import { TRAVEL_STYLE_ICON } from '@/components/travelStyle';
 import { Txt } from '@/components/Txt';
-import { Avatar, Button3D, Card, Framed, SectionHeader } from '@/components/ui';
+import { Avatar, Button3D, Card, Framed, SectionHeader, avatarSource } from '@/components/ui';
+import { PassportBook, PassportPreview, type PassportEntry, type PassportHolder } from '@/components/Passport';
+import { DISTRICTS } from '@/data/districts';
 import { toBanglaDigits, useLangStore, useT } from '@/i18n';
 import { signOut, useSession } from '@/services/auth';
 import { photoOf, useDestinations, type Destination } from '@/services/destinations';
 import { cardFileUrl, useMyCards } from '@/services/shareCards';
 import { useMyLocation } from '@/services/location';
 import { badges, passportStats, useActivityCounts, useDistricts, useVisits, type Badge, type BadgeKey, type PassportStats } from '@/services/passport';
-import { THEMES, TRAVEL_STYLES, pickPhoto, useProfile, useSetPhoto, type Profile as ProfileRow, type ThemeKey } from '@/services/profile';
+import { THEMES, TRAVEL_STYLES, pickPhoto, useProfile, useSetPhoto, type Profile as ProfileRow } from '@/services/profile';
 import { useSavedIds } from '@/services/saved';
 import { switchScheme, useTheme } from '@/store/theme';
 import { colors, radius, live, themed } from '@/theme/tokens';
@@ -79,11 +79,33 @@ export default function Profile() {
   const activity = useActivityCounts().data ?? { reports: 0, groupsLed: 0 };
   const [sheet, setSheet] = useState<null | 'districts' | 'badges'>(null);
   const [allSaved, setAllSaved] = useState(false);
+  const [book, setBook] = useState(false);
 
   const items = data?.items ?? [];
   const stats = passportStats(visits, items, districts);
   const list = badges(stats, activity, lang);
   const earned = list.filter((b) => b.earned).length;
+  const byId = new Map(items.filter((d) => d.id).map((d) => [d.id!, d]));
+  const entries: PassportEntry[] = visits.flatMap((v) => {
+    const d = byId.get(v.destinationId);
+    if (!d) return [];
+    const dist = d.districtSlug ? DISTRICTS[d.districtSlug] : null;
+    return [{ id: v.destinationId, name: d.name, district: dist ? { bn: dist.bn, en: dist.en } : null, date: v.visitedOn, verified: v.verified }];
+  });
+  const firstVerified = visits.filter((v) => v.verified).map((v) => v.visitedOn).sort()[0] ?? null;
+  const holder = (p: ProfileRow): PassportHolder => ({
+    id: p.id,
+    name: p.displayName,
+    latinName: /[A-Za-z]/.test(p.displayName) ? p.displayName : p.username,
+    photo: avatarSource(p.avatar),
+    home: p.homeArea ?? '',
+    issued: p.createdAt,
+    verified: !!firstVerified,
+    verifiedOn: firstVerified,
+    districts: stats.districts.size,
+    divisions: stats.divisions.size,
+    places: stats.places.length,
+  });
   const savedPlaces = items.filter((d) => d.id && saved.data?.has(d.id));
 
   const since = profile ? new Date(profile.createdAt).getFullYear() : null;
@@ -133,7 +155,17 @@ export default function Profile() {
           onShare={share}
         />
 
-        <PassportCard stats={stats} theme={profile?.theme ?? 'lime'} onPress={() => setSheet('districts')} />
+        {profile && (
+          <View style={{ gap: 10 }}>
+            <PassportPreview holder={holder(profile)} entries={entries} onOpen={() => setBook(true)} />
+            <Pressable onPress={() => setSheet('districts')} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start', paddingTop: 6 }}>
+              <Txt size={14.5} weight={700} color={colors.text2}>
+                {t('ট্যাপ করে পাসপোর্ট খুলুন · ৬৪ জেলার তালিকা →')}
+              </Txt>
+            </Pressable>
+            <PassportBook visible={book} onClose={() => setBook(false)} holder={holder(profile)} entries={entries} />
+          </View>
+        )}
 
         <MyShareCards lastSlug={stats.places[0]?.slug} />
 
@@ -496,62 +528,6 @@ function MyShareCards({ lastSlug }: { lastSlug?: string }) {
         ))}
       </ScrollView>
     </View>
-  );
-}
-
-function PassportCard({ stats, theme, onPress }: { stats: PassportStats; theme: ThemeKey; onPress: () => void }) {
-  const th = THEMES[theme];
-  const { t, n } = useT();
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t('ডিজিটাল ট্রাভেল পাসপোর্ট')}>
-      {({ pressed }) => (
-        <View style={{ paddingBottom: pressed ? 2 : 6, marginTop: pressed ? 4 : 0 }}>
-          <View style={{ position: 'absolute', left: 0, right: 0, top: 6, bottom: 0, borderRadius: 30, backgroundColor: '#000' }} />
-          <View style={{ backgroundColor: colors.ink, borderRadius: 30, overflow: 'hidden' }}>
-            <View style={{ backgroundColor: theme === 'ink' ? colors.lime : th.band, paddingVertical: 14, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Txt size={17} weight={700} color={theme === 'ink' ? colors.ink : th.on}>
-                {t('ডিজিটাল ট্রাভেল পাসপোর্ট')}
-              </Txt>
-              <GlobeIcon size={24} color={theme === 'ink' ? colors.ink : th.on} strokeWidth={2.1} />
-            </View>
-            <View style={{ paddingVertical: 18, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
-              <View style={{ flex: 1.3 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-                  <Txt size={48} weight={800} color={colors.white} style={{ lineHeight: 52 }}>
-                    {n(stats.districts.size)}
-                  </Txt>
-                  <Txt size={20} weight={600} color="#A3A6AC">
-                    {` / ${n(64)}`}
-                  </Txt>
-                </View>
-                <Txt size={15} color="#A3A6AC">
-                  {t('জেলা')}
-                </Txt>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Txt size={36} weight={800} color={colors.white} style={{ lineHeight: 40 }}>
-                  {n(stats.countries)}
-                </Txt>
-                <Txt size={15} color="#A3A6AC">
-                  {t('দেশ')}
-                </Txt>
-              </View>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Txt size={36} weight={800} color={colors.lime} style={{ lineHeight: 40 }}>
-                    {n(stats.streak)}
-                  </Txt>
-                  <FlameIcon size={24} color={colors.lime} strokeWidth={2.2} />
-                </View>
-                <Txt size={15} color="#A3A6AC">
-                  {t('মাস টানা')}
-                </Txt>
-              </View>
-            </View>
-          </View>
-        </View>
-      )}
-    </Pressable>
   );
 }
 

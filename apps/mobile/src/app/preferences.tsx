@@ -15,6 +15,9 @@ import { useT } from '@/i18n';
 import { COMPANIONS, INTERESTS, usePrefs } from '@/store/prefs';
 import { colors, themed } from '@/theme/tokens';
 
+/** Interest circles at night: the same hues, deep instead of pastel. */
+const DARK_TINTS: Record<keyof typeof INTEREST_TINTS, string> = { hills: '#2E3D1C', sea: '#123047', nature: '#123825', history: '#3D3014', tea: '#2E3D1C', food: '#42291A' };
+
 export default function Preferences() {
   const { t } = useT();
   const insets = useSafeAreaInsets();
@@ -79,10 +82,10 @@ export default function Preferences() {
                   transform: [{ translateY: pressed ? 2 : 0 }],
                 })}
               >
-                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: on ? colors.lime : INTEREST_TINTS[it.key], alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon size={24} color={colors.text} />
+                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: on ? colors.lime : themed(INTEREST_TINTS[it.key], DARK_TINTS[it.key]), alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon size={24} color={on ? colors.ink : colors.text} />
                 </View>
-                <Txt color={(on ? colors.ink : colors.text)} size={18} weight={700} numberOfLines={1} style={{ lineHeight: 22 }}>
+                <Txt color={colors.text} size={18} weight={700} numberOfLines={1} style={{ lineHeight: 22 }}>
                   {t(it.label)}
                 </Txt>
                 {on ? (
@@ -115,7 +118,7 @@ export default function Preferences() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     backgroundColor: on ? colors.surface : 'transparent',
-                    shadowColor: '#D3D0C6',
+                    shadowColor: themed('#D3D0C6', '#05100D'),
                     shadowOpacity: on ? 1 : 0,
                     shadowRadius: 0,
                     shadowOffset: { width: 0, height: 3 },
