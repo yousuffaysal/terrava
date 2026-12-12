@@ -123,7 +123,7 @@ export function Markdown({ text, size = 16.5 }: { text: string; size?: number })
                 borderRadius: 8,
                 borderWidth: 2,
                 borderColor: done ? colors.teal : colors.borderStrong,
-                backgroundColor: done ? colors.teal : colors.white,
+                backgroundColor: done ? colors.teal : colors.surface,
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginTop: 1,

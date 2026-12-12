@@ -8,7 +8,7 @@ import { useState, type ComponentType, type ReactNode } from 'react';
 import { Animated, Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useT } from '@/i18n';
-import { colors, radius, size } from '@/theme/tokens';
+import { colors, radius, size, live, themed } from '@/theme/tokens';
 
 import { Txt } from './Txt';
 
@@ -42,7 +42,7 @@ export function IconButton({
         width: diameter,
         height: diameter,
         borderRadius: diameter / 2,
-        backgroundColor: dark ? colors.darkRaised : colors.white,
+        backgroundColor: dark ? colors.darkRaised : colors.surface,
         alignItems: 'center',
         justifyContent: 'center',
         transform: [{ scale: pressed ? 0.94 : 1 }],
@@ -77,7 +77,7 @@ export function Card({
   style?: StyleProp<ViewStyle>;
   tone?: 'white' | 'warn' | 'dark';
 }) {
-  const bg = tone === 'warn' ? colors.warnTint : tone === 'dark' ? colors.dark : colors.white;
+  const bg = tone === 'warn' ? colors.warnTint : tone === 'dark' ? colors.dark : colors.surface;
   const border = tone === 'warn' ? '#F2DDB0' : tone === 'dark' ? colors.dark : colors.border;
   return (
     <View
@@ -101,12 +101,12 @@ export function Card({
 
 export type Status = 'ok' | 'warn' | 'alert' | 'info';
 
-const statusStyle: Record<Status, { bg: string; fg: string }> = {
+const statusStyle: Record<Status, { bg: string; fg: string }> = live(() => ({
   ok: { bg: colors.okTint, fg: colors.okText },
   warn: { bg: colors.warnTint, fg: colors.warnText },
-  alert: { bg: '#FBE1E2', fg: '#B4262B' },
-  info: { bg: colors.infoTint, fg: '#1F5F8B' },
-};
+  alert: { bg: themed('#FBE1E2', '#3A1C20'), fg: themed('#B4262B', '#FF9EA1') },
+  info: { bg: colors.infoTint, fg: themed('#1F5F8B', '#8CC8F0') },
+}));
 
 export function StatusPill({ status, label, meta }: { status: Status; label: string; meta?: string }) {
   const s = statusStyle[status];
@@ -184,12 +184,12 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
         justifyContent: 'center',
         paddingHorizontal: 16,
         borderRadius: radius.pill,
-        backgroundColor: active ? colors.ink : colors.white,
+        backgroundColor: active ? colors.ink : colors.surface,
         borderWidth: 2,
         borderColor: active ? colors.ink : colors.border,
       }}
     >
-      <Txt size={14} weight={600} color={active ? colors.lime : colors.ink}>
+      <Txt size={14} weight={600} color={active ? colors.lime : colors.text}>
         {label}
       </Txt>
     </Pressable>
@@ -257,13 +257,13 @@ export function AvatarStack({ ids, diameter = 40, ring = colors.white }: { ids: 
  * (box-shadow 0 6px 0). Pressing sinks the face 4px, like the design's
  * style-active rule.
  */
-export const BUTTON_TONES = {
+export const BUTTON_TONES = live(() => ({
   teal: { face: colors.teal, base: colors.deepGreen, text: colors.limeBright },
   ink: { face: colors.ink, base: '#000000', text: colors.white },
   lime: { face: colors.lime, base: colors.limeDark, text: colors.ink },
-  white: { face: colors.white, base: colors.borderStrong, text: colors.ink },
+  white: { face: colors.surface, base: colors.borderStrong, text: colors.text },
   red: { face: colors.red, base: '#A92F33', text: colors.white },
-} as const;
+} as const));
 
 /**
  * A surface standing on a darker "ledge" (the design's `box-shadow: 0 Npx 0`).

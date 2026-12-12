@@ -50,7 +50,7 @@ export function DestinationRow({
         alignItems: 'center',
         gap: 14,
         padding: 12,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderRadius: 24,
         borderWidth: 2,
         borderBottomWidth: 5,
@@ -114,7 +114,7 @@ export function DestinationRow({
           transform: [{ scale: pressed ? 0.9 : 1 }],
         })}
       >
-        {isSaved ? <BookmarkFilledIcon size={20} color={colors.teal} /> : <BookmarkIcon size={20} color={colors.ink} />}
+        {isSaved ? <BookmarkFilledIcon size={20} color={colors.teal} /> : <BookmarkIcon size={20} color={colors.text} />}
       </Pressable>
     </PressCard>
   );

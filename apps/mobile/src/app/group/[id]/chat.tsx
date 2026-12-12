@@ -22,7 +22,7 @@ import { supabase } from '@/lib/supabase';
 import { useSession } from '@/services/auth';
 import { isLeader, useAck, useGroup, useMark, useMessages, usePin, useRollCalls, useSendMessage, useStartRoll, type Message, type RollCall } from '@/services/groups';
 import { uiFont } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, themed } from '@/theme/tokens';
 
 type Item = { type: 'msg'; m: Message } | { type: 'safety'; r: RollCall };
 
@@ -105,9 +105,9 @@ export default function GroupChat() {
       const safe = r.marked.length;
       const mine = !!uid && r.marked.includes(uid);
       return (
-        <View style={{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
+        <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <IconDot icon={ShieldCheckIcon} bg="#DDF2E3" />
+            <IconDot icon={ShieldCheckIcon} bg={themed('#DDF2E3', '#11301F')} />
             <View style={{ flex: 1 }}>
               <Txt size={17} weight={700}>
                 {t('সেফটি চেক-ইন')}
@@ -117,7 +117,7 @@ export default function GroupChat() {
               </Txt>
             </View>
           </View>
-          <View style={{ height: 12, borderRadius: 99, backgroundColor: '#ECEAE3', overflow: 'hidden' }}>
+          <View style={{ height: 12, borderRadius: 99, backgroundColor: themed('#ECEAE3', '#1C352E'), overflow: 'hidden' }}>
             <View style={{ width: `${total ? (safe / total) * 100 : 0}%`, height: '100%', borderRadius: 99, backgroundColor: '#3DBE6E' }} />
           </View>
           <Button3D
@@ -144,14 +144,14 @@ export default function GroupChat() {
         <Pressable onLongPress={() => onLong(m)} style={{ backgroundColor: colors.lime, borderRadius: 22, borderBottomWidth: 5, borderBottomColor: colors.limeDark, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconDot icon={FlagIcon} bg={colors.ink} color={colors.lime} />
           <View style={{ flex: 1 }}>
-            <Txt size={14} weight={600}>
+            <Txt color={colors.ink} size={14} weight={600}>
               {`${who?.name.split(' ')[0] ?? ''} ${t('মিটিং পয়েন্ট ঘোষণা করেছেন')}`}
             </Txt>
-            <Txt size={17} weight={700}>
+            <Txt color={colors.ink} size={17} weight={700}>
               {[m.meetingPlace, m.meetingAt ? clock(m.meetingAt, lang) : null].filter(Boolean).join(' · ')}
             </Txt>
             {m.acks.length ? (
-              <Txt size={13.5} weight={600}>
+              <Txt color={colors.ink} size={13.5} weight={600}>
                 {lang === 'bn' ? `${formatNumber(m.acks.length, lang)} জন যাচ্ছেন` : `${m.acks.length} going`}
               </Txt>
             ) : null}
@@ -160,10 +160,10 @@ export default function GroupChat() {
             onPress={() => ack.mutate({ messageId: m.id, on: going })}
             accessibilityRole="button"
             accessibilityState={{ selected: going }}
-            style={({ pressed }) => ({ height: 40, paddingHorizontal: 14, borderRadius: 13, backgroundColor: going ? colors.white : colors.ink, flexDirection: 'row', alignItems: 'center', gap: 6, transform: [{ scale: pressed ? 0.94 : 1 }] })}
+            style={({ pressed }) => ({ height: 40, paddingHorizontal: 14, borderRadius: 13, backgroundColor: going ? colors.surface : colors.ink, flexDirection: 'row', alignItems: 'center', gap: 6, transform: [{ scale: pressed ? 0.94 : 1 }] })}
           >
-            {going ? <CheckIcon size={16} color={colors.ink} strokeWidth={2.6} /> : null}
-            <Txt size={15} weight={700} color={going ? colors.ink : colors.white}>
+            {going ? <CheckIcon size={16} color={(going ? colors.text : colors.ink)} strokeWidth={2.6} /> : null}
+            <Txt size={15} weight={700} color={going ? colors.text : colors.white}>
               {t('যাচ্ছি')}
             </Txt>
           </Pressable>
@@ -172,10 +172,10 @@ export default function GroupChat() {
     }
     if (m.kind === 'announcement') {
       return (
-        <Pressable onLongPress={() => onLong(m)} style={{ backgroundColor: '#FFF6E4', borderWidth: 2, borderBottomWidth: 5, borderColor: '#F0DDB5', borderRadius: 22, padding: 14, flexDirection: 'row', gap: 12 }}>
-          <IconDot icon={MegaphoneIcon} bg="#FFF1D6" />
+        <Pressable onLongPress={() => onLong(m)} style={{ backgroundColor: themed('#FFF6E4', '#2E2612'), borderWidth: 2, borderBottomWidth: 5, borderColor: themed('#F0DDB5', '#5A4520'), borderRadius: 22, padding: 14, flexDirection: 'row', gap: 12 }}>
+          <IconDot icon={MegaphoneIcon} bg={themed('#FFF1D6', '#33280F')} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Txt size={16.5} weight={700}>
+            <Txt color={colors.ink} size={16.5} weight={700}>
               {m.body}
             </Txt>
             <Txt size={13.5} color={colors.text2}>
@@ -189,7 +189,7 @@ export default function GroupChat() {
     const bubble = (
       <View
         style={{
-          backgroundColor: mine ? colors.ink : colors.white,
+          backgroundColor: mine ? colors.ink : colors.surface,
           borderWidth: mine ? 0 : 2,
           borderBottomWidth: mine ? 0 : 5,
           borderColor: colors.border,
@@ -210,7 +210,7 @@ export default function GroupChat() {
           </View>
         ) : null}
         {m.body ? (
-          <Txt size={16} color={mine ? colors.white : colors.ink} style={{ paddingHorizontal: photos.length ? 6 : 14, paddingTop: photos.length ? 0 : 10, paddingBottom: photos.length ? 4 : 10 }}>
+          <Txt size={16} color={mine ? colors.white : colors.text} style={{ paddingHorizontal: photos.length ? 6 : 14, paddingTop: photos.length ? 0 : 10, paddingBottom: photos.length ? 4 : 10 }}>
             {m.body}
           </Txt>
         ) : null}
@@ -252,8 +252,8 @@ export default function GroupChat() {
       </View>
 
       {pinned ? (
-        <View style={{ marginHorizontal: 20, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 14 }}>
-          <PinPushIcon size={20} color={colors.ink} />
+        <View style={{ marginHorizontal: 20, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 14 }}>
+          <PinPushIcon size={20} color={colors.text} />
           <Txt size={15} weight={600} numberOfLines={2} style={{ flex: 1 }}>
             {`${t('পিন করা')}: ${pinned.kind === 'meeting' ? pinned.meetingPlace : (pinned.body ?? t('ছবি'))}`}
           </Txt>
@@ -282,7 +282,7 @@ export default function GroupChat() {
         )}
 
         {menu ? (
-          <View style={{ marginHorizontal: 16, marginBottom: 8, backgroundColor: colors.white, borderRadius: 22, borderWidth: 2, borderColor: colors.border, padding: 8, gap: 4 }}>
+          <View style={{ marginHorizontal: 16, marginBottom: 8, backgroundColor: colors.surface, borderRadius: 22, borderWidth: 2, borderColor: colors.border, padding: 8, gap: 4 }}>
             {[
               { icon: ImageIcon, label: t('ছবি পাঠান'), on: sendPhotos, show: true },
               { icon: FlagIcon, label: t('মিটিং পয়েন্ট দিন'), on: () => (setMenu(false), setMeeting(true)), show: leader },
@@ -299,7 +299,7 @@ export default function GroupChat() {
               .filter((o) => o.show)
               .map((o) => (
                 <Pressable key={o.label} onPress={o.on} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14, backgroundColor: pressed ? colors.paper : 'transparent' })}>
-                  <o.icon size={22} color={colors.ink} />
+                  <o.icon size={22} color={colors.text} />
                   <Txt size={16} weight={600}>
                     {o.label}
                   </Txt>
@@ -308,9 +308,9 @@ export default function GroupChat() {
           </View>
         ) : null}
 
-        <View style={{ marginHorizontal: 16, marginBottom: insets.bottom + 12, height: 62, borderRadius: 22, backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10, paddingRight: 6 }}>
+        <View style={{ marginHorizontal: 16, marginBottom: insets.bottom + 12, height: 62, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.outline, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10, paddingRight: 6 }}>
           <Pressable onPress={() => setMenu(!menu)} accessibilityRole="button" accessibilityLabel={t('আরও')} hitSlop={6} style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: menu ? colors.paper : 'transparent' }}>
-            <PlusIcon size={24} color={colors.ink} strokeWidth={2.3} />
+            <PlusIcon size={24} color={colors.text} strokeWidth={2.3} />
           </Pressable>
           <TextInput
             value={text}
@@ -320,7 +320,7 @@ export default function GroupChat() {
             maxLength={2000}
             onSubmitEditing={sendText}
             returnKeyType="send"
-            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.ink }}
+            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.text }}
           />
           <Pressable
             onPress={sendText}

@@ -59,18 +59,17 @@ import { searchDestinations } from '@/services/search';
 import { firstName, useProfile } from '@/services/profile';
 import { usePrefs } from '@/store/prefs';
 import { uiFont } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, themed, live } from '@/theme/tokens';
 
-const CREAM = '#ECE7DA';
 
-const CATEGORIES = [
-  { key: 'hills', label: 'পাহাড়', tint: '#EAF5C3', icon: HillsIcon },
-  { key: 'sea', label: 'সমুদ্র', tint: '#DCEEFA', icon: SeaIcon },
-  { key: 'nature', label: 'প্রকৃতি', tint: '#DDF2E3', icon: NatureIcon },
-  { key: 'history', label: 'ইতিহাস', tint: '#F6E7CF', icon: HistoryIcon },
-  { key: 'tea', label: 'চা-বাগান', tint: '#EAF5C3', icon: TeaIcon },
-  { key: 'islands', label: 'দ্বীপ', tint: '#DCEEFA', icon: IslandIcon },
-] as const;
+const CATEGORIES = live(() => [
+  { key: 'hills', label: 'পাহাড়', tint: themed('#EAF5C3', '#25331A'), icon: HillsIcon },
+  { key: 'sea', label: 'সমুদ্র', tint: themed('#DCEEFA', '#10283A'), icon: SeaIcon },
+  { key: 'nature', label: 'প্রকৃতি', tint: themed('#DDF2E3', '#11301F'), icon: NatureIcon },
+  { key: 'history', label: 'ইতিহাস', tint: themed('#F6E7CF', '#33280F'), icon: HistoryIcon },
+  { key: 'tea', label: 'চা-বাগান', tint: themed('#EAF5C3', '#25331A'), icon: TeaIcon },
+  { key: 'islands', label: 'দ্বীপ', tint: themed('#DCEEFA', '#10283A'), icon: IslandIcon },
+] as const);
 
 /** Bangla locative month names: "ডিসেম্বরে সেরা". */
 const BN_MONTH_IN = ['জানুয়ারিতে', 'ফেব্রুয়ারিতে', 'মার্চে', 'এপ্রিলে', 'মে মাসে', 'জুনে', 'জুলাইয়ে', 'আগস্টে', 'সেপ্টেম্বরে', 'অক্টোবরে', 'নভেম্বরে', 'ডিসেম্বরে'];
@@ -141,7 +140,7 @@ export default function Home() {
         {session && profile ? (
           <Avatar id={profile.avatar} diameter={46} ring={colors.lime} />
         ) : (
-          <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
             <NavProfileIcon size={22} color={colors.text3} strokeWidth={2.1} />
           </View>
         )}
@@ -155,11 +154,11 @@ export default function Home() {
           {t('আপনার অবস্থান')}
         </Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <PinIcon size={18} color={locOff ? colors.red : colors.ink} strokeWidth={2.3} />
-          <Txt size={18} weight={700} numberOfLines={1} color={locOff ? colors.red : colors.ink} style={{ flexShrink: 1 }}>
+          <PinIcon size={18} color={locOff ? colors.red : colors.text} strokeWidth={2.3} />
+          <Txt size={18} weight={700} numberOfLines={1} color={locOff ? colors.red : colors.text} style={{ flexShrink: 1 }}>
             {place}
           </Txt>
-          <ChevronDownIcon size={18} color={colors.ink} strokeWidth={2.3} />
+          <ChevronDownIcon size={18} color={colors.text} strokeWidth={2.3} />
         </View>
       </Pressable>
       <Pressable
@@ -170,7 +169,7 @@ export default function Home() {
           width: 48,
           height: 48,
           borderRadius: 24,
-          backgroundColor: colors.white,
+          backgroundColor: colors.surface,
           borderWidth: 2,
           borderColor: colors.border,
           alignItems: 'center',
@@ -178,7 +177,7 @@ export default function Home() {
           transform: [{ scale: pressed ? 0.94 : 1 }],
         })}
       >
-        <BellIcon size={22} color={colors.ink} strokeWidth={2.1} />
+        <BellIcon size={22} color={colors.text} strokeWidth={2.1} />
         {alerts.length ? (
           <View
             style={{
@@ -199,7 +198,7 @@ export default function Home() {
   );
 
   return (
-    <TabScreen bg={CREAM} header={header} headerBg="rgba(236,231,218,0.97)" gap={34}>
+    <TabScreen bg={colors.cream} header={header} headerBg={themed('rgba(236,231,218,0.97)', 'rgba(13,30,26,0.97)')} gap={34}>
       {/* 01–02 Greeting + smart search over the hero */}
       <Pad gap={16} zIndex={5}>
         <View style={{ zIndex: 2, gap: 2 }}>
@@ -214,7 +213,7 @@ export default function Home() {
           style={{
             zIndex: 2,
             height: 62,
-            backgroundColor: colors.white,
+            backgroundColor: colors.surface,
             borderWidth: 2,
             borderColor: colors.border,
             borderBottomWidth: 5,
@@ -226,7 +225,7 @@ export default function Home() {
             paddingRight: 8,
           }}
         >
-          <SearchIcon size={22} color={colors.ink} strokeWidth={2.3} />
+          <SearchIcon size={22} color={colors.text} strokeWidth={2.3} />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -237,7 +236,7 @@ export default function Home() {
               explore(query.trim() ? { q: query.trim() } : undefined);
               setQuery('');
             }}
-            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.ink, paddingVertical: 0 }}
+            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.text, paddingVertical: 0 }}
             accessibilityLabel={t('খুঁজুন')}
           />
           <Pressable
@@ -297,10 +296,10 @@ export default function Home() {
         <Reveal style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <QuickTile icon={RouteIcon} tone="ink" title={t('AI প্ল্যানার')} sub={t('এক মিনিটে পুরো ট্রিপ')} onPress={() => router.push('/plan/new')} />
-            <QuickTile icon={NearIcon} tone="white" circle="#DCEEFA" title={t('কাছাকাছি')} sub={t('আশপাশের জায়গা')} onPress={() => explore({ sort: 'near' })} />
+            <QuickTile icon={NearIcon} tone="white" circle={colors.infoTint} title={t('কাছাকাছি')} sub={t('আশপাশের জায়গা')} onPress={() => explore({ sort: 'near' })} />
           </View>
           <View style={{ flexDirection: 'row', gap: 12 }}>
-            <QuickTile icon={ShieldCheckIcon} tone="white" circle="#DDF2E3" title={t('নিরাপত্তা')} sub={t('গন্তব্যের অবস্থা')} onPress={() => router.navigate('/safety')} />
+            <QuickTile icon={ShieldCheckIcon} tone="white" circle={colors.okTint} title={t('নিরাপত্তা')} sub={t('গন্তব্যের অবস্থা')} onPress={() => router.navigate('/safety')} />
             <QuickTile icon={SirenIcon} tone="red" title="SOS" sub={t('জরুরি সহায়তা')} onPress={() => router.push('/sos')} />
           </View>
         </Reveal>
@@ -318,7 +317,7 @@ export default function Home() {
             <SafetyAlertRow key={a.id} a={a} onPress={() => router.navigate('/safety')} />
           ))}
           {!alerts.length ? (
-            <View style={{ backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16 }}>
+            <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16 }}>
               <Txt size={17} weight={700}>
                 {alertsQ.isError ? t('আপডেট আনা যায়নি') : t('এখন কোনো সতর্কতা নেই')}
               </Txt>
@@ -432,7 +431,7 @@ function Suggestions({ items, query, onDone }: { items: Destination[]; query: st
         top: 64,
         left: -2,
         right: -2,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderRadius: 22,
         borderWidth: 2,
         borderBottomWidth: 5,

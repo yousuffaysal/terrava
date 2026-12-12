@@ -28,7 +28,7 @@ export function ModeSwitch({ mode, onChange, labels }: { mode: AuthMode; onChang
       style={{
         height: 58,
         borderRadius: 22,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderWidth: 2,
         borderBottomWidth: 5,
         borderColor: colors.border,

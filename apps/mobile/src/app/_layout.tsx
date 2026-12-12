@@ -9,13 +9,15 @@ import { Animated, StyleSheet } from 'react-native';
 import { GroupSosWatcher } from '@/components/GroupSosWatcher';
 import { queryClient } from '@/lib/queryClient';
 import { SplashIntro } from '@/components/SplashIntro';
+import { ThemeCurtain } from '@/components/ThemeCurtain';
 import { useLangStore } from '@/i18n';
 import { Sentry } from '@/lib/sentry';
 import { useAuthListener } from '@/services/auth';
 import { usePrefsSync } from '@/services/trips';
 import { usePrefs } from '@/store/prefs';
+import { useTheme } from '@/store/theme';
 import { fontAssets } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { applyScheme, colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -26,6 +28,7 @@ function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const [langReady, setLangReady] = useState(useLangStore.persist.hasHydrated());
   const [prefsReady, setPrefsReady] = useState(usePrefs.persist.hasHydrated());
+  const [themeReady, setThemeReady] = useState(useTheme.persist.hasHydrated());
 
   useEffect(() => {
     if (langReady) return;
@@ -37,7 +40,12 @@ function RootLayout() {
     return usePrefs.persist.onFinishHydration(() => setPrefsReady(true));
   }, [prefsReady]);
 
-  const ready = (fontsLoaded || !!fontError) && langReady && prefsReady;
+  useEffect(() => {
+    if (themeReady) return;
+    return useTheme.persist.onFinishHydration(() => setThemeReady(true));
+  }, [themeReady]);
+
+  const ready = (fontsLoaded || !!fontError) && langReady && prefsReady && themeReady;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -64,10 +72,14 @@ function IntroOverlay() {
 }
 
 function App() {
+  const scheme = useTheme((s) => s.scheme);
+  // Point the palette at the chosen scheme before anything below reads it. The navigator is keyed
+  // by scheme, so a switch rebuilds every screen with the new colours (ThemeCurtain covers it).
+  applyScheme(scheme);
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack key={scheme} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="sos" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="assistant" options={{ presentation: 'modal' }} />
@@ -91,6 +103,7 @@ function App() {
         <Stack.Screen name="j/[code]" />
       </Stack>
       <GroupSosWatcher />
+      <ThemeCurtain />
       <IntroOverlay />
     </QueryClientProvider>
   );

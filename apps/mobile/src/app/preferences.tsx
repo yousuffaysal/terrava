@@ -13,7 +13,7 @@ import { Txt } from '@/components/Txt';
 import { Button3D } from '@/components/ui';
 import { useT } from '@/i18n';
 import { COMPANIONS, INTERESTS, usePrefs } from '@/store/prefs';
-import { colors } from '@/theme/tokens';
+import { colors, themed } from '@/theme/tokens';
 
 export default function Preferences() {
   const { t } = useT();
@@ -33,11 +33,11 @@ export default function Preferences() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/onboarding'))}
           accessibilityRole="button"
           accessibilityLabel={t('ফিরে যান')}
-          style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }] })}
+          style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }] })}
         >
-          <BackIcon size={22} color={colors.ink} strokeWidth={2.2} />
+          <BackIcon size={22} color={colors.text} strokeWidth={2.2} />
         </Pressable>
-        <View style={{ flex: 1, height: 14, borderRadius: 99, backgroundColor: '#E1DFD7', overflow: 'hidden' }}>
+        <View style={{ flex: 1, height: 14, borderRadius: 99, backgroundColor: themed('#E1DFD7', '#1C352E'), overflow: 'hidden' }}>
           <View style={{ height: '100%', width: onboarded ? '100%' : '66%', borderRadius: 99, backgroundColor: colors.teal, overflow: 'hidden' }}>
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: 'rgba(0,0,0,0.1)' }} />
           </View>
@@ -72,7 +72,7 @@ export default function Preferences() {
                   borderRadius: 24,
                   padding: 16,
                   justifyContent: 'space-between',
-                  backgroundColor: on ? '#EEF7C9' : colors.white,
+                  backgroundColor: on ? themed('#EEF7C9', '#2A3A1C') : colors.surface,
                   borderWidth: 2,
                   borderBottomWidth: 5,
                   borderColor: on ? colors.limeDark : colors.border,
@@ -80,9 +80,9 @@ export default function Preferences() {
                 })}
               >
                 <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: on ? colors.lime : INTEREST_TINTS[it.key], alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon size={24} color={colors.ink} />
+                  <Icon size={24} color={colors.text} />
                 </View>
-                <Txt size={18} weight={700} numberOfLines={1} style={{ lineHeight: 22 }}>
+                <Txt color={(on ? colors.ink : colors.text)} size={18} weight={700} numberOfLines={1} style={{ lineHeight: 22 }}>
                   {t(it.label)}
                 </Txt>
                 {on ? (
@@ -99,7 +99,7 @@ export default function Preferences() {
           <Txt size={18} weight={700}>
             {t('সাধারণত কার সাথে যান?')}
           </Txt>
-          <View style={{ flexDirection: 'row', gap: 6, backgroundColor: '#E9E7E0', borderRadius: 20, padding: 5 }}>
+          <View style={{ flexDirection: 'row', gap: 6, backgroundColor: themed('#E9E7E0', '#1C352E'), borderRadius: 20, padding: 5 }}>
             {COMPANIONS.map((c) => {
               const on = companions === c.key;
               return (
@@ -114,7 +114,7 @@ export default function Preferences() {
                     borderRadius: 16,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: on ? colors.white : 'transparent',
+                    backgroundColor: on ? colors.surface : 'transparent',
                     shadowColor: '#D3D0C6',
                     shadowOpacity: on ? 1 : 0,
                     shadowRadius: 0,

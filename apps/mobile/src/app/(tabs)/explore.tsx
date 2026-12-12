@@ -22,18 +22,18 @@ import { distanceKm, isInSeason, useDestinations, type Destination } from '@/ser
 import { useMyLocation } from '@/services/location';
 import { searchDestinations } from '@/services/search';
 import { uiFont } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, themed, live } from '@/theme/tokens';
 
 type Mode = 'list' | 'map' | 'season';
 
-const CATEGORIES = [
-  { key: 'hills', label: 'পাহাড়', tint: '#EAF5C3', icon: HillsIcon },
-  { key: 'sea', label: 'সমুদ্র', tint: '#DCEEFA', icon: SeaIcon },
-  { key: 'nature', label: 'প্রকৃতি', tint: '#DDF2E3', icon: NatureIcon },
-  { key: 'history', label: 'ইতিহাস', tint: '#F6E7CF', icon: HistoryIcon },
-  { key: 'tea', label: 'চা-বাগান', tint: '#EAF5C3', icon: TeaIcon },
-  { key: 'islands', label: 'দ্বীপ', tint: '#DCEEFA', icon: IslandIcon },
-] as const;
+const CATEGORIES = live(() => [
+  { key: 'hills', label: 'পাহাড়', tint: themed('#EAF5C3', '#25331A'), icon: HillsIcon },
+  { key: 'sea', label: 'সমুদ্র', tint: themed('#DCEEFA', '#10283A'), icon: SeaIcon },
+  { key: 'nature', label: 'প্রকৃতি', tint: themed('#DDF2E3', '#11301F'), icon: NatureIcon },
+  { key: 'history', label: 'ইতিহাস', tint: themed('#F6E7CF', '#33280F'), icon: HistoryIcon },
+  { key: 'tea', label: 'চা-বাগান', tint: themed('#EAF5C3', '#25331A'), icon: TeaIcon },
+  { key: 'islands', label: 'দ্বীপ', tint: themed('#DCEEFA', '#10283A'), icon: IslandIcon },
+] as const);
 
 type Params = { q?: string; category?: string; sort?: string; season?: string; gems?: string; at?: string };
 
@@ -119,21 +119,21 @@ export default function Explore() {
             alignItems: 'center',
             gap: 10,
             paddingHorizontal: 16,
-            backgroundColor: colors.white,
+            backgroundColor: colors.surface,
             borderRadius: 20,
             borderWidth: 2,
             borderBottomWidth: 5,
-            borderColor: colors.ink,
+            borderColor: colors.outline,
           }}
         >
-          <SearchIcon size={22} color={colors.ink} strokeWidth={2.3} />
+          <SearchIcon size={22} color={colors.text} strokeWidth={2.3} />
           <TextInput
             value={query}
             onChangeText={onQuery}
             placeholder={t('জায়গা, জেলা, উপজেলা বা গ্রাম')}
             placeholderTextColor={colors.text3}
             returnKeyType="search"
-            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 600), color: colors.ink, paddingVertical: 0 }}
+            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 600), color: colors.text, paddingVertical: 0 }}
             accessibilityLabel={t('গন্তব্য খুঁজুন')}
           />
           {query ? (
@@ -171,7 +171,7 @@ export default function Explore() {
                 justifyContent: 'center',
               }}
             >
-              <Txt size={11} weight={700} style={{ lineHeight: 14 }}>
+              <Txt color={colors.ink} size={11} weight={700} style={{ lineHeight: 14 }}>
                 {n(active)}
               </Txt>
             </View>
@@ -259,7 +259,7 @@ export default function Explore() {
 
       <Pad gap={12}>
         {results.length === 0 && near.length ? null : results.length === 0 ? (
-          <View style={{ padding: 24, borderRadius: 24, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, alignItems: 'center', gap: 6 }}>
+          <View style={{ padding: 24, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, alignItems: 'center', gap: 6 }}>
             <Txt size={17} weight={700}>
               {t('কিছু পাওয়া যায়নি')}
             </Txt>
@@ -328,7 +328,7 @@ function Segment({ label, active, onPress }: { label: string; active: boolean; o
         paddingHorizontal: 14,
         justifyContent: 'center',
         borderRadius: 14,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderWidth: 2,
         borderColor: colors.border,
         transform: [{ scale: pressed ? 0.96 : 1 }],
@@ -353,7 +353,7 @@ function ActiveFilter({ label, onClear }: { label: string; onClear: () => void }
       <Txt size={15} weight={600}>
         {label}
       </Txt>
-      <CloseIcon size={16} color={colors.ink} strokeWidth={2.4} />
+      <CloseIcon size={16} color={colors.text} strokeWidth={2.4} />
     </Pressable>
   );
 }
@@ -393,7 +393,7 @@ function FilterSheet({
           gap: 18,
         }}
       >
-        <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#D3D0C6' }} />
+        <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: themed('#D3D0C6', '#2C4740') }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Txt size={23} weight={700}>
             {t('ফিল্টার')}
@@ -434,7 +434,7 @@ function FilterSheet({
                     width: 72,
                     height: 72,
                     borderRadius: 24,
-                    backgroundColor: on ? '#EEF7C9' : x.tint,
+                    backgroundColor: on ? themed('#EEF7C9', '#2A3A1C') : x.tint,
                     borderWidth: on ? 2 : 0,
                     borderColor: colors.limeDark,
                     borderBottomWidth: on ? 5 : 5,
@@ -443,7 +443,7 @@ function FilterSheet({
                     justifyContent: 'center',
                   }}
                 >
-                  <I size={30} color={colors.ink} strokeWidth={2} />
+                  <I size={30} color={colors.text} strokeWidth={2} />
                   {on ? (
                     <View
                       style={{
@@ -474,7 +474,7 @@ function FilterSheet({
           onPress={() => setG(!g)}
           accessibilityRole="switch"
           accessibilityState={{ checked: g }}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 20, borderWidth: 2, borderColor: colors.border, padding: 14 }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 20, borderWidth: 2, borderColor: colors.border, padding: 14 }}
         >
           <View style={{ flex: 1 }}>
             <Txt size={17} weight={700}>
@@ -484,8 +484,8 @@ function FilterSheet({
               {t('কম ভিড়, বেশি সৌন্দর্য')}
             </Txt>
           </View>
-          <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: g ? colors.teal : '#D3D0C6', alignItems: g ? 'flex-end' : 'flex-start' }}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: g ? colors.limeBright : colors.white }} />
+          <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: g ? colors.teal : themed('#D3D0C6', '#2C4740'), alignItems: g ? 'flex-end' : 'flex-start' }}>
+            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: g ? colors.limeBright : colors.surface }} />
           </View>
         </Pressable>
         <Button3D label={lang === 'bn' ? `${n(total)}টি জায়গা দেখুন` : `Show ${total} places`} onPress={() => onApply(c, g)} disabled={total === 0} />
@@ -499,7 +499,7 @@ function AreaCard({ area, near }: { area: Area; near: { d: Destination; km: numb
   const { t, lang, n } = useT();
   const pts = near.slice(0, 9);
   return (
-    <View style={{ backgroundColor: colors.white, borderRadius: 26, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 6, overflow: 'hidden' }}>
+    <View style={{ backgroundColor: colors.surface, borderRadius: 26, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 6, overflow: 'hidden' }}>
       <TileMap
         height={190}
         radius={0}
@@ -512,7 +512,7 @@ function AreaCard({ area, near }: { area: Area; near: { d: Destination; km: numb
       />
       <View style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' }}>
-          <PinIcon size={22} color={colors.ink} strokeWidth={2.3} />
+          <PinIcon size={22} color={colors.text} strokeWidth={2.3} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Txt size={18} weight={800} numberOfLines={1}>

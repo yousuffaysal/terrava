@@ -39,7 +39,7 @@ import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { formatKm, formatNumber, timeAgo, useT, type Lang } from '@/i18n';
 import { hazardKindLabel, useNearbyHazards, useSatellite, type HazardKind, type HazardLevel, type NearHazard } from '@/services/hazards';
 import { aqiBand, clock, dayLabel, skyLabel, useAirQuality, useLiveWeather, useMarine } from '@/services/weather';
-import { colors } from '@/theme/tokens';
+import { colors, live, themed } from '@/theme/tokens';
 
 import { Txt } from './Txt';
 
@@ -67,12 +67,12 @@ const HAZARD_ICON: Record<HazardKind, LucideIcon> = {
   other: TriangleAlert,
 };
 
-export const LEVEL_TONE: Record<HazardLevel | 'ok', { bg: string; fg: string; dot: string }> = {
+export const LEVEL_TONE: Record<HazardLevel | 'ok', { bg: string; fg: string; dot: string }> = live(() => ({
   ok: { bg: colors.okTint, fg: colors.okText, dot: '#2BA35A' },
-  info: { bg: colors.infoTint, fg: '#1F5F8B', dot: '#1F5F8B' },
+  info: { bg: colors.infoTint, fg: themed('#1F5F8B', '#8CC8F0'), dot: '#1F5F8B' },
   warn: { bg: colors.warnTint, fg: colors.warnText, dot: colors.warn },
-  alert: { bg: '#FBE1E2', fg: '#B4262B', dot: colors.red },
-};
+  alert: { bg: themed('#FBE1E2', '#3A1C20'), fg: themed('#B4262B', '#FF9EA1'), dot: colors.red },
+}));
 
 const hour = (iso: string, lang: Lang, i: number) => {
   if (i === 0) return L(lang, 'এখন', 'Now');
@@ -97,12 +97,12 @@ export function LiveConditions({ lat, lng, name }: { lat: number; lng: number; n
   return (
     <View style={{ gap: 12 }}>
       {/* Now */}
-      <View style={{ backgroundColor: colors.white, borderRadius: 22, padding: 16, gap: 14 }}>
+      <View style={{ backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 14 }}>
         {cur ? (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: cur.isDay ? colors.limeTint : '#E4E6F2', alignItems: 'center', justifyContent: 'center' }}>
-                <Glyph icon={skyIcon(cur.code, cur.isDay)} size={34} color={colors.ink} strokeWidth={2} />
+                <Glyph icon={skyIcon(cur.code, cur.isDay)} size={34} color={(cur.isDay ? colors.text : colors.ink)} strokeWidth={2} />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
@@ -160,9 +160,9 @@ export function LiveConditions({ lat, lng, name }: { lat: number; lng: number; n
                     <Txt size={12} weight={700} color={i === 0 ? colors.ink : colors.text2}>
                       {hour(h.time, lang, i)}
                     </Txt>
-                    <Glyph icon={skyIcon(h.code, h.isDay)} size={20} color={colors.ink} />
-                    <Txt size={14} weight={800}>{`${num(h.temp)}°`}</Txt>
-                    <Txt size={11} weight={600} color={h.rain != null && h.rain >= 40 ? '#1F5F8B' : colors.text4}>
+                    <Glyph icon={skyIcon(h.code, h.isDay)} size={20} color={(i === 0 ? colors.ink : colors.text)} />
+                    <Txt color={(i === 0 ? colors.ink : colors.text)} size={14} weight={800}>{`${num(h.temp)}°`}</Txt>
+                    <Txt size={11} weight={600} color={h.rain != null && h.rain >= 40 ? themed('#1F5F8B', '#8CC8F0') : colors.text4}>
                       {h.rain != null ? `${num(h.rain)}%` : ' '}
                     </Txt>
                   </View>
@@ -206,7 +206,7 @@ export function LiveConditions({ lat, lng, name }: { lat: number; lng: number; n
                       <Txt size={14.5} weight={600} style={{ width: 96 }} numberOfLines={1}>
                         {dayLabel(d.date, i, lang)}
                       </Txt>
-                      <Glyph icon={skyIcon(d.code)} size={20} color={colors.ink} />
+                      <Glyph icon={skyIcon(d.code)} size={20} color={colors.text} />
                       <Txt size={13} color={colors.text2} style={{ flex: 1 }} numberOfLines={1}>
                         {d.rain != null && d.rain >= 20 ? `${skyLabel(d.code, lang)} · ${num(d.rain)}%` : skyLabel(d.code, lang)}
                       </Txt>
@@ -298,7 +298,7 @@ function AqiChip({ aqi, lang }: { aqi: number; lang: Lang }) {
 }
 
 function Chip({ icon: Icon, text, level }: { icon: LucideIcon; text: string; level?: 'warn' | 'alert' }) {
-  const tone = level ? LEVEL_TONE[level] : { bg: colors.paper, fg: colors.ink };
+  const tone = level ? LEVEL_TONE[level] : { bg: colors.paper, fg: colors.text };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: tone.bg }}>
       <Icon size={15} color={tone.fg} />
@@ -327,9 +327,9 @@ export function HazardList({
   const { lang } = useT();
   const shown = items.slice(0, max);
   return (
-    <View style={{ backgroundColor: colors.white, borderRadius: 22, padding: 16, gap: 12 }}>
+    <View style={{ backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <TriangleAlert size={18} color={colors.ink} />
+        <TriangleAlert size={18} color={colors.text} />
         <Txt size={16} weight={700} style={{ flex: 1 }}>
           {L(lang, 'দুর্যোগ ও প্রাকৃতিক ঘটনা', 'Disasters & natural events')}
         </Txt>

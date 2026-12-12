@@ -22,7 +22,7 @@ import { usePhotoForSlug } from '@/services/destinations';
 import { useMyTrips } from '@/services/trips';
 import { dateRange } from '@/utils/dates';
 import { labelFont } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, themed } from '@/theme/tokens';
 
 type Seg = 'personal' | 'group';
 
@@ -36,7 +36,7 @@ function Segment({ value, onChange }: { value: Seg; onChange: (s: Seg) => void }
         onPress={() => onChange(k)}
         accessibilityRole="tab"
         accessibilityState={{ selected: on }}
-        style={{ flex: 1, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.white : 'transparent', borderBottomWidth: on ? 3 : 0, borderBottomColor: '#D3D0C6' }}
+        style={{ flex: 1, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.surface : 'transparent', borderBottomWidth: on ? 3 : 0, borderBottomColor: themed('#D3D0C6', '#2C4740') }}
       >
         <Txt size={17} weight={600}>
           {label}
@@ -45,7 +45,7 @@ function Segment({ value, onChange }: { value: Seg; onChange: (s: Seg) => void }
     );
   };
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, backgroundColor: '#E9E7E0', borderRadius: 20, padding: 5 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, backgroundColor: themed('#E9E7E0', '#1C352E'), borderRadius: 20, padding: 5 }}>
       {item('personal', t('ব্যক্তিগত'))}
       {item('group', t('গ্রুপ'))}
     </View>
@@ -55,7 +55,7 @@ function Segment({ value, onChange }: { value: Seg; onChange: (s: Seg) => void }
 function SignInCard({ text }: { text: string }) {
   const { t } = useT();
   return (
-    <View style={{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, padding: 18, gap: 12 }}>
+    <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, padding: 18, gap: 12 }}>
       <Txt size={19} weight={700}>
         {t('আপনার ট্রিপ এখানে থাকবে')}
       </Txt>
@@ -85,7 +85,7 @@ function JoinCard({ onJoined }: { onJoined: (id: string) => void }) {
   }
 
   return (
-    <View style={{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, padding: 16, gap: 10 }}>
+    <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, padding: 16, gap: 10 }}>
       <Txt size={17} weight={700}>
         {t('কোড দিয়ে গ্রুপে যোগ দিন')}
       </Txt>
@@ -98,7 +98,7 @@ function JoinCard({ onJoined }: { onJoined: (id: string) => void }) {
           autoCapitalize="characters"
           autoCorrect={false}
           onSubmitEditing={valid ? submit : undefined}
-          style={{ flex: 1, minWidth: 0, height: 52, borderRadius: 16, borderWidth: 2, borderColor: valid ? colors.ink : colors.border, paddingHorizontal: 14, fontSize: 19, letterSpacing: 2, fontFamily: labelFont(700), color: colors.ink, backgroundColor: colors.paper }}
+          style={{ flex: 1, minWidth: 0, height: 52, borderRadius: 16, borderWidth: 2, borderColor: valid ? colors.outline : colors.border, paddingHorizontal: 14, fontSize: 19, letterSpacing: 2, fontFamily: labelFont(700), color: colors.text, backgroundColor: colors.paper }}
         />
         <Button3D
           label={t('যোগ দিন')}
@@ -151,10 +151,10 @@ function GroupsPane() {
           <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
             <UsersIcon size={26} color={colors.lime} />
           </View>
-          <Txt size={23} weight={700}>
+          <Txt color={colors.ink} size={23} weight={700}>
             {t('দল নিয়ে বের হচ্ছেন?')}
           </Txt>
-          <Txt size={15.5}>{t('গ্রুপ বানান, লিংক শেয়ার করুন। ঘোষণা, ভোট, লাইভ ম্যাপ, হাজিরা আর খরচের হিসাব এক জায়গায়।')}</Txt>
+          <Txt color={colors.ink} size={15.5}>{t('গ্রুপ বানান, লিংক শেয়ার করুন। ঘোষণা, ভোট, লাইভ ম্যাপ, হাজিরা আর খরচের হিসাব এক জায়গায়।')}</Txt>
         </Raised>
         <Button3D label={t('গ্রুপ তৈরি করুন')} icon={UsersIcon} onPress={() => router.push('/group/new' as Href)} />
         <JoinCard onJoined={setPicked} />
@@ -173,9 +173,9 @@ function GroupsPane() {
                 onPress={() => setPicked(g.id)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
-                style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', backgroundColor: on ? colors.ink : colors.white, borderWidth: 2, borderColor: on ? colors.ink : colors.border, maxWidth: 220 }}
+                style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', backgroundColor: on ? colors.ink : colors.surface, borderWidth: 2, borderColor: on ? colors.ink : colors.border, maxWidth: 220 }}
               >
-                <Txt size={14.5} weight={700} color={on ? colors.lime : colors.ink} numberOfLines={1}>
+                <Txt size={14.5} weight={700} color={on ? colors.lime : colors.text} numberOfLines={1}>
                   {g.title}
                 </Txt>
               </Pressable>
@@ -211,7 +211,7 @@ function PersonalPane() {
   if (!list.length)
     return (
       <View style={{ gap: 12 }}>
-        <View style={{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, padding: 18, gap: 8 }}>
+        <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, padding: 18, gap: 8 }}>
           <Txt size={19} weight={700}>
             {t('এখনো কোনো ট্রিপ নেই')}
           </Txt>
@@ -237,7 +237,7 @@ function PersonalPane() {
                 alignItems: 'center',
                 gap: 14,
                 padding: 12,
-                backgroundColor: colors.white,
+                backgroundColor: colors.surface,
                 borderRadius: 24,
                 borderWidth: 2,
                 borderBottomWidth: 5,

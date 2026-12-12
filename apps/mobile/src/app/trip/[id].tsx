@@ -131,13 +131,13 @@ export default function TripPlan() {
                     borderRadius: 20,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: on ? colors.ink : colors.white,
+                    backgroundColor: on ? colors.ink : colors.surface,
                     borderWidth: 2,
                     borderBottomWidth: on ? 5 : 2,
                     borderColor: on ? '#000' : colors.border,
                   }}
                 >
-                  <Txt size={18} weight={800} color={on ? colors.white : colors.ink}>
+                  <Txt size={18} weight={800} color={on ? colors.white : colors.text}>
                     {(() => {
                       // Day number counts from the trip's start date, so a plan with a gap still labels days correctly.
                       const no = trip.start_date ? Math.round((Date.parse(d.date) - Date.parse(trip.start_date)) / 86_400_000) + 1 : k + 1;
@@ -164,14 +164,14 @@ export default function TripPlan() {
                         width: 56,
                         height: 56,
                         borderRadius: 28,
-                        backgroundColor: first ? colors.lime : colors.white,
+                        backgroundColor: first ? colors.lime : colors.surface,
                         borderWidth: first ? 0 : 2,
                         borderColor: colors.border,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <Icon size={22} color={colors.ink} />
+                      <Icon size={22} color={(first ? colors.ink : colors.text)} />
                     </View>
                     {!lastItem ? <View style={{ flex: 1, width: 2, backgroundColor: colors.border, marginVertical: 4 }} /> : null}
                   </View>
@@ -200,7 +200,7 @@ export default function TripPlan() {
 
         <View style={{ flexDirection: 'row', gap: 12 }}>
           {trip.budget_bdt ? (
-            <View style={{ flex: 1, backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, padding: 16, gap: 4 }}>
+            <View style={{ flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, padding: 16, gap: 4 }}>
               <Wallet size={18} color={colors.text3} />
               <Txt size={14} color={colors.text3}>
                 {t('বাজেট')}
@@ -217,7 +217,7 @@ export default function TripPlan() {
             onPress={() => setShowPacking((v) => !v)}
             accessibilityRole="button"
             accessibilityState={{ expanded: showPacking }}
-            style={{ flex: 1, backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, padding: 16, gap: 8 }}
+            style={{ flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, padding: 16, gap: 8 }}
           >
             <Txt size={14} color={colors.text3}>
               {t('প্যাকিং')}
@@ -232,7 +232,7 @@ export default function TripPlan() {
         </View>
 
         {showPacking ? (
-          <View style={{ backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, paddingVertical: 6 }}>
+          <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, paddingVertical: 6 }}>
             {trip.packing.map((p) => (
               <Pressable
                 key={p.id}
@@ -248,14 +248,14 @@ export default function TripPlan() {
                     borderRadius: 8,
                     borderWidth: 2,
                     borderColor: p.packed ? colors.teal : colors.borderStrong,
-                    backgroundColor: p.packed ? colors.teal : colors.white,
+                    backgroundColor: p.packed ? colors.teal : colors.surface,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
                   {p.packed ? <Check size={16} color={colors.white} strokeWidth={3} /> : null}
                 </View>
-                <Txt size={16} color={p.packed ? colors.text3 : colors.ink} style={{ textDecorationLine: p.packed ? 'line-through' : 'none', flex: 1 }}>
+                <Txt size={16} color={p.packed ? colors.text3 : colors.text} style={{ textDecorationLine: p.packed ? 'line-through' : 'none', flex: 1 }}>
                   {p.label}
                 </Txt>
               </Pressable>

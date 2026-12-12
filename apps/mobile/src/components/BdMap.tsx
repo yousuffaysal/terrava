@@ -8,7 +8,7 @@ import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import map from '@/data/bd-map.json';
-import { colors, radius } from '@/theme/tokens';
+import { colors, radius, themed } from '@/theme/tokens';
 
 import { Txt } from './Txt';
 
@@ -40,7 +40,7 @@ export function BdMap({ pins, height = 300, onPinPress }: { pins: Pin[]; height?
       {width > 0 ? (
         <>
           <Svg width={width} height={height} viewBox={`${-ox / scale} ${-oy / scale} ${width / scale} ${height / scale}`}>
-            <Path d={map.outline} fill="#F5F4EF" stroke="#B9C4AC" strokeWidth={3} />
+            <Path d={map.outline} fill={themed('#F5F4EF', '#081613')} stroke="#B9C4AC" strokeWidth={3} />
             <Path d={map.rivers} fill="none" stroke="#A9CFE0" strokeWidth={2} />
           </Svg>
           {pins.map((p, i) => {

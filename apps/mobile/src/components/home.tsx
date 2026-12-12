@@ -15,7 +15,7 @@ import { photoOf, type Destination } from '@/services/destinations';
 import { holidayHeadline, weekday, type CommunityPost, type HolidayPlan, type SafetyAlert } from '@/services/feed';
 import { useProfile } from '@/services/profile';
 import { useMyTrips, useTrip } from '@/services/trips';
-import { colors, space } from '@/theme/tokens';
+import { colors, space, live, themed } from '@/theme/tokens';
 import { BN_MONTHS, EN_MONTHS, dateRange, daysUntil } from '@/utils/dates';
 
 import { ArrowRightIcon, CheckCircleIcon, ChevronRightIcon, ClockIcon, DropIcon, FogIcon, HillsIcon, PlusIcon, ThumbIcon } from './icons';
@@ -25,7 +25,6 @@ import { Avatar, AvatarStack, Raised, type AvatarRef } from './ui';
 
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
-const CREAM = '#ECE7DA';
 const open = (slug: string) => router.push({ pathname: '/destination/[slug]', params: { slug } });
 
 // ── Shared ────────────────────────────────────────────────────
@@ -63,7 +62,7 @@ export function Carousel({ children, gap = 14, snap }: { children: ReactNode; ga
 
 export function Photo({ source, radius = 0, style }: { source?: ImageSource; radius?: number; style?: object }) {
   return (
-    <View style={[{ overflow: 'hidden', borderRadius: radius, backgroundColor: '#DAD8D0' }, style]}>
+    <View style={[{ overflow: 'hidden', borderRadius: radius, backgroundColor: themed('#DAD8D0', '#24423A') }, style]}>
       {source ? (
         <Image source={source} style={{ flex: 1 }} contentFit="cover" transition={250} />
       ) : (
@@ -160,12 +159,12 @@ export function HomeHero({ height = 390 }: { height?: number }) {
       <Svg style={{ position: 'absolute', top: 0, left: 0, zIndex: 3 }} width="100%" height={height}>
         <Defs>
           <LinearGradient id="heroTop" x1="0.47" y1="0.13" x2="0.53" y2="0.36">
-            <Stop offset="0" stopColor={CREAM} stopOpacity={1} />
-            <Stop offset="1" stopColor={CREAM} stopOpacity={0} />
+            <Stop offset="0" stopColor={colors.cream} stopOpacity={1} />
+            <Stop offset="1" stopColor={colors.cream} stopOpacity={0} />
           </LinearGradient>
           <LinearGradient id="heroBottom" x1="0.49" y1="0.72" x2="0.51" y2="0.9">
-            <Stop offset="0" stopColor={CREAM} stopOpacity={0} />
-            <Stop offset="1" stopColor={CREAM} stopOpacity={1} />
+            <Stop offset="0" stopColor={colors.cream} stopOpacity={0} />
+            <Stop offset="1" stopColor={colors.cream} stopOpacity={1} />
           </LinearGradient>
         </Defs>
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroTop)" />
@@ -192,7 +191,7 @@ export function CategoryTile({ icon: I, label, tint, onPress }: { icon: Icon; la
           justifyContent: 'center',
         }}
       >
-        <I size={30} color={colors.ink} strokeWidth={2} />
+        <I size={30} color={colors.text} strokeWidth={2} />
       </View>
       <Txt size={15} weight={600} align="center" numberOfLines={1}>
         {label}
@@ -209,7 +208,7 @@ export function ForYouCard({ d, meta }: { d: Destination; meta: string }) {
     <PressCard
       onPress={() => open(d.slug)}
       label={d.name[lang]}
-      style={{ width: 292, height: 372, borderRadius: 30, overflow: 'hidden', backgroundColor: '#DAD8D0' }}
+      style={{ width: 292, height: 372, borderRadius: 30, overflow: 'hidden', backgroundColor: themed('#DAD8D0', '#24423A') }}
     >
       <Photo source={photoOf(d)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
       <Shade height={190} />
@@ -233,11 +232,11 @@ export function ForYouCard({ d, meta }: { d: Destination; meta: string }) {
 
 // ── 05 Quick actions ──────────────────────────────────────────
 
-const QUICK = {
+const QUICK = live(() => ({
   ink: { face: colors.ink, base: '#000000', circle: colors.lime, icon: colors.ink, title: colors.white, sub: colors.text5 },
-  white: { face: colors.white, base: '#E0DDD4', circle: colors.infoTint, icon: colors.ink, title: colors.ink, sub: colors.text2 },
+  white: { face: colors.surface, base: themed('#E0DDD4', '#24423A'), circle: colors.infoTint, icon: colors.text, title: colors.text, sub: colors.text2 },
   red: { face: colors.red, base: '#A92F33', circle: colors.white, icon: colors.red, title: colors.white, sub: '#FFE1DA' },
-} as const;
+} as const));
 
 export function QuickTile({
   icon: I,
@@ -289,9 +288,9 @@ export function GroupTripCard({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       label={t('গ্রুপ ট্রিপ তৈরি করুন')}
       style={{
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderWidth: 2,
-        borderColor: colors.ink,
+        borderColor: colors.outline,
         borderBottomWidth: 6,
         borderRadius: 28,
         padding: 16,
@@ -331,25 +330,25 @@ export function SafetyAlertCard({ a, onPress }: { a: SafetyAlert; onPress?: () =
     <PressCard
       onPress={onPress}
       label={a.title[lang]}
-      style={{ backgroundColor: '#FFF1D6', borderWidth: 2, borderColor: '#F3D9A4', borderBottomWidth: 5, borderRadius: 24, padding: 18, gap: 12 }}
+      style={{ backgroundColor: themed('#FFF1D6', '#33280F'), borderWidth: 2, borderColor: themed('#F3D9A4', '#5A4520'), borderBottomWidth: 5, borderRadius: 24, padding: 18, gap: 12 }}
     >
       <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
         <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFB020', alignItems: 'center', justifyContent: 'center' }}>
           <I size={24} color={colors.ink} strokeWidth={2.2} />
         </View>
         <View style={{ flex: 1, gap: 4 }}>
-          <Txt size={19} weight={700} color="#3D2600">
+          <Txt size={19} weight={700} color={themed('#3D2600', '#F2C063')}>
             {a.title[lang]}
           </Txt>
           {a.body ? (
-            <Txt size={15.5} color="#5A3A00">
+            <Txt size={15.5} color={themed('#5A3A00', '#F2C063')}>
               {a.body[lang]}
             </Txt>
           ) : null}
         </View>
       </View>
       {/* Handoff §6: every safety item shows its source and age. */}
-      <Txt size={14} color="#7A5200" style={{ paddingLeft: 62 }}>
+      <Txt size={14} color={themed('#7A5200', '#F2C063')} style={{ paddingLeft: 62 }}>
         {`${a.source} · ${timeAgo(a.startsAt, lang)}`}
       </Txt>
     </PressCard>
@@ -365,7 +364,7 @@ export function SafetyAlertRow({ a, onPress }: { a: SafetyAlert; onPress?: () =>
       onPress={onPress}
       label={a.title[lang]}
       style={{
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderWidth: 2,
         borderColor: colors.border,
         borderBottomWidth: 5,
@@ -377,8 +376,8 @@ export function SafetyAlertRow({ a, onPress }: { a: SafetyAlert; onPress?: () =>
         alignItems: 'center',
       }}
     >
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: red ? '#FFE1DA' : colors.infoTint, alignItems: 'center', justifyContent: 'center' }}>
-        <I size={22} color={red ? colors.red : colors.ink} strokeWidth={2.2} />
+      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: red ? themed('#FFE1DA', '#3A1C20') : colors.infoTint, alignItems: 'center', justifyContent: 'center' }}>
+        <I size={22} color={red ? colors.red : colors.text} strokeWidth={2.2} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Txt size={17} weight={700} numberOfLines={2}>
@@ -388,7 +387,7 @@ export function SafetyAlertRow({ a, onPress }: { a: SafetyAlert; onPress?: () =>
           {a.body?.[lang] ?? `${a.source} · ${timeAgo(a.startsAt, lang)}`}
         </Txt>
       </View>
-      <ChevronRightIcon size={20} color={colors.ink} strokeWidth={2.3} />
+      <ChevronRightIcon size={20} color={colors.text} strokeWidth={2.3} />
     </PressCard>
   );
 }
@@ -418,7 +417,7 @@ export function GemFeature({ d }: { d: Destination }) {
     <PressCard
       onPress={() => open(d.slug)}
       label={d.name[lang]}
-      style={{ height: 220, borderRadius: 30, overflow: 'hidden', backgroundColor: '#DAD8D0' }}
+      style={{ height: 220, borderRadius: 30, overflow: 'hidden', backgroundColor: themed('#DAD8D0', '#24423A') }}
     >
       <Photo source={photoOf(d)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
       <Shade height={130} to={0.85} at={1} />
@@ -464,7 +463,7 @@ export function NearbyRow({ d, km }: { d: Destination; km: number }) {
         alignItems: 'center',
         gap: 14,
         padding: 12,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderWidth: 2,
         borderColor: colors.border,
         borderBottomWidth: 5,
@@ -586,7 +585,7 @@ export function CommunityCard({
   const StatusIcon = verified ? CheckCircleIcon : ClockIcon;
   const where = post.destination ? `${post.destination.name[lang]} · ` : '';
   return (
-    <View style={{ backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16, gap: 12 }}>
+    <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Avatar id={post.author.avatar} diameter={44} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -644,8 +643,8 @@ export function CommunityCard({
             transform: [{ scale: pressed ? 0.97 : 1 }],
           })}
         >
-          <CheckCircleIcon size={18} color={confirmed ? colors.teal : colors.ink} strokeWidth={2.2} />
-          <Txt size={15.5} weight={600} color={confirmed ? colors.teal : colors.ink}>
+          <CheckCircleIcon size={18} color={confirmed ? colors.teal : colors.text} strokeWidth={2.2} />
+          <Txt size={15.5} weight={600} color={confirmed ? colors.teal : colors.text}>
             {t(confirmed ? 'আপনি নিশ্চিত করেছেন' : 'আমিও দেখেছি, ঠিক আছে')}
           </Txt>
         </Pressable>
@@ -661,7 +660,7 @@ export function CommunityEmpty({ onPress }: { onPress: () => void }) {
     <PressCard
       onPress={onPress}
       label={t('এখানকার পরিস্থিতি জানান')}
-      style={{ backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16, gap: 6 }}
+      style={{ backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 16, gap: 6 }}
     >
       <Txt size={17} weight={700}>
         {t('এখানকার পরিস্থিতি জানান')}
@@ -675,14 +674,14 @@ export function CommunityEmpty({ onPress }: { onPress: () => void }) {
 
 // ── 12 Your next trip ─────────────────────────────────────────
 
-const FRAME = {
+const FRAME = () => ({
   borderRadius: 30,
   overflow: 'hidden' as const,
   borderWidth: 2,
-  borderColor: colors.ink,
+  borderColor: colors.outline,
   borderBottomWidth: 6,
-  backgroundColor: colors.white,
-};
+  backgroundColor: colors.surface,
+});
 
 export function NextTripCard() {
   const { t, n, lang } = useT();
@@ -694,18 +693,18 @@ export function NextTripCard() {
 
   if (!session || !next) {
     return (
-      <PressCard onPress={() => router.push(session ? '/plan/new' : '/sign-in')} label={t('নতুন ট্রিপ')} style={FRAME}>
+      <PressCard onPress={() => router.push(session ? '/plan/new' : '/sign-in')} label={t('নতুন ট্রিপ')} style={FRAME()}>
         <View style={{ backgroundColor: colors.lime, padding: 20, gap: 2 }}>
-          <Txt size={26} weight={700}>
+          <Txt color={colors.ink} size={26} weight={700}>
             {t('এখনো কোনো ট্রিপ নেই')}
           </Txt>
-          <Txt size={16}>{t('গন্তব্য বেছে নিন, তারিখ দিন, দিনভিত্তিক প্ল্যান তৈরি হবে।')}</Txt>
+          <Txt color={colors.ink} size={16}>{t('গন্তব্য বেছে নিন, তারিখ দিন, দিনভিত্তিক প্ল্যান তৈরি হবে।')}</Txt>
         </View>
         <View style={{ paddingVertical: 18, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
           <Txt size={16} weight={600}>
             {t(session ? 'নতুন ট্রিপ' : 'সাইন ইন করুন')}
           </Txt>
-          <ArrowRightIcon size={20} color={colors.ink} strokeWidth={2.3} />
+          <ArrowRightIcon size={20} color={colors.text} strokeWidth={2.3} />
         </View>
       </PressCard>
     );
@@ -719,21 +718,21 @@ export function NextTripCard() {
   const extra = next.party_size - shown.length;
 
   return (
-    <PressCard onPress={() => router.push({ pathname: '/trip/[id]', params: { id: next.id } })} label={next.title} style={FRAME}>
+    <PressCard onPress={() => router.push({ pathname: '/trip/[id]', params: { id: next.id } })} label={next.title} style={FRAME()}>
       <View style={{ backgroundColor: colors.lime, padding: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <Txt size={28} weight={700} numberOfLines={1}>
+          <Txt color={colors.ink} size={28} weight={700} numberOfLines={1}>
             {next.title}
           </Txt>
-          <Txt size={16} numberOfLines={1}>
+          <Txt color={colors.ink} size={16} numberOfLines={1}>
             {`${dateRange(next.start_date, next.end_date, lang)} · ${lang === 'bn' ? `${n(next.party_size)} জন` : `${next.party_size} ${next.party_size === 1 ? 'person' : 'people'}`}`}
           </Txt>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Txt size={44} weight={800} style={{ lineHeight: 46 }}>
+          <Txt color={colors.ink} size={44} weight={800} style={{ lineHeight: 46 }}>
             {n(left)}
           </Txt>
-          <Txt size={15} weight={600}>
+          <Txt color={colors.ink} size={15} weight={600}>
             {t('দিন বাকি')}
           </Txt>
         </View>
@@ -749,7 +748,7 @@ export function NextTripCard() {
                 {`${n(packed)} / ${n(packing.length)}`}
               </Txt>
             </View>
-            <View style={{ height: 14, borderRadius: 99, backgroundColor: '#ECEAE3', overflow: 'hidden' }}>
+            <View style={{ height: 14, borderRadius: 99, backgroundColor: themed('#ECEAE3', '#1C352E'), overflow: 'hidden' }}>
               <View
                 style={{
                   width: `${(packed / packing.length) * 100}%`,
@@ -790,7 +789,7 @@ export function NextTripCard() {
             <Txt size={16} weight={600}>
               {t('প্ল্যান খুলুন')}
             </Txt>
-            <ArrowRightIcon size={20} color={colors.ink} strokeWidth={2.3} />
+            <ArrowRightIcon size={20} color={colors.text} strokeWidth={2.3} />
           </View>
         </View>
       </View>

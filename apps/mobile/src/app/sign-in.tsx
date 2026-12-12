@@ -28,7 +28,7 @@ import { useT } from '@/i18n';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 import { authErrorMessage, isValidEmail, sendEmailSignIn, useSession, verifyEmailCode } from '@/services/auth';
 import { uiFont } from '@/theme/fonts';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, radius, space, themed } from '@/theme/tokens';
 
 const RESEND_AFTER = 30;
 
@@ -360,8 +360,8 @@ function Field({ icon: Icon, label, lang, ...rest }: FieldProps) {
         borderRadius: radius.lg,
         borderWidth: 2,
         borderBottomWidth: 5,
-        borderColor: focus ? colors.teal : colors.ink,
-        backgroundColor: colors.white,
+        borderColor: focus ? colors.teal : colors.outline,
+        backgroundColor: colors.surface,
         flexDirection: 'row',
         alignItems: 'center',
         paddingLeft: 8,
@@ -369,7 +369,7 @@ function Field({ icon: Icon, label, lang, ...rest }: FieldProps) {
       }}
     >
       <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: focus ? colors.lime : colors.limeTint, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon size={20} color={colors.ink} strokeWidth={2.3} />
+        <Icon size={20} color={(focus ? colors.ink : colors.text)} strokeWidth={2.3} />
       </View>
       <TextInput
         {...rest}
@@ -383,7 +383,7 @@ function Field({ icon: Icon, label, lang, ...rest }: FieldProps) {
         }}
         placeholderTextColor={colors.text4}
         accessibilityLabel={label}
-        style={{ flex: 1, height: '100%', fontSize: 18, fontFamily: uiFont(lang, 600), color: colors.ink, paddingRight: 16 }}
+        style={{ flex: 1, height: '100%', fontSize: 18, fontFamily: uiFont(lang, 600), color: colors.text, paddingRight: 16 }}
       />
     </View>
   );
@@ -391,9 +391,9 @@ function Field({ icon: Icon, label, lang, ...rest }: FieldProps) {
 
 function ErrorLine({ text }: { text: string }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#FBE1E2', borderRadius: 16, padding: 12 }}>
+    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: themed('#FBE1E2', '#3A1C20'), borderRadius: 16, padding: 12 }}>
       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red, marginTop: 7 }} />
-      <Txt size={14} weight={600} color="#8E1F23" style={{ flex: 1 }} accessibilityLiveRegion="polite">
+      <Txt size={14} weight={600} color={themed('#8E1F23', '#FF9EA1')} style={{ flex: 1 }} accessibilityLiveRegion="polite">
         {text}
       </Txt>
     </View>

@@ -32,7 +32,7 @@ export function Txt({
   font = 'ui',
   weight = 400,
   size = 15,
-  color = colors.ink,
+  color = colors.text,
   align,
   upper,
   style,

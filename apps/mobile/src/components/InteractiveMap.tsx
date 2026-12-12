@@ -36,7 +36,7 @@ import { create } from 'zustand';
 
 import { useT } from '@/i18n';
 import { useMyLocation } from '@/services/location';
-import { colors } from '@/theme/tokens';
+import { colors, currentScheme, themed } from '@/theme/tokens';
 
 import { Txt } from './Txt';
 
@@ -287,7 +287,7 @@ export function MapCanvas({
           out.push(
             <Image
               key={`${prefix}${L.key}-${zt}-${tx}-${ty}`}
-              source={{ uri: `https://api.maptiler.com/maps/${L.style}/256/${zt}/${wx}/${ty}@2x.${L.ext}?key=${KEY}` }}
+              source={{ uri: `https://api.maptiler.com/maps/${L.style === 'streets-v2' && currentScheme() === 'dark' ? 'streets-v2-dark' : L.style}/256/${zt}/${wx}/${ty}@2x.${L.ext}?key=${KEY}` }}
               style={{ position: 'absolute', left: tx * ts - left, top: ty * ts - top, width: ts + 0.5, height: ts + 0.5 }}
               cachePolicy="disk"
               transition={prefix ? 0 : 180}
@@ -310,7 +310,7 @@ export function MapCanvas({
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <GestureDetector gesture={gesture}>
-        <View onLayout={onLayout} style={{ flex: 1, overflow: 'hidden', backgroundColor: '#DCE4D2' }} collapsable={false}>
+        <View onLayout={onLayout} style={{ flex: 1, overflow: 'hidden', backgroundColor: themed('#DCE4D2', '#1F3A30') }} collapsable={false}>
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: w, height: h, transformOrigin: 'top left' }, layerStyle]}>{tiles}</Animated.View>
           {pins}
         </View>
@@ -379,7 +379,7 @@ export function placeMarker(key: string, lat: number, lng: number): Marker {
         >
           <Mountain size={21} color={colors.limeBright} />
         </View>
-        <View style={{ width: 3, height: 10, backgroundColor: colors.white }} />
+        <View style={{ width: 3, height: 10, backgroundColor: colors.surface }} />
       </View>
     ),
   };
@@ -413,7 +413,7 @@ function RoundBtn({ icon: Icon, label, onPress, dark }: { icon: typeof Plus; lab
         width: 46,
         height: 46,
         borderRadius: 23,
-        backgroundColor: dark ? colors.ink : colors.white,
+        backgroundColor: dark ? colors.ink : colors.surface,
         alignItems: 'center',
         justifyContent: 'center',
         shadowColor: '#000',
@@ -424,7 +424,7 @@ function RoundBtn({ icon: Icon, label, onPress, dark }: { icon: typeof Plus; lab
         transform: [{ scale: pressed ? 0.92 : 1 }],
       })}
     >
-      <Icon size={21} color={dark ? colors.lime : colors.ink} strokeWidth={2.3} />
+      <Icon size={21} color={dark ? colors.lime : colors.text} strokeWidth={2.3} />
     </Pressable>
   );
 }
@@ -460,7 +460,7 @@ export function LayerChips({ style }: { style?: object }) {
             })}
           >
             {on ? <Layers size={15} color={colors.lime} strokeWidth={2.4} /> : null}
-            <Txt size={14} weight={700} color={on ? colors.lime : colors.ink}>
+            <Txt size={14} weight={700} color={on ? colors.lime : colors.text}>
               {t(l.label)}
             </Txt>
           </Pressable>
@@ -554,7 +554,7 @@ export function FullMap({ lat, lng, name, onClose, onDirections }: { lat: number
 
   return (
     <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: '#DCE4D2' }}>
+      <View style={{ flex: 1, backgroundColor: themed('#DCE4D2', '#1F3A30') }}>
         <MapCanvas ref={map} center={{ lat, lng }} zoom={12} markers={markers} oneFinger />
 
         {/* Top bar */}
@@ -575,7 +575,7 @@ export function FullMap({ lat, lng, name, onClose, onDirections }: { lat: number
               elevation: 3,
             }}
           >
-            <Txt size={16} weight={700} numberOfLines={1}>
+            <Txt color={colors.ink} size={16} weight={700} numberOfLines={1}>
               {name}
             </Txt>
           </View>

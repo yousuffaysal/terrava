@@ -30,7 +30,7 @@ import {
   type Member,
 } from '@/services/groups';
 import { addDays } from '@/services/starterPlan';
-import { colors } from '@/theme/tokens';
+import { colors, themed } from '@/theme/tokens';
 
 const DRIFT_M = 500;
 const ARRIVED_M = 300;
@@ -117,7 +117,7 @@ export default function GroupMap() {
   const mapH = screenH - SHEET + 34;
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#DCE4D2' }}>
+    <View style={{ flex: 1, backgroundColor: themed('#DCE4D2', '#1F3A30') }}>
       <TileMap
         points={points}
         height={mapH}
@@ -168,11 +168,11 @@ export default function GroupMap() {
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={t('ফিরে যান')}
-          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 4, transform: [{ scale: pressed ? 0.92 : 1 }] })}
+          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 4, transform: [{ scale: pressed ? 0.92 : 1 }] })}
         >
-          <BackIcon size={22} color={colors.ink} />
+          <BackIcon size={22} color={colors.text} />
         </Pressable>
-        <View style={{ flex: 1, height: 48, borderRadius: 16, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 4 }}>
+        <View style={{ flex: 1, height: 48, borderRadius: 16, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 4 }}>
           <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: shared.length ? '#1E9E55' : colors.text5 }} />
           <Txt size={15.5} weight={600} numberOfLines={1} style={{ flex: 1 }}>
             {g
@@ -185,18 +185,18 @@ export default function GroupMap() {
       </View>
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: SHEET, backgroundColor: colors.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 30, shadowOffset: { width: 0, height: -10 }, elevation: 12 }}>
-        <View style={{ width: 44, height: 5, borderRadius: 9, backgroundColor: '#D3D0C6', alignSelf: 'center', marginTop: 12 }} />
+        <View style={{ width: 44, height: 5, borderRadius: 9, backgroundColor: themed('#D3D0C6', '#2C4740'), alignSelf: 'center', marginTop: 12 }} />
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: insets.bottom + 20, gap: 12 }}>
           {drifted[0] ? (
-            <View style={{ backgroundColor: '#FFE6E2', borderWidth: 2, borderBottomWidth: 5, borderColor: '#F5BDB4', borderRadius: 22, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ backgroundColor: themed('#FFE6E2', '#3A1C20'), borderWidth: 2, borderBottomWidth: 5, borderColor: themed('#F5BDB4', '#5A2A2A'), borderRadius: 22, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' }}>
                 <WarnIcon size={22} color={colors.white} />
               </View>
               <View style={{ flex: 1 }}>
-                <Txt size={16.5} weight={700} color="#5C1416">
+                <Txt size={16.5} weight={700} color={themed('#5C1416', '#FF9EA1')}>
                   {`${drifted[0].name.split(' ')[0]} ${t('দল থেকে')} ${distLabel(away(drifted[0]), lang)} ${t('দূরে')}`}
                 </Txt>
-                <Txt size={14} color="#7A2A26">
+                <Txt size={14} color={themed('#7A2A26', '#FF9EA1')}>
                   {`${t('শেষ আপডেট')} ${timeAgo(byUser.get(drifted[0].userId)!.updatedAt, lang)}`}
                 </Txt>
               </View>

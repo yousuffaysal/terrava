@@ -29,7 +29,7 @@ function Ring({ delay }: { delay: number }) {
         width: 120,
         height: 120,
         borderRadius: 60,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] }),
         transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 2.3] }) }],
       }}

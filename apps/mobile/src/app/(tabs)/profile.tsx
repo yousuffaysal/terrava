@@ -5,7 +5,7 @@
  * check-ins (place_visits), posts and trips; nothing is made up.
  */
 import { router, type Href } from 'expo-router';
-import { BookMarked, ChevronDown, Compass, Heart, Info, Plus, Languages, LogIn, LogOut, ShieldCheck, Siren, SlidersHorizontal, Sparkles, UsersRound, type LucideIcon } from 'lucide-react-native';
+import { BookMarked, ChevronDown, Compass, Heart, Info, Plus, Languages, LogIn, LogOut, MoonStar, Sun as SunIcon, ShieldCheck, Siren, SlidersHorizontal, Sparkles, UsersRound, type LucideIcon } from 'lucide-react-native';
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import Reanimated, { FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -48,7 +48,8 @@ import { useMyLocation } from '@/services/location';
 import { badges, passportStats, useActivityCounts, useDistricts, useVisits, type Badge, type BadgeKey, type PassportStats } from '@/services/passport';
 import { THEMES, TRAVEL_STYLES, pickPhoto, useProfile, useSetPhoto, type Profile as ProfileRow, type ThemeKey } from '@/services/profile';
 import { useSavedIds } from '@/services/saved';
-import { colors, radius } from '@/theme/tokens';
+import { switchScheme, useTheme } from '@/store/theme';
+import { colors, radius, live, themed } from '@/theme/tokens';
 
 type IconC = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -162,7 +163,7 @@ export default function Profile() {
             <Pressable
               onPress={() => router.navigate('/explore')}
               accessibilityRole="button"
-              style={{ padding: 18, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: '#D3D0C6', alignItems: 'center', gap: 4 }}
+              style={{ padding: 18, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: themed('#D3D0C6', '#2C4740'), alignItems: 'center', gap: 4 }}
             >
               <Txt size={16} weight={700}>
                 {t('এখনো কিছু সেভ করেননি')}
@@ -204,12 +205,12 @@ export default function Profile() {
                       height: 40,
                       paddingHorizontal: 14,
                       borderRadius: 20,
-                      backgroundColor: v?.verified ? colors.limeTint : colors.white,
+                      backgroundColor: v?.verified ? colors.limeTint : colors.surface,
                       borderWidth: 2,
                       borderColor: v?.verified ? colors.limeDark : colors.border,
                     }}
                   >
-                    {v?.verified ? <CheckIcon size={15} color={colors.ink} strokeWidth={3} /> : null}
+                    {v?.verified ? <CheckIcon size={15} color={colors.text} strokeWidth={3} /> : null}
                     <Txt size={15} weight={600} numberOfLines={1}>
                       {d.name[lang]}
                     </Txt>
@@ -262,7 +263,7 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
   ];
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ borderRadius: 32, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 6 }}>
+      <View style={{ borderRadius: 32, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 6 }}>
         {/* Theme band with drifting contour lines */}
         <View style={{ height: 92, backgroundColor: th.band }}>
           <Svg width="100%" height="92" viewBox="0 0 360 92" preserveAspectRatio="none" style={{ position: 'absolute' }}>
@@ -279,7 +280,7 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
           </Svg>
           <View style={{ position: 'absolute', right: 12, top: 12, flexDirection: 'row', gap: 8 }}>
             <RoundBtn onPress={onShare} label={t('শেয়ার করুন')}>
-              <ShareIcon size={19} color={colors.ink} strokeWidth={2.1} />
+              <ShareIcon size={19} color={colors.text} strokeWidth={2.1} />
             </RoundBtn>
           </View>
         </View>
@@ -414,7 +415,7 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
               {[profile.nameFromEmail && t('নাম'), profile.avatar === 'av-1' && t('ছবি'), !profile.bio && t('পরিচিতি')].filter(Boolean).join(' · ')}
             </Txt>
           </View>
-          <ChevronRightIcon size={20} color={colors.ink} strokeWidth={2.3} />
+          <ChevronRightIcon size={20} color={colors.text} strokeWidth={2.3} />
         </Pressable>
       ) : null}
     </View>
@@ -563,16 +564,16 @@ function BadgeDot({ b, onPress }: { b: Badge; onPress: () => void }) {
           width: 72,
           height: 72,
           borderRadius: 36,
-          backgroundColor: b.earned ? b.color : '#E9E7E0',
+          backgroundColor: b.earned ? b.color : themed('#E9E7E0', '#1C352E'),
           borderBottomWidth: 6,
           borderBottomColor: b.earned ? 'rgba(0,0,0,0.14)' : 'rgba(0,0,0,0.04)',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Icon size={32} color={b.earned ? colors.ink : '#A3A6AC'} strokeWidth={2.1} />
+        <Icon size={32} color={b.earned ? colors.ink : themed('#A3A6AC', '#6F857C')} strokeWidth={2.1} />
       </View>
-      <Txt size={14.5} weight={600} align="center" color={b.earned ? colors.ink : colors.text2} numberOfLines={2}>
+      <Txt size={14.5} weight={600} align="center" color={b.earned ? colors.text : colors.text2} numberOfLines={2}>
         {b.label}
       </Txt>
     </Pressable>
@@ -593,6 +594,7 @@ function SavedTile({ d }: { d: Destination }) {
 
 function Settings({ onLang, signedIn }: { onLang: () => void; signedIn?: boolean }) {
   const { t, lang } = useT();
+  const scheme = useTheme((s) => s.scheme);
   const [about, setAbout] = useState(false);
   return (
     <View style={{ gap: 10, marginTop: 6 }}>
@@ -601,6 +603,7 @@ function Settings({ onLang, signedIn }: { onLang: () => void; signedIn?: boolean
       </Txt>
       <Row icon={SlidersHorizontal} label={t('ভ্রমণের পছন্দ বদলান')} onPress={() => router.push('/preferences')} />
       <Row icon={Languages} label={lang === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন'} onPress={onLang} />
+      <Row icon={MoonStar} label={t('ডার্ক মোড')} onPress={() => switchScheme()} right={<NightSwitch on={scheme === 'dark'} />} />
       <Row icon={Info} label={t('অ্যাপ সম্পর্কে')} onPress={() => setAbout(true)} />
       {signedIn ? <Row icon={LogOut} label={t('সাইন আউট')} onPress={() => signOut()} danger /> : null}
       <AboutSheet open={about} onClose={() => setAbout(false)} />
@@ -608,7 +611,29 @@ function Settings({ onLang, signedIn }: { onLang: () => void; signedIn?: boolean
   );
 }
 
-function Row({ icon: Icon, label, onPress, danger }: { icon: typeof LogOut; label: string; onPress: () => void; danger?: boolean }) {
+/** A small lime switch: the knob carries a moon at night. */
+function NightSwitch({ on }: { on: boolean }) {
+  return (
+    <View
+      style={{
+        width: 54,
+        height: 32,
+        borderRadius: 16,
+        padding: 3,
+        backgroundColor: on ? colors.lime : colors.cream,
+        borderWidth: 2,
+        borderColor: on ? colors.limeDark : colors.borderStrong,
+        alignItems: on ? 'flex-end' : 'flex-start',
+      }}
+    >
+      <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: on ? colors.deepGreen : colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+        {on ? <MoonStar size={13} color={colors.lime} strokeWidth={2.4} /> : <SunIcon size={13} color={colors.text3} strokeWidth={2.4} />}
+      </View>
+    </View>
+  );
+}
+
+function Row({ icon: Icon, label, onPress, danger, right }: { icon: typeof LogOut; label: string; onPress: () => void; danger?: boolean; right?: ReactNode }) {
   return (
     <Pressable
       onPress={onPress}
@@ -620,17 +645,18 @@ function Row({ icon: Icon, label, onPress, danger }: { icon: typeof LogOut; labe
         gap: 12,
         paddingHorizontal: 18,
         borderRadius: radius.lg,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderWidth: 2,
         borderBottomWidth: 4,
         borderColor: colors.border,
         transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
-      <Icon size={20} color={danger ? colors.red : colors.ink} />
-      <Txt size={16} weight={600} color={danger ? colors.red : colors.ink}>
+      <Icon size={20} color={danger ? colors.red : colors.text} />
+      <Txt size={16} weight={600} color={danger ? colors.red : colors.text}>
         {label}
       </Txt>
+      {right ? <View style={{ marginLeft: 'auto' }}>{right}</View> : null}
     </Pressable>
   );
 }
@@ -642,7 +668,7 @@ function SheetFrame({ open, onClose, title, children }: { open: boolean; onClose
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(20,21,24,0.4)' }} accessibilityLabel={t('বন্ধ করুন')} />
       <View style={{ maxHeight: '82%', backgroundColor: colors.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 10, paddingBottom: insets.bottom + 16 }}>
-        <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#D3D0C6' }} />
+        <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: themed('#D3D0C6', '#2C4740') }} />
         <Txt size={23} weight={700} style={{ paddingHorizontal: 20, marginTop: 12, marginBottom: 6 }}>
           {title}
         </Txt>
@@ -680,7 +706,7 @@ function DistrictsSheet({ open, onClose, stats }: { open: boolean; onClose: () =
                       paddingHorizontal: 12,
                       borderRadius: 17,
                       justifyContent: 'center',
-                      backgroundColor: on ? colors.lime : colors.white,
+                      backgroundColor: on ? colors.lime : colors.surface,
                       borderWidth: 2,
                       borderColor: on ? colors.limeDark : colors.border,
                     }}
@@ -712,15 +738,15 @@ function BadgesSheet({ open, onClose, list }: { open: boolean; onClose: () => vo
               flexDirection: 'row',
               alignItems: 'center',
               gap: 14,
-              backgroundColor: colors.white,
+              backgroundColor: colors.surface,
               borderRadius: 22,
               borderWidth: 2,
               borderColor: colors.border,
               padding: 12,
             }}
           >
-            <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: b.earned ? b.color : '#E9E7E0', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon size={26} color={b.earned ? colors.ink : '#A3A6AC'} strokeWidth={2.1} />
+            <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: b.earned ? b.color : themed('#E9E7E0', '#1C352E'), alignItems: 'center', justifyContent: 'center' }}>
+              <Icon size={26} color={b.earned ? colors.ink : themed('#A3A6AC', '#6F857C')} strokeWidth={2.1} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Txt size={17} weight={700}>
@@ -743,14 +769,14 @@ function BadgesSheet({ open, onClose, list }: { open: boolean; onClose: () => vo
   );
 }
 
-const ABOUT_POINTS: [LucideIcon, string, string][] = [
+const ABOUT_POINTS: [LucideIcon, string, string][] = live(() => ([
   [Compass, colors.limeTint, 'বাংলাদেশের ২৩০+ ঘোরার জায়গা, ছবি, মৌসুম আর পথের তথ্য'],
   [ShieldCheck, colors.okTint, 'লাইভ আবহাওয়া, বায়ুর মান, ভূমিকম্প ও দুর্যোগ সতর্কতা'],
   [Sparkles, colors.infoTint, 'AI ট্রাভেল অ্যাসিস্ট্যান্ট ও এক মিনিটে ট্রিপ প্ল্যান'],
   [UsersRound, colors.warnTint, 'গ্রুপ ট্রিপ: লাইভ ম্যাপ, চ্যাট, হাজিরা, খরচের হিসাব'],
   [Siren, '#FBE1E2', 'SOS: ৯৯৯-এ কল, বিশ্বস্ত মানুষদের লোকেশনসহ বার্তা'],
   [BookMarked, colors.limeTint, 'ডিজিটাল ট্রাভেল পাসপোর্ট: জেলা, ব্যাজ আর স্মৃতি'],
-];
+]));
 
 const MAKERS: { name: string; initials: string; bg: string; fg: string }[] = [
   { name: 'Yousuf H Faysal', initials: 'YF', bg: colors.lime, fg: colors.ink },
@@ -832,7 +858,7 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
         </Txt>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
           <View style={{ paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: colors.lime, justifyContent: 'center' }}>
-            <Txt size={14.5} weight={800}>
+            <Txt color={colors.ink} size={14.5} weight={800}>
               {lang === 'bn' ? `ভার্সন ${toBanglaDigits(APP_VERSION)}` : `Version ${APP_VERSION}`}
             </Txt>
           </View>
@@ -846,9 +872,9 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
 
       <View style={{ gap: 10 }}>
         {ABOUT_POINTS.map(([Icon, tint, text]) => (
-          <View key={text} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 18, borderWidth: 2, borderColor: colors.border, padding: 12 }}>
+          <View key={text} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, borderWidth: 2, borderColor: colors.border, padding: 12 }}>
             <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon size={20} color={colors.ink} strokeWidth={2.1} />
+              <Icon size={20} color={colors.text} strokeWidth={2.1} />
             </View>
             <Txt size={15} weight={600} style={{ flex: 1 }}>
               {t(text)}

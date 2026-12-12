@@ -17,7 +17,7 @@ import { conditionStatus, distanceKm, photoCredit, photoOf, useDestination } fro
 import { useSession } from '@/services/auth';
 import { useMyLocation } from '@/services/location';
 import { useCheckIn, useRemoveVisit, useVisits } from '@/services/passport';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, radius, space, live, themed } from '@/theme/tokens';
 
 function directions(lat: number, lng: number, name: string) {
   const ll = `${lat},${lng}`;
@@ -27,22 +27,22 @@ function directions(lat: number, lng: number, name: string) {
   Linking.openURL(native).catch(() => Linking.openURL(web));
 }
 
-const tone = {
-  ok: { bg: '#DDF2E3', border: '#B5DEC1', fg: '#16583A', dot: '#2BA35A' },
+const tone = live(() => ({
+  ok: { bg: themed('#DDF2E3', '#11301F'), border: '#B5DEC1', fg: '#16583A', dot: '#2BA35A' },
   warn: {
     bg: colors.warnTint,
     border: '#F2DDB0',
     fg: colors.warnText,
     dot: colors.warn,
   },
-  alert: { bg: '#FBE1E2', border: '#F2B8BA', fg: '#8E1F23', dot: colors.red },
+  alert: { bg: themed('#FBE1E2', '#3A1C20'), border: '#F2B8BA', fg: themed('#8E1F23', '#FF9EA1'), dot: colors.red },
   info: {
     bg: colors.infoTint,
     border: '#BBDCF2',
-    fg: '#1F5F8B',
+    fg: themed('#1F5F8B', '#8CC8F0'),
     dot: '#1F5F8B',
   },
-};
+}));
 
 export default function DestinationDetail() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -222,7 +222,7 @@ export default function DestinationDetail() {
                       justifyContent: 'center',
                     }}
                   >
-                    <Icon size={24} color={colors.ink} />
+                    <Icon size={24} color={colors.text} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Txt size={14} color={colors.text3}>
@@ -357,13 +357,13 @@ function CheckInButton({ destinationId, slug }: { destinationId: string; slug: s
           borderRadius: 18,
           borderWidth: 2,
           borderBottomWidth: 5,
-          borderColor: mine ? colors.limeDark : colors.ink,
-          backgroundColor: mine ? colors.lime : colors.white,
+          borderColor: mine ? colors.limeDark : colors.outline,
+          backgroundColor: mine ? colors.lime : colors.surface,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         })}
       >
-        {mine ? <CheckIcon size={20} color={colors.ink} strokeWidth={3} /> : <PinIcon size={20} color={colors.ink} strokeWidth={2.3} />}
-        <Txt size={16} weight={700} numberOfLines={1}>
+        {mine ? <CheckIcon size={20} color={(mine ? colors.ink : colors.text)} strokeWidth={3} /> : <PinIcon size={20} color={(mine ? colors.ink : colors.text)} strokeWidth={2.3} />}
+        <Txt color={(mine ? colors.ink : colors.text)} size={16} weight={700} numberOfLines={1}>
           {label}
         </Txt>
       </Pressable>

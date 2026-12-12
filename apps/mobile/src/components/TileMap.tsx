@@ -8,7 +8,7 @@ import { Image } from 'expo-image';
 import { Fragment, useState, type ReactNode } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 
-import { colors } from '@/theme/tokens';
+import { colors, currentScheme, themed } from '@/theme/tokens';
 
 import { Txt } from './Txt';
 
@@ -103,7 +103,7 @@ export function TileMap({
         tiles.push(
           <Image
             key={`${tx}-${ty}`}
-            source={{ uri: `https://api.maptiler.com/maps/${mapStyle}/256/${z}/${wx}/${ty}@2x.png?key=${KEY}` }}
+            source={{ uri: `https://api.maptiler.com/maps/${mapStyle === STYLE && currentScheme() === 'dark' ? 'streets-v2-dark' : mapStyle}/256/${z}/${wx}/${ty}@2x.png?key=${KEY}` }}
             style={{ position: 'absolute', left: tx * TILE - left, top: ty * TILE - top, width: TILE, height: TILE }}
             cachePolicy="disk"
             transition={200}
@@ -158,7 +158,7 @@ export function TileMap({
                   <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: tone.fg }} />
                 )}
               </View>
-              <View style={{ width: 3, height: 10, backgroundColor: colors.white }} />
+              <View style={{ width: 3, height: 10, backgroundColor: colors.surface }} />
             </Pressable>
           );
         })}
@@ -174,7 +174,7 @@ export function TileMap({
   }
 
   return (
-    <View onLayout={onLayout} style={{ height, borderRadius: radius, overflow: 'hidden', backgroundColor: '#DCE4D2' }}>
+    <View onLayout={onLayout} style={{ height, borderRadius: radius, overflow: 'hidden', backgroundColor: themed('#DCE4D2', '#1F3A30') }}>
       {body}
       {overlay}
     </View>

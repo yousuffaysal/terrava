@@ -33,10 +33,10 @@ import {
   type Group,
 } from '@/services/groups';
 import { uiFont } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, themed } from '@/theme/tokens';
 
 const taka = (n: number, lang: Lang) => `৳${formatNumber(Math.round(n), lang)}`;
-const card = { backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, padding: 16 } as const;
+const card = () => ({ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, padding: 16 } as const);
 
 function RollCard({ g }: { g: Group }) {
   const { t, lang } = useT();
@@ -55,7 +55,7 @@ function RollCard({ g }: { g: Group }) {
   const presets = [t('বাসে ওঠার হাজিরা'), t('হোটেল থেকে বের হওয়া'), t('স্পটে পৌঁছানো'), t('ফেরার পথে')];
 
   return (
-    <View style={[card, { gap: 12 }]}>
+    <View style={[card(), { gap: 12 }]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Txt size={18} weight={700}>
@@ -169,12 +169,12 @@ function ExpenseCard({ g, startOpen }: { g: Group; startOpen: boolean }) {
     }
   }
 
-  const input = { height: 50, fontSize: 16.5, fontFamily: uiFont(lang, 500), color: colors.ink, backgroundColor: colors.paper, borderWidth: 2, borderColor: colors.border, borderRadius: 16, paddingHorizontal: 14 } as const;
+  const input = { height: 50, fontSize: 16.5, fontFamily: uiFont(lang, 500), color: colors.text, backgroundColor: colors.paper, borderWidth: 2, borderColor: colors.border, borderRadius: 16, paddingHorizontal: 14 } as const;
 
   return (
-    <View style={[card, { gap: 12 }]}>
+    <View style={[card(), { gap: 12 }]}>
       <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <IconDot icon={WalletIcon} bg="#F6E7CF" size={48} />
+        <IconDot icon={WalletIcon} bg={themed('#F6E7CF', '#33280F')} size={48} />
         <View style={{ flex: 1 }}>
           <Txt size={14.5} color={colors.text2}>
             {t('মোট খরচ · ঐচ্ছিক')}
@@ -256,9 +256,9 @@ function ExpenseCard({ g, startOpen }: { g: Group; startOpen: boolean }) {
                             ])
                           }
                           accessibilityRole="button"
-                          style={({ pressed }) => ({ height: 34, paddingHorizontal: 12, borderRadius: 12, backgroundColor: '#DDF2E3', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+                          style={({ pressed }) => ({ height: 34, paddingHorizontal: 12, borderRadius: 12, backgroundColor: themed('#DDF2E3', '#11301F'), justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
                         >
-                          <Txt size={13.5} weight={700}>
+                          <Txt color={colors.ink} size={13.5} weight={700}>
                             {t('পেয়েছি')}
                           </Txt>
                         </Pressable>
@@ -397,8 +397,8 @@ export default function GroupTools() {
           )}
           <SummaryCard g={g} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Pressable onPress={() => setAlbumOpen(true)} accessibilityRole="button" style={({ pressed }) => [card, { flex: 1, padding: 14, gap: 10, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
-              <IconDot icon={AlbumIcon} bg="#DCEEFA" size={40} />
+            <Pressable onPress={() => setAlbumOpen(true)} accessibilityRole="button" style={({ pressed }) => [card(), { flex: 1, padding: 14, gap: 10, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
+              <IconDot icon={AlbumIcon} bg={themed('#DCEEFA', '#10283A')} size={40} />
               <View>
                 <Txt size={16.5} weight={700}>
                   {t('শেয়ার্ড অ্যালবাম')}
@@ -417,9 +417,9 @@ export default function GroupTools() {
                 ])
               }
               accessibilityRole="button"
-              style={({ pressed }) => [card, { flex: 1, padding: 14, gap: 10, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+              style={({ pressed }) => [card(), { flex: 1, padding: 14, gap: 10, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
             >
-              <IconDot icon={ArchiveIcon} bg="#E9E7E0" size={40} />
+              <IconDot icon={ArchiveIcon} bg={themed('#E9E7E0', '#1C352E')} size={40} />
               <View>
                 <Txt size={16.5} weight={700}>
                   {t('ট্রিপ আর্কাইভ')}

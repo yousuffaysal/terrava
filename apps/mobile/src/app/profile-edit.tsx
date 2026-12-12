@@ -259,7 +259,7 @@ function Form({ p, priv }: { p: Profile; priv: PrivateDetails }) {
                       borderRadius: 26,
                       backgroundColor: THEMES[k].band,
                       borderWidth: 3,
-                      borderColor: theme === k ? colors.ink : colors.border,
+                      borderColor: theme === k ? colors.text : colors.border,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
@@ -373,14 +373,14 @@ function PhotoAction({
         height: 42,
         paddingHorizontal: 14,
         borderRadius: 21,
-        backgroundColor: active ? colors.ink : colors.white,
+        backgroundColor: active ? colors.ink : colors.surface,
         borderWidth: 2,
         borderColor: active ? colors.ink : colors.border,
         transform: [{ scale: pressed ? 0.95 : 1 }],
       })}
     >
-      <Icon size={18} color={active ? colors.lime : colors.ink} strokeWidth={2.2} />
-      <Txt size={14.5} weight={700} color={active ? colors.lime : colors.ink}>
+      <Icon size={18} color={active ? colors.lime : colors.text} strokeWidth={2.2} />
+      <Txt size={14.5} weight={700} color={active ? colors.lime : colors.text}>
         {label}
       </Txt>
     </Pressable>

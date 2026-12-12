@@ -45,7 +45,7 @@ import { refreshLocation, useMyLocation } from '@/services/location';
 import { searchDestinations } from '@/services/search';
 import { useAirQuality, useLiveWeather } from '@/services/weather';
 import { uiFont } from '@/theme/fonts';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, radius, space, themed } from '@/theme/tokens';
 
 const L = (lang: Lang, bn: string, en: string) => (lang === 'bn' ? bn : en);
 
@@ -220,19 +220,19 @@ export default function Safety() {
                 accessibilityLabel={`${r.title[lang]}: ${r.value[lang]}`}
                 style={({ pressed }) => ({ flexBasis: '47%', flexGrow: 1, transform: [{ scale: pressed ? 0.97 : 1 }] })}
               >
-                <Card tone={cardTone} style={[{ gap: 10, minHeight: 150 }, r.level === 'alert' ? { backgroundColor: '#FBE1E2' } : null]}>
+                <Card tone={cardTone} style={[{ gap: 10, minHeight: 150 }, r.level === 'alert' ? { backgroundColor: themed('#FBE1E2', '#3A1C20') } : null]}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                     <View
                       style={{
                         width: 40,
                         height: 40,
                         borderRadius: 20,
-                        backgroundColor: r.level === 'ok' ? colors.okTint : r.level === 'info' ? colors.paper : colors.white,
+                        backgroundColor: r.level === 'ok' ? colors.okTint : r.level === 'info' ? colors.paper : colors.surface,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <Icon size={20} color={colors.ink} />
+                      <Icon size={20} color={colors.text} />
                     </View>
                     <ChevronRight size={18} color={colors.text3} />
                   </View>
@@ -259,7 +259,7 @@ export default function Safety() {
 
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' }}>
-            <Bell size={20} color={colors.ink} />
+            <Bell size={20} color={colors.text} />
           </View>
           <Txt size={16} weight={700} style={{ flex: 1 }}>
             {L(lang, 'অবস্থানভিত্তিক জরুরি সতর্কতা', 'Location-based emergency alerts')}
@@ -352,13 +352,13 @@ function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () 
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(20,21,24,0.4)' }} accessibilityLabel={L(lang, 'বন্ধ করুন', 'Close')} />
       <View style={{ maxHeight: '82%', backgroundColor: colors.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 10, paddingBottom: insets.bottom + 16 }}>
-        <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#D3D0C6' }} />
+        <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: themed('#D3D0C6', '#2C4740') }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, marginTop: 12, marginBottom: 6 }}>
           <Txt size={23} weight={700} style={{ flex: 1 }}>
             {title}
           </Txt>
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={L(lang, 'বন্ধ করুন', 'Close')} hitSlop={10}>
-            <X size={24} color={colors.ink} />
+            <X size={24} color={colors.text} />
           </Pressable>
         </View>
         {children}
@@ -395,7 +395,7 @@ function PlacePicker({
         gap: 12,
         padding: 12,
         borderRadius: 18,
-        backgroundColor: active ? colors.limeTint : pressed ? colors.white : 'transparent',
+        backgroundColor: active ? colors.limeTint : pressed ? colors.surface : 'transparent',
       })}
     >
       <Icon size={20} color={colors.teal} />
@@ -423,7 +423,7 @@ function PlacePicker({
             borderRadius: 18,
             borderWidth: 2,
             borderColor: colors.border,
-            backgroundColor: colors.white,
+            backgroundColor: colors.surface,
             paddingHorizontal: 14,
           }}
         >
@@ -433,7 +433,7 @@ function PlacePicker({
             onChangeText={setQ}
             placeholder={L(lang, 'জায়গা খুঁজুন', 'Search places')}
             placeholderTextColor={colors.text4}
-            style={{ flex: 1, fontSize: 16, fontFamily: uiFont(lang, 500), color: colors.ink, paddingVertical: 0 }}
+            style={{ flex: 1, fontSize: 16, fontFamily: uiFont(lang, 500), color: colors.text, paddingVertical: 0 }}
             accessibilityLabel={L(lang, 'জায়গা খুঁজুন', 'Search places')}
           />
         </View>
@@ -471,14 +471,14 @@ function Helplines({ open, onClose }: { open: boolean; onClose: () => void }) {
               gap: 14,
               padding: 14,
               borderRadius: 22,
-              backgroundColor: h.number === '999' ? colors.red : colors.white,
+              backgroundColor: h.number === '999' ? colors.red : colors.surface,
               borderWidth: 2,
               borderBottomWidth: 5,
               borderColor: h.number === '999' ? '#B4262B' : colors.border,
               transform: [{ scale: pressed ? 0.98 : 1 }],
             })}
           >
-            <Txt size={26} weight={800} color={h.number === '999' ? colors.white : colors.ink} style={{ minWidth: 78 }}>
+            <Txt size={26} weight={800} color={h.number === '999' ? colors.white : colors.text} style={{ minWidth: 78 }}>
               {formatNumber(Number(h.number), lang).replace(/,/g, '')}
             </Txt>
             <Txt size={14.5} weight={600} color={h.number === '999' ? colors.white : colors.text2} style={{ flex: 1 }}>
@@ -501,7 +501,7 @@ const LEVEL_LABEL: Record<TopicLevel, { bn: string; en: string }> = {
 
 function TopicSheet({ topic, place, fetchedAt, onClose, onCall }: { topic: Topic; place: string; fetchedAt: number | null; onClose: () => void; onCall: () => void }) {
   const { lang } = useT();
-  const tone = topic.level === 'info' ? { bg: colors.white, fg: colors.text2, dot: colors.text4 } : LEVEL_TONE[topic.level];
+  const tone = topic.level === 'info' ? { bg: colors.surface, fg: colors.text2, dot: colors.text4 } : LEVEL_TONE[topic.level];
   return (
     <Sheet open onClose={onClose} title={topic.title[lang]}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12, gap: 14 }}>
@@ -512,12 +512,12 @@ function TopicSheet({ topic, place, fetchedAt, onClose, onCall }: { topic: Topic
               {`${LEVEL_LABEL[topic.level][lang]} · ${place}`}
             </Txt>
           </View>
-          <Txt size={19} weight={800} color={colors.ink}>
+          <Txt size={19} weight={800} color={colors.text}>
             {topic.value[lang]}
           </Txt>
         </View>
         {topic.details.length ? (
-          <View style={{ backgroundColor: colors.white, borderRadius: 22, padding: 16, gap: 8 }}>
+          <View style={{ backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 8 }}>
             {topic.details.map((d, i) => (
               <Txt key={i} size={15} weight={600}>
                 {`• ${d[lang]}`}
@@ -530,7 +530,7 @@ function TopicSheet({ topic, place, fetchedAt, onClose, onCall }: { topic: Topic
           <Txt size={14} weight={700} color={colors.teal}>
             {L(lang, 'কী করবেন', 'What to do')}
           </Txt>
-          <Txt size={15.5} color={colors.ink}>
+          <Txt size={15.5} color={colors.text}>
             {topic.advice[lang]}
           </Txt>
         </View>

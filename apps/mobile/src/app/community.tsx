@@ -23,7 +23,7 @@ import { useMyLocation } from '@/services/location';
 import { useSavedIds } from '@/services/saved';
 import { useMyTrips } from '@/services/trips';
 import { uiFont } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, themed } from '@/theme/tokens';
 
 export default function Community() {
   const { t, lang } = useT();
@@ -73,7 +73,7 @@ export default function Community() {
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <View style={{ paddingTop: insets.top + 10, paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <RoundButton label={t('ফিরে যান')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
-          <BackIcon size={22} color={colors.ink} strokeWidth={2.1} />
+          <BackIcon size={22} color={colors.text} strokeWidth={2.1} />
         </RoundButton>
         {search === null ? (
           <Txt size={19} weight={700} align="center" style={{ flex: 1 }}>
@@ -86,11 +86,11 @@ export default function Community() {
             onChangeText={setSearch}
             placeholder={t('খুঁজুন')}
             placeholderTextColor={colors.text3}
-            style={{ flex: 1, height: 48, borderRadius: 24, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 16, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.ink }}
+            style={{ flex: 1, height: 48, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.outline, paddingHorizontal: 16, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.text }}
           />
         )}
         <RoundButton label={t(search === null ? 'খুঁজুন' : 'বন্ধ করুন')} onPress={() => setSearch(search === null ? '' : null)}>
-          {search === null ? <SearchIcon size={22} color={colors.ink} strokeWidth={2.1} /> : <CloseIcon size={20} color={colors.ink} strokeWidth={2.3} />}
+          {search === null ? <SearchIcon size={22} color={colors.text} strokeWidth={2.1} /> : <CloseIcon size={20} color={colors.text} strokeWidth={2.3} />}
         </RoundButton>
       </View>
 
@@ -109,7 +109,7 @@ export default function Community() {
             style={{ gap: 14 }}
           >
             {/* Recent / My route */}
-            <View style={{ flexDirection: 'row', gap: 6, backgroundColor: '#E9E7E0', borderRadius: 20, padding: 5 }}>
+            <View style={{ flexDirection: 'row', gap: 6, backgroundColor: themed('#E9E7E0', '#1C352E'), borderRadius: 20, padding: 5 }}>
               {(['recent', 'route'] as const).map((k) => {
                 const on = tab === k;
                 return (
@@ -124,9 +124,9 @@ export default function Community() {
                       borderRadius: 16,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: on ? colors.white : 'transparent',
+                      backgroundColor: on ? colors.surface : 'transparent',
                       borderBottomWidth: on ? 3 : 0,
-                      borderBottomColor: '#D3D0C6',
+                      borderBottomColor: themed('#D3D0C6', '#2C4740'),
                     }}
                   >
                     <Txt size={17} weight={600}>
@@ -173,7 +173,7 @@ export default function Community() {
             ))}
 
             {!feed.isLoading && posts.length === 0 ? (
-              <View style={{ backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 18, gap: 4 }}>
+              <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 5, borderRadius: 24, padding: 18, gap: 4 }}>
                 <Txt size={17} weight={700}>
                   {feed.isError ? t('আপডেট আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।') : t(tab === 'route' ? 'আপনার রুটে এখনো কোনো রিপোর্ট নেই' : 'এখনো কোনো রিপোর্ট নেই')}
                 </Txt>
@@ -201,7 +201,7 @@ function RoundButton({ label, onPress, children }: { label: string; onPress: () 
         width: 48,
         height: 48,
         borderRadius: 24,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderWidth: 2,
         borderColor: colors.border,
         alignItems: 'center',
@@ -260,7 +260,7 @@ function Composer({ open, onClose, initialPlace }: { open: boolean; onClose: () 
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(20,21,24,0.4)' }} accessibilityLabel={t('বন্ধ করুন')} />
       <View style={{ backgroundColor: colors.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 10, paddingHorizontal: 20, paddingBottom: insets.bottom + 16, gap: 16 }}>
-        <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#D3D0C6' }} />
+        <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: themed('#D3D0C6', '#2C4740') }} />
         <Txt size={23} weight={700}>
           {t('এখানকার পরিস্থিতি জানান')}
         </Txt>
@@ -277,9 +277,9 @@ function Composer({ open, onClose, initialPlace }: { open: boolean; onClose: () 
                   onPress={() => setPlace(on ? null : d.slug)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  style={{ height: 40, paddingHorizontal: 14, borderRadius: 14, justifyContent: 'center', backgroundColor: on ? colors.teal : colors.white, borderWidth: 2, borderColor: on ? colors.teal : colors.border }}
+                  style={{ height: 40, paddingHorizontal: 14, borderRadius: 14, justifyContent: 'center', backgroundColor: on ? colors.teal : colors.surface, borderWidth: 2, borderColor: on ? colors.teal : colors.border }}
                 >
-                  <Txt size={15} weight={600} color={on ? colors.limeBright : colors.ink}>
+                  <Txt size={15} weight={600} color={on ? colors.limeBright : colors.text}>
                     {d.name[lang]}
                   </Txt>
                 </Pressable>
@@ -298,14 +298,14 @@ function Composer({ open, onClose, initialPlace }: { open: boolean; onClose: () 
             minHeight: 110,
             maxHeight: 180,
             borderRadius: 20,
-            backgroundColor: colors.white,
+            backgroundColor: colors.surface,
             borderWidth: 2,
-            borderColor: colors.ink,
+            borderColor: colors.outline,
             borderBottomWidth: 5,
             padding: 16,
             fontSize: 17,
             fontFamily: uiFont(lang, 400),
-            color: colors.ink,
+            color: colors.text,
             textAlignVertical: 'top',
           }}
         />
@@ -316,15 +316,15 @@ function Composer({ open, onClose, initialPlace }: { open: boolean; onClose: () 
               onPress={() => setPhoto(null)}
               accessibilityRole="button"
               accessibilityLabel={t('মুছুন')}
-              style={{ position: 'absolute', top: 10, right: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}
+              style={{ position: 'absolute', top: 10, right: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
             >
-              <CloseIcon size={18} color={colors.ink} strokeWidth={2.4} />
+              <CloseIcon size={18} color={colors.text} strokeWidth={2.4} />
             </Pressable>
           </View>
         ) : (
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <PickButton icon={<CameraIcon size={20} color={colors.ink} strokeWidth={2.2} />} label={t('ছবি তুলুন')} onPress={() => pick(true)} />
-            <PickButton icon={<ImageIcon size={20} color={colors.ink} strokeWidth={2.2} />} label={t('গ্যালারি')} onPress={() => pick(false)} />
+            <PickButton icon={<CameraIcon size={20} color={colors.text} strokeWidth={2.2} />} label={t('ছবি তুলুন')} onPress={() => pick(true)} />
+            <PickButton icon={<ImageIcon size={20} color={colors.text} strokeWidth={2.2} />} label={t('গ্যালারি')} onPress={() => pick(false)} />
           </View>
         )}
         {failed ? (
@@ -350,7 +350,7 @@ function PickButton({ icon, label, onPress }: { icon: React.ReactNode; label: st
         flex: 1,
         height: 50,
         borderRadius: 16,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surface,
         borderWidth: 2,
         borderColor: colors.border,
         flexDirection: 'row',

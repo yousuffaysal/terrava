@@ -45,7 +45,7 @@ import {
   type SavedCard,
 } from '@/services/shareCards';
 import { uiFont } from '@/theme/fonts';
-import { colors, space } from '@/theme/tokens';
+import { colors, space, themed } from '@/theme/tokens';
 
 const CITIES: { bn: string; en: string; lat: number; lng: number }[] = [
   { bn: 'ঢাকা', en: 'Dhaka', lat: 23.8103, lng: 90.4125 },
@@ -254,7 +254,7 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
 
         <View style={{ paddingHorizontal: space.screenX, gap: 26 }}>
           <Section title={t('রুট')} note={t('যেকোনো দুটো জায়গার নাম লিখুন, কার্ড নিজে থেকেই তৈরি হবে')}>
-            <View style={{ backgroundColor: colors.white, borderRadius: 22, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.border }}>
+            <View style={{ backgroundColor: colors.surface, borderRadius: 22, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.border }}>
               <RouteField label={t('কোথা থেকে')} value={fromLabel} dot={colors.ink} onPress={() => setPicker('from')} />
               <View style={{ height: 2, backgroundColor: colors.border, marginLeft: 46 }} />
               <RouteField label={t('কোথায়')} value={toLabel} dot={colors.lime} onPress={() => setPicker('to')} />
@@ -333,7 +333,7 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
                     onPress={() => set({ theme: th.key })}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
-                    style={{ flex: 1, height: 64, borderRadius: 18, backgroundColor: th.bg, borderWidth: 3, borderColor: active ? colors.ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ flex: 1, height: 64, borderRadius: 18, backgroundColor: th.bg, borderWidth: 3, borderColor: active ? colors.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}
                   >
                     <Txt size={15.5} weight={800} color={th.fg}>
                       {t(th.label)}
@@ -345,8 +345,8 @@ function Builder({ initial, saved, places, home }: { initial: CardData; saved: S
           </Section>
 
           {note ? (
-            <View style={{ backgroundColor: note.ok ? colors.okTint : '#FBE1E2', borderRadius: 16, padding: 14 }}>
-              <Txt size={14.5} weight={600}>
+            <View style={{ backgroundColor: note.ok ? colors.okTint : themed('#FBE1E2', '#3A1C20'), borderRadius: 16, padding: 14 }}>
+              <Txt color={(note.ok ? colors.text : colors.ink)} size={14.5} weight={600}>
                 {note.text}
               </Txt>
             </View>
@@ -414,7 +414,7 @@ function Stepper({ label, display, value, min = 0, max = 99, onChange, onStep }:
     </Pressable>
   );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.white, borderRadius: 18, borderWidth: 2, borderColor: colors.border, padding: 8, paddingLeft: 14 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 18, borderWidth: 2, borderColor: colors.border, padding: 8, paddingLeft: 14 }}>
       <Txt size={15} weight={700} color={colors.text2} style={{ flex: 1 }}>
         {label}
       </Txt>
@@ -499,7 +499,7 @@ function PlacePicker({ mode, places, home, onClose, onPick }: { mode: 'from' | '
   };
 
   const row = (key: string, title: string, sub: string | null, onPress: () => void, icon?: ReactNode) => (
-    <Pressable key={key} onPress={onPress} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 16, borderWidth: 2, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: 14 }}>
+    <Pressable key={key} onPress={onPress} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 2, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: 14 }}>
       {icon ?? <MapPin size={18} color={colors.teal} />}
       <View style={{ flex: 1 }}>
         <Txt size={16.5} weight={700} numberOfLines={1}>
@@ -526,7 +526,7 @@ function PlacePicker({ mode, places, home, onClose, onPick }: { mode: 'from' | '
             </Txt>
             <IconButton icon={X} label={t('বন্ধ করুন')} onPress={onClose} />
           </View>
-          <View style={{ height: 52, borderRadius: 18, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 8 }}>
+          <View style={{ height: 52, borderRadius: 18, borderWidth: 2, borderColor: colors.outline, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 8 }}>
             <Search size={18} color={colors.text3} />
             <TextInput
               value={q}
@@ -535,7 +535,7 @@ function PlacePicker({ mode, places, home, onClose, onPick }: { mode: 'from' | '
               placeholderTextColor={colors.text4}
               autoFocus
               autoCorrect={false}
-              style={{ flex: 1, fontSize: 16, fontFamily: uiFont(lang, 600), color: colors.ink }}
+              style={{ flex: 1, fontSize: 16, fontFamily: uiFont(lang, 600), color: colors.text }}
             />
             {remote.isFetching ? <ActivityIndicator size="small" color={colors.teal} /> : null}
           </View>

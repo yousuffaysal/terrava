@@ -6,7 +6,7 @@ import { colors } from '@/theme/tokens';
 export function Robot({ size = 34 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40" fill="none">
-      <Line x1="20" y1="4.5" x2="20" y2="10" stroke={colors.ink} strokeWidth={2.5} strokeLinecap="round" />
+      <Line x1="20" y1="4.5" x2="20" y2="10" stroke={colors.text} strokeWidth={2.5} strokeLinecap="round" />
       <Circle cx="20" cy="4" r="3" fill={colors.teal} />
       <Rect x="6" y="10" width="28" height="22" rx="9" fill={colors.ink} />
       <Rect x="2.5" y="17" width="4" height="8" rx="2" fill={colors.ink} />

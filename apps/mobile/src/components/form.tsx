@@ -68,12 +68,12 @@ export function Input({ style, ...props }: TextInputProps) {
           borderRadius: 18,
           borderWidth: 2,
           borderBottomWidth: 4,
-          borderColor: focus ? colors.ink : colors.border,
-          backgroundColor: colors.white,
+          borderColor: focus ? colors.outline : colors.border,
+          backgroundColor: colors.surface,
           paddingHorizontal: 16,
           fontSize: 16.5,
           fontFamily: uiFont(lang, 600),
-          color: colors.ink,
+          color: colors.text,
         },
         style,
       ]}
@@ -95,7 +95,7 @@ export function ChipButton({ label, active, onPress, small, icon: Icon }: { labe
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: active ? colors.ink : colors.white,
+        backgroundColor: active ? colors.ink : colors.surface,
         borderWidth: 2,
         borderBottomWidth: active ? 2 : 4,
         borderColor: active ? colors.ink : colors.border,
@@ -103,7 +103,7 @@ export function ChipButton({ label, active, onPress, small, icon: Icon }: { labe
       })}
     >
       {Icon ? <Icon size={17} color={active ? colors.lime : colors.teal} strokeWidth={2.2} /> : null}
-      <Txt size={small ? 14.5 : 15.5} weight={700} color={active ? colors.lime : colors.ink}>
+      <Txt size={small ? 14.5 : 15.5} weight={700} color={active ? colors.lime : colors.text}>
         {label}
       </Txt>
     </Pressable>

@@ -21,16 +21,16 @@ import { useAddToPacking, useAskAssistant, useAssistantHistory, type AskError, t
 import { useSession } from '@/services/auth';
 import { photoOf, useDestinations, type Destination } from '@/services/destinations';
 import { uiFont } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, live } from '@/theme/tokens';
 
 const STARTERS = ['এই মাসে কোথায় যাব?', 'ভিড় কম কোথায়?', 'পাহাড়ে যেতে কী কী নিয়ে যাব?'];
 
-const IDEAS = [
+const IDEAS = live(() => ([
   { icon: MapIcon, tint: colors.limeTint, title: '৩ দিনের প্ল্যান', ask: 'এই মাসে ৩ দিনের একটা ট্রিপ প্ল্যান করে দাও' },
   { icon: CloudSun, tint: colors.infoTint, title: 'আবহাওয়া', ask: 'এই সপ্তাহে কক্সবাজারের আবহাওয়া কেমন?' },
   { icon: Backpack, tint: colors.warnTint, title: 'কী নিয়ে যাব', ask: 'পাহাড়ে যেতে কী কী নিয়ে যাব?' },
   { icon: TreePine, tint: colors.okTint, title: 'নিরিবিলি জায়গা', ask: 'ভিড় কম কোথায় যাব?' },
-];
+]));
 
 export default function Assistant() {
   const { t, lang } = useT();
@@ -76,7 +76,7 @@ export default function Assistant() {
             width: 48,
             height: 48,
             borderRadius: 24,
-            backgroundColor: colors.white,
+            backgroundColor: colors.surface,
             borderWidth: 2,
             borderColor: colors.border,
             alignItems: 'center',
@@ -84,7 +84,7 @@ export default function Assistant() {
             transform: [{ scale: pressed ? 0.94 : 1 }],
           })}
         >
-          <BackIcon size={22} color={colors.ink} strokeWidth={2.1} />
+          <BackIcon size={22} color={colors.text} strokeWidth={2.1} />
         </Pressable>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Txt size={19} weight={700} align="center">
@@ -145,7 +145,7 @@ export default function Assistant() {
                   height: 44,
                   paddingHorizontal: 16,
                   borderRadius: 14,
-                  backgroundColor: colors.white,
+                  backgroundColor: colors.surface,
                   borderWidth: 2,
                   borderColor: colors.border,
                   justifyContent: 'center',
@@ -163,9 +163,9 @@ export default function Assistant() {
           style={{
             height: 62,
             borderRadius: 22,
-            backgroundColor: colors.white,
+            backgroundColor: colors.surface,
             borderWidth: 2,
-            borderColor: colors.ink,
+            borderColor: colors.outline,
             borderBottomWidth: 5,
             flexDirection: 'row',
             alignItems: 'center',
@@ -183,12 +183,12 @@ export default function Assistant() {
             returnKeyType="send"
             onSubmitEditing={() => send(text)}
             maxLength={1000}
-            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.ink, paddingVertical: 0 }}
+            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.text, paddingVertical: 0 }}
             accessibilityLabel={t('যেকোনো প্রশ্ন করুন')}
           />
           {/* Voice: the phone keyboard's own dictation mic does speech-to-text. */}
           <Pressable onPress={() => input.current?.focus()} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('ভয়েস সার্চ')}>
-            <MicIcon size={22} color={colors.ink} strokeWidth={2.2} />
+            <MicIcon size={22} color={colors.text} strokeWidth={2.2} />
           </Pressable>
           <Raised
             face={colors.ink}
@@ -241,7 +241,7 @@ function AssistantBubble({ children, padded = true, wide }: { children: React.Re
           flexShrink: 1,
           flexGrow: wide ? 1 : 0,
           maxWidth: wide ? undefined : 320,
-          backgroundColor: colors.white,
+          backgroundColor: colors.surface,
           borderWidth: 2,
           borderColor: colors.border,
           borderBottomWidth: 5,
@@ -275,7 +275,7 @@ function Answer({ m }: { m: ChatMessage }) {
             {m.checklist.map((c) => (
               <View key={c} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
                 <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' }}>
-                  <CheckIcon size={16} color={colors.ink} strokeWidth={3} />
+                  <CheckIcon size={16} color={colors.text} strokeWidth={3} />
                 </View>
                 <Txt size={16} style={{ flexShrink: 1 }}>
                   {c}
@@ -328,7 +328,7 @@ function Typing() {
       </View>
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors.surface,
           borderWidth: 2,
           borderColor: colors.border,
           borderBottomWidth: 5,
@@ -397,7 +397,7 @@ function Welcome({ onAsk }: { onAsk: (q: string) => void }) {
             style={({ pressed }) => ({
               flexBasis: '47%',
               flexGrow: 1,
-              backgroundColor: colors.white,
+              backgroundColor: colors.surface,
               borderRadius: 22,
               borderWidth: 2,
               borderColor: colors.border,
@@ -408,7 +408,7 @@ function Welcome({ onAsk }: { onAsk: (q: string) => void }) {
             })}
           >
             <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: i.tint, alignItems: 'center', justifyContent: 'center' }}>
-              <i.icon size={21} color={colors.ink} strokeWidth={2.1} />
+              <i.icon size={21} color={colors.text} strokeWidth={2.1} />
             </View>
             <Txt size={16} weight={800}>
               {t(i.title)}
@@ -464,7 +464,7 @@ function PlacesCard({ slugs }: { slugs: string[] }) {
               {[d.region?.[lang], d.short[lang]].filter(Boolean).join(' · ')}
             </Txt>
           </View>
-          <ChevronRightIcon size={20} color={colors.ink} strokeWidth={2.3} />
+          <ChevronRightIcon size={20} color={colors.text} strokeWidth={2.3} />
         </Pressable>
       ))}
     </View>

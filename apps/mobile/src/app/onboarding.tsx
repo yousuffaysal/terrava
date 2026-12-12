@@ -93,7 +93,7 @@ export default function Onboarding() {
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: 'rgba(0,0,0,0.1)' }} />
           </Animated.View>
         </Pressable>
-        <View style={{ height: 36, padding: 3, borderRadius: 12, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, flexDirection: 'row', gap: 2 }}>
+        <View style={{ height: 36, padding: 3, borderRadius: 12, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, flexDirection: 'row', gap: 2 }}>
           {(['bn', 'en'] as const).map((l) => (
             <Pressable
               key={l}
@@ -114,7 +114,7 @@ export default function Onboarding() {
           hitSlop={12}
           style={{ height: 36, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.88)', justifyContent: 'center' }}
         >
-          <Txt size={15} weight={700} color={colors.ink}>
+          <Txt size={15} weight={700} color={colors.text}>
             {t('এড়িয়ে যান')}
           </Txt>
         </Pressable>
@@ -176,9 +176,9 @@ function Suggestion({ cw }: { cw: number }) {
         </View>
       </View>
       <View style={{ position: 'absolute', left: 0, bottom: 0, width: Math.min(cw, 320) }}>
-        <View style={[{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }, cardShadow]}>
+        <View style={[{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }, cardShadow]}>
           <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.limeTint, alignItems: 'center', justifyContent: 'center' }}>
-            <CalendarDays size={22} color={colors.ink} />
+            <CalendarDays size={22} color={colors.text} />
           </View>
           <View style={{ flex: 1, gap: 1 }}>
             <Txt size={14} color={colors.text2}>
@@ -350,7 +350,7 @@ function Passport({ cw, active }: { cw: number; active: boolean }) {
         }}
       >
         <View style={{ backgroundColor: colors.lime, paddingVertical: 16, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Txt size={18} weight={700}>
+          <Txt color={colors.ink} size={18} weight={700}>
             {t('ডিজিটাল ট্রাভেল পাসপোর্ট')}
           </Txt>
           <Globe size={22} color={colors.ink} />
@@ -420,7 +420,7 @@ function Stamp({ place, date, ink }: { place: string; date: string; ink: string 
 
 function Badge({ icon: Icon, bg, fg, label }: { icon: typeof Award; bg: string; fg: string; label: string }) {
   return (
-    <View style={[{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, flexDirection: 'row', gap: 10, alignItems: 'center' }, cardShadow, { shadowOpacity: 0.12 }]}>
+    <View style={[{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, flexDirection: 'row', gap: 10, alignItems: 'center' }, cardShadow, { shadowOpacity: 0.12 }]}>
       <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
         <Icon size={22} color={fg} />
       </View>
@@ -446,7 +446,7 @@ function SharePill({ anim, style }: { anim: Animated.Value; style: ViewStyle }) 
     >
       <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.lime, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.ink }, cardShadow]}>
         <Share2 size={16} color={colors.ink} strokeWidth={2.5} />
-        <Txt size={14.5} weight={800}>
+        <Txt color={colors.ink} size={14.5} weight={800}>
           {t('শেয়ার করুন')}
         </Txt>
       </View>

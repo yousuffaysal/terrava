@@ -14,7 +14,7 @@ import { addDays, toIsoDate } from '@/services/starterPlan';
 import type { Destination } from '@/services/destinations';
 import { shortDate } from '@/utils/dates';
 import { uiFont } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, themed } from '@/theme/tokens';
 
 export { clock, distLabel } from '@/utils/dates';
 
@@ -38,7 +38,7 @@ export function RoundButton({ icon: I, onPress, label, dark, tone }: { icon: Ico
         transform: [{ scale: pressed ? 0.92 : 1 }],
       })}
     >
-      <I size={22} color={dark ? colors.lime : colors.ink} strokeWidth={2.2} />
+      <I size={22} color={dark ? colors.lime : colors.text} strokeWidth={2.2} />
     </Pressable>
   );
 }
@@ -50,7 +50,7 @@ export function PageHeader({ title, right, onBack, dark }: { title: string; righ
   return (
     <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <RoundButton icon={BackIcon} label={t('ফিরে যান')} onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/trips')))} />
-      <Txt size={19} weight={700} numberOfLines={1} color={dark ? colors.white : colors.ink} style={{ flex: 1, textAlign: 'center' }}>
+      <Txt size={19} weight={700} numberOfLines={1} color={dark ? colors.white : colors.text} style={{ flex: 1, textAlign: 'center' }}>
         {title}
       </Txt>
       <View style={{ width: 48, alignItems: 'flex-end' }}>{right}</View>
@@ -80,7 +80,7 @@ export function FieldCard({
       accessibilityRole={onPress ? 'button' : undefined}
       style={({ pressed }) => [
         {
-          backgroundColor: colors.white,
+          backgroundColor: colors.surface,
           borderWidth: 2,
           borderBottomWidth: 5,
           borderColor: colors.border,
@@ -97,7 +97,7 @@ export function FieldCard({
     >
       {I ? (
         <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
-          <I size={21} color={colors.ink} strokeWidth={2.1} />
+          <I size={21} color={colors.text} strokeWidth={2.1} />
         </View>
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -126,9 +126,9 @@ export function DateStrip({ value, onChange, from, days = 120 }: { value: string
             onPress={() => onChange(d)}
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
-            style={{ height: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', backgroundColor: on ? colors.ink : colors.white, borderWidth: 2, borderColor: on ? colors.ink : colors.border }}
+            style={{ height: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', backgroundColor: on ? colors.ink : colors.surface, borderWidth: 2, borderColor: on ? colors.ink : colors.border }}
           >
-            <Txt size={15} weight={700} color={on ? colors.lime : colors.ink}>
+            <Txt size={15} weight={700} color={on ? colors.lime : colors.text}>
               {shortDate(d, lang)}
             </Txt>
           </Pressable>
@@ -154,14 +154,14 @@ export function DestinationSheet({ visible, items, value, onPick, onClose }: { v
           </Txt>
           <RoundButton icon={CloseIcon} label={t('বন্ধ করুন')} onPress={onClose} />
         </View>
-        <View style={{ margin: 20, marginBottom: 10, height: 54, borderRadius: 20, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}>
+        <View style={{ margin: 20, marginBottom: 10, height: 54, borderRadius: 20, borderWidth: 2, borderColor: colors.outline, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}>
           <SearchIcon size={20} color={colors.text3} />
           <TextInput
             value={q}
             onChangeText={setQ}
             placeholder={t('জায়গার নাম লিখুন')}
             placeholderTextColor={colors.text5}
-            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.ink }}
+            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.text }}
           />
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 24, gap: 8 }} keyboardShouldPersistTaps="handled">
@@ -181,12 +181,12 @@ export function DestinationSheet({ visible, items, value, onPick, onClose }: { v
                   borderRadius: 20,
                   borderWidth: 2,
                   borderColor: on ? colors.limeDark : colors.border,
-                  backgroundColor: on ? '#EEF7C9' : colors.white,
+                  backgroundColor: on ? themed('#EEF7C9', '#2A3A1C') : colors.surface,
                   transform: [{ scale: pressed ? 0.98 : 1 }],
                 })}
               >
                 <View style={{ flex: 1 }}>
-                  <Txt size={17} weight={700}>
+                  <Txt color={(on ? colors.ink : colors.text)} size={17} weight={700}>
                     {d.name[lang]}
                   </Txt>
                   {d.region ? (
@@ -195,7 +195,7 @@ export function DestinationSheet({ visible, items, value, onPick, onClose }: { v
                     </Txt>
                   ) : null}
                 </View>
-                {on ? <CheckIcon size={22} color={colors.ink} strokeWidth={2.6} /> : null}
+                {on ? <CheckIcon size={22} color={(on ? colors.ink : colors.text)} strokeWidth={2.6} /> : null}
               </Pressable>
             );
           })}

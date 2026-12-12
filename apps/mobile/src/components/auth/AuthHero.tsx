@@ -216,7 +216,7 @@ export function AuthHero({ height, top, sent }: { height: number; top: number; s
               width: 68,
               height: 56,
               borderRadius: 16,
-              backgroundColor: colors.white,
+              backgroundColor: colors.surface,
               borderBottomWidth: 5,
               borderBottomColor: colors.borderStrong,
               alignItems: 'center',

@@ -33,7 +33,7 @@ import {
 import { BN_MONTHS, EN_MONTHS } from '@/utils/dates';
 import { toBanglaDigits } from '@/i18n';
 import { uiFont } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, themed } from '@/theme/tokens';
 
 type IconT = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -57,10 +57,10 @@ export function GroupCard({ g, onPress }: { g: Group; onPress?: () => void }) {
   return (
     <Raised face={colors.lime} base={colors.limeDark} depth={6} radius={26} onPress={onPress} label={g.title} faceStyle={{ paddingVertical: 16, paddingHorizontal: 18, gap: 12 }}>
       <View>
-        <Txt size={23} weight={700} numberOfLines={2}>
+        <Txt color={colors.ink} size={23} weight={700} numberOfLines={2}>
           {g.title}
         </Txt>
-        <Txt size={15.5} numberOfLines={1}>
+        <Txt color={colors.ink} size={15.5} numberOfLines={1}>
           {[g.destination?.[lang === 'bn' ? 'name_bn' : 'name_en'], groupDates(g.startDate, g.endDate, lang)].filter(Boolean).join(' · ')}
         </Txt>
       </View>
@@ -72,7 +72,7 @@ export function GroupCard({ g, onPress }: { g: Group; onPress?: () => void }) {
             </View>
           ))}
         </View>
-        <Txt size={16} weight={700}>
+        <Txt color={colors.ink} size={16} weight={700}>
           {lang === 'bn' ? `${formatNumber(g.members.length, lang)} জন সদস্য` : `${g.members.length} ${g.members.length === 1 ? 'member' : 'members'}`}
         </Txt>
       </View>
@@ -98,7 +98,7 @@ function PollCard({ poll, tripId }: { poll: Poll; tripId: string }) {
   const vote = useVote(tripId);
   const top = Math.max(...poll.options.map((o) => o.votes));
   return (
-    <View style={{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, gap: 8 }}>
+    <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
         <Txt size={17} weight={700} style={{ flex: 1 }}>
           {poll.question}
@@ -122,7 +122,7 @@ function PollCard({ poll, tripId }: { poll: Poll; tripId: string }) {
               height: 42,
               borderRadius: 14,
               overflow: 'hidden',
-              backgroundColor: mine ? '#EEF7C9' : colors.paper,
+              backgroundColor: mine ? themed('#EEF7C9', '#2A3A1C') : colors.paper,
               borderWidth: 2,
               borderColor: mine ? colors.limeDark : colors.border,
               flexDirection: 'row',
@@ -132,14 +132,14 @@ function PollCard({ poll, tripId }: { poll: Poll; tripId: string }) {
               transform: [{ scale: pressed ? 0.98 : 1 }],
             })}
           >
-            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, backgroundColor: mine || lead ? 'rgba(205,232,74,0.55)' : '#E9E7E0' }} />
+            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, backgroundColor: mine || lead ? 'rgba(205,232,74,0.55)' : themed('#E9E7E0', '#1C352E') }} />
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              {mine ? <CheckIcon size={18} color={colors.ink} strokeWidth={2.6} /> : null}
-              <Txt size={16.5} weight={mine ? 700 : 600} numberOfLines={1} style={{ flexShrink: 1 }}>
+              {mine ? <CheckIcon size={18} color={(mine ? colors.ink : colors.text)} strokeWidth={2.6} /> : null}
+              <Txt color={(mine ? colors.ink : colors.text)} size={16.5} weight={mine ? 700 : 600} numberOfLines={1} style={{ flexShrink: 1 }}>
                 {o.label}
               </Txt>
             </View>
-            <Txt size={16} weight={700}>
+            <Txt color={(mine ? colors.ink : colors.text)} size={16} weight={700}>
               {formatNumber(o.votes, lang)}
             </Txt>
           </Pressable>
@@ -175,7 +175,7 @@ function PhoneRow({ g }: { g: Group }) {
           placeholder="01XXXXXXXXX"
           placeholderTextColor={colors.text5}
           maxLength={20}
-          style={{ flex: 1, height: 46, borderRadius: 14, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.paper, paddingHorizontal: 12, fontSize: 16, fontFamily: uiFont(lang, 600), color: colors.ink }}
+          style={{ flex: 1, height: 46, borderRadius: 14, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.paper, paddingHorizontal: 12, fontSize: 16, fontFamily: uiFont(lang, 600), color: colors.text }}
         />
         <Pressable
           disabled={share.isPending || phone.trim() === (mine.phone ?? '') || (!!phone.trim() && !valid)}
@@ -202,7 +202,7 @@ function Composer({ kind, tripId, onClose }: { kind: 'announcement' | 'poll'; tr
   const busy = send.isPending || poll.isPending;
   const filled = options.map((o) => o.trim()).filter(Boolean);
   const ok = kind === 'announcement' ? text.trim().length >= 2 : text.trim().length >= 2 && filled.length >= 2;
-  const input = { fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.ink, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 };
+  const input = { fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.text, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 };
 
   async function submit() {
     try {
@@ -289,7 +289,7 @@ export function GroupHub({ g }: { g: Group }) {
     <View style={{ gap: 12 }}>
       {alert ? (
         <Raised face={colors.red} base="#A92F33" depth={5} radius={22} onPress={() => router.push({ pathname: '/group/sos/[id]', params: { id: alert.id } } as unknown as Href)} faceStyle={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconDot icon={SirenIcon} bg={colors.white} color={colors.red} />
+          <IconDot icon={SirenIcon} bg={colors.surface} color={colors.red} />
           <View style={{ flex: 1 }}>
             <Txt size={16.5} weight={700} color={colors.white}>
               {`${author(alert.userId)?.name ?? t('একজন সদস্য')} ${t('জরুরি সহায়তা চেয়েছেন')}`}
@@ -304,8 +304,8 @@ export function GroupHub({ g }: { g: Group }) {
       <GroupCard g={g} />
 
       {announcement ? (
-        <View style={{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-          <IconDot icon={MegaphoneIcon} bg="#FFF1D6" />
+        <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+          <IconDot icon={MegaphoneIcon} bg={themed('#FFF1D6', '#33280F')} />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt size={16.5} weight={700}>
               {announcement.kind === 'meeting' ? `${t('মিটিং পয়েন্ট')}: ${announcement.meetingPlace ?? ''}` : announcement.body}
@@ -317,7 +317,7 @@ export function GroupHub({ g }: { g: Group }) {
         </View>
       ) : leader ? (
         <Pressable onPress={() => setCompose('announcement')} accessibilityRole="button" style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: colors.text5, borderRadius: 24, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconDot icon={MegaphoneIcon} bg="#FFF1D6" />
+          <IconDot icon={MegaphoneIcon} bg={themed('#FFF1D6', '#33280F')} />
           <Txt size={16} weight={600} color={colors.text2} style={{ flex: 1 }}>
             {t('প্রথম ঘোষণা দিন: কখন, কোথায় সবাই থাকবেন')}
           </Txt>
@@ -328,9 +328,9 @@ export function GroupHub({ g }: { g: Group }) {
 
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
         <ToolTile icon={MapIcon} label={t('ম্যাপ')} bg={colors.ink} fg={colors.lime} onPress={() => router.push(groupPath(g.id, 'map'))} />
-        <ToolTile icon={ChatIcon} label={t('চ্যাট')} bg="#DCEEFA" onPress={() => router.push(groupPath(g.id, 'chat'))} />
-        <ToolTile icon={RollIcon} label={t('হাজিরা')} bg="#DDF2E3" onPress={() => router.push(groupPath(g.id, 'tools', { tab: 'roll' }))} />
-        <ToolTile icon={WalletIcon} label={t('খরচ')} bg="#F6E7CF" onPress={() => router.push(groupPath(g.id, 'tools', { tab: 'expense' }))} />
+        <ToolTile icon={ChatIcon} label={t('চ্যাট')} bg={themed('#DCEEFA', '#10283A')} onPress={() => router.push(groupPath(g.id, 'chat'))} />
+        <ToolTile icon={RollIcon} label={t('হাজিরা')} bg={themed('#DDF2E3', '#11301F')} onPress={() => router.push(groupPath(g.id, 'tools', { tab: 'roll' }))} />
+        <ToolTile icon={WalletIcon} label={t('খরচ')} bg={themed('#F6E7CF', '#33280F')} onPress={() => router.push(groupPath(g.id, 'tools', { tab: 'expense' }))} />
       </View>
 
       {leader ? (
@@ -384,7 +384,7 @@ export function GroupHub({ g }: { g: Group }) {
         </Raised>
       ) : null}
 
-      <View style={{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 12 }}>
+      <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 12 }}>
         <Txt size={17} weight={700}>
           {t('সদস্য')}
         </Txt>
@@ -407,9 +407,9 @@ export function GroupHub({ g }: { g: Group }) {
                   onPress={() => setRole.mutate({ userId: m.userId, role: m.role === 'leader' ? 'member' : 'leader' })}
                   disabled={setRole.isPending}
                   accessibilityRole="button"
-                  style={({ pressed }) => ({ height: 36, paddingHorizontal: 12, borderRadius: 12, backgroundColor: m.role === 'leader' ? colors.paper : '#EEF7C9', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+                  style={({ pressed }) => ({ height: 36, paddingHorizontal: 12, borderRadius: 12, backgroundColor: m.role === 'leader' ? colors.paper : themed('#EEF7C9', '#2A3A1C'), justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
                 >
-                  <Txt size={13.5} weight={700}>
+                  <Txt color={(m.role === 'leader' ? colors.text : colors.ink)} size={13.5} weight={700}>
                     {m.role === 'leader' ? t('সদস্য করুন') : t('সহকারী করুন')}
                   </Txt>
                 </Pressable>

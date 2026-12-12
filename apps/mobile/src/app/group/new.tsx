@@ -95,7 +95,7 @@ export default function NewGroup() {
               maxLength={120}
               placeholder={t('যেমন: CSE ২০২২ ব্যাচ ট্যুর')}
               placeholderTextColor={colors.text5}
-              style={{ fontSize: 18, fontFamily: uiFont(lang, 700), color: colors.ink, paddingVertical: 2 }}
+              style={{ fontSize: 18, fontFamily: uiFont(lang, 700), color: colors.text, paddingVertical: 2 }}
             />
           </FieldCard>
 
@@ -116,12 +116,12 @@ export default function NewGroup() {
           </FieldCard>
 
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <FieldCard label={t('যাত্রা')} onPress={made ? undefined : () => setOpen(open === 'start' ? null : 'start')} style={{ flex: 1, borderColor: open === 'start' ? colors.ink : colors.border }}>
+            <FieldCard label={t('যাত্রা')} onPress={made ? undefined : () => setOpen(open === 'start' ? null : 'start')} style={{ flex: 1, borderColor: open === 'start' ? colors.outline : colors.border }}>
               <Txt size={18} weight={700} numberOfLines={1}>
                 {longDate(start, lang)}
               </Txt>
             </FieldCard>
-            <FieldCard label={t('ফেরা')} onPress={made ? undefined : () => setOpen(open === 'end' ? null : 'end')} style={{ flex: 1, borderColor: open === 'end' ? colors.ink : colors.border }}>
+            <FieldCard label={t('ফেরা')} onPress={made ? undefined : () => setOpen(open === 'end' ? null : 'end')} style={{ flex: 1, borderColor: open === 'end' ? colors.outline : colors.border }}>
               <Txt size={18} weight={700} numberOfLines={1}>
                 {longDate(end, lang)}
               </Txt>
@@ -148,7 +148,7 @@ export default function NewGroup() {
             />
           ) : null}
 
-          <View style={{ backgroundColor: colors.white, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 10 }}>
+          <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderBottomWidth: 5, borderColor: colors.border, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Avatar id={profile.data?.avatar ?? 'av-1'} diameter={40} ring={colors.white} />
               <View style={{ flex: 1 }}>
@@ -177,9 +177,9 @@ export default function NewGroup() {
 
           {/* Invite: QR + link. Before creation it shows what members will get. */}
           <Raised face={colors.ink} base="#000000" depth={6} radius={26} faceStyle={{ padding: 14, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-            <View style={{ width: 104, height: 104, borderRadius: 18, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 104, height: 104, borderRadius: 18, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
               {link ? (
-                <QRCode value={link} size={88} color={colors.ink} backgroundColor={colors.white} />
+                <QRCode value={link} size={88} color={colors.text} backgroundColor={colors.surface} />
               ) : (
                 <View style={{ width: 88, height: 88, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.text5, alignItems: 'center', justifyContent: 'center' }}>
                   <Txt size={12} color={colors.text3} align="center">

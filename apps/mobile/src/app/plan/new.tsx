@@ -188,7 +188,7 @@ export default function NewTrip() {
             placeholder={t('যেমন: উত্তরা, ঢাকা')}
             placeholderTextColor={colors.text4}
             maxLength={120}
-            style={{ fontSize: 18, fontFamily: uiFont(lang, 700), color: colors.ink, padding: 0 }}
+            style={{ fontSize: 18, fontFamily: uiFont(lang, 700), color: colors.text, padding: 0 }}
             accessibilityLabel={t('কোথা থেকে')}
           />
         </Row>
@@ -219,7 +219,7 @@ export default function NewTrip() {
               placeholderTextColor={colors.text4}
               keyboardType="number-pad"
               maxLength={7}
-              style={{ marginTop: 10, height: 48, borderRadius: 14, backgroundColor: colors.paper, paddingHorizontal: 14, fontSize: 17, fontFamily: uiFont(lang, 600), color: colors.ink }}
+              style={{ marginTop: 10, height: 48, borderRadius: 14, backgroundColor: colors.paper, paddingHorizontal: 14, fontSize: 17, fontFamily: uiFont(lang, 600), color: colors.text }}
             />
           ) : null}
         </Row>
@@ -232,7 +232,7 @@ export default function NewTrip() {
             placeholderTextColor={colors.text3}
             multiline
             maxLength={500}
-            style={{ minHeight: 70, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.ink, textAlignVertical: 'top' }}
+            style={{ minHeight: 70, fontSize: 17, fontFamily: uiFont(lang, 500), color: colors.text, textAlignVertical: 'top' }}
             accessibilityLabel={t('বিশেষ কিছু চান? এখানে লিখুন')}
           />
         </View>
@@ -285,9 +285,9 @@ export default function NewTrip() {
 
 function Row({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, padding: 14 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border, padding: 14 }}>
       <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon size={22} color={colors.ink} />
+        <Icon size={22} color={colors.text} />
       </View>
       <View style={{ flex: 1 }}>{children}</View>
     </View>
@@ -318,9 +318,9 @@ function Choice({ label, on, onPress }: { label: string; on: boolean; onPress: (
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected: on }}
-      style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: on ? colors.ink : colors.white, borderWidth: 2, borderColor: on ? colors.ink : colors.border }}
+      style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: on ? colors.ink : colors.surface, borderWidth: 2, borderColor: on ? colors.ink : colors.border }}
     >
-      <Txt size={14} weight={700} color={on ? colors.lime : colors.ink}>
+      <Txt size={14} weight={700} color={on ? colors.lime : colors.text}>
         {label}
       </Txt>
     </Pressable>
@@ -334,9 +334,9 @@ function Stepper({ label, value, min, max, onChange, format }: { label: string; 
       disabled={next < min || next > max}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', opacity: next < min || next > max ? 0.4 : 1 }}
+      style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', opacity: next < min || next > max ? 0.4 : 1 }}
     >
-      <Icon size={18} color={colors.ink} />
+      <Icon size={18} color={colors.text} />
     </Pressable>
   );
   return (
