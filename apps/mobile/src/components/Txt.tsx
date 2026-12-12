@@ -3,7 +3,7 @@ import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
 import { useLangStore } from '@/i18n';
 import { colors } from '@/theme/tokens';
-import { displayFont, labelFont, uiFont, type Weight } from '@/theme/fonts';
+import { brandFont, labelFont, uiFont, type Weight } from '@/theme/fonts';
 
 type Props = TextProps & {
   /** ui = Anek Bangla / Inter, label = Sora, display = Melons */
@@ -42,8 +42,13 @@ export function Txt({
   const lang = useLangStore((s) => s.lang);
   const nested = useContext(Nested);
   // Bangla text uses the Bangla font even in English mode (place names, chat).
-  const bangla = font === 'ui' && (lang === 'bn' || BANGLA.test(plain(children)));
-  const fontFamily = font === 'display' ? displayFont : font === 'label' ? labelFont(weight) : uiFont(bangla ? 'bn' : 'en', weight);
+  const text = plain(children);
+  const latinOnly = text.trim() !== '' && !BANGLA.test(text);
+  const heading = latinOnly && (font === 'display' || (font === 'ui' && size >= 22 && weight >= 700));
+  const bangla = !heading && (font === 'ui' || font === 'display') && (lang === 'bn' || !latinOnly);
+  // Headings speak in the logo's typeface (Melons). It has Latin letters only, so Bangla headings
+  // keep Anek Bangla; a big, heavy Latin line (an English-mode title) becomes a brand heading.
+  const fontFamily = heading ? brandFont : font === 'label' ? labelFont(weight) : uiFont(bangla ? 'bn' : 'en', font === 'display' ? 800 : weight);
   const lineHeight = Math.round(size * (bangla ? 1.4 : 1.25));
   const base: TextStyle = {
     fontFamily,
