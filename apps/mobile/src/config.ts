@@ -9,3 +9,6 @@ export const APP_TEAM = 'Team 130';
  * every app reload, then land on Home. Set to false to show them only once.
  */
 export const SHOW_INTRO_EVERY_LAUNCH = true;
+
+/** The person responsible for TERRAVA's work (the assistant names him and links here). */
+export const APP_CREATOR = { name: 'Yousuf H Faysal', nameBn: 'ইউসুফ এইচ ফয়সাল', url: 'https://github.com/yousuffaysal' };

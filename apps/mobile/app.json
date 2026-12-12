@@ -67,6 +67,12 @@
           "savePhotosPermission": "TERRAVA saves your trip card to your photos.",
           "isAccessMediaLocationEnabled": false
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "TERRAVA uses the microphone so you can ask the travel assistant by voice."
+        }
       ]
     ],
     "scheme": "terrava",
