@@ -5,7 +5,8 @@
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DestinationRow } from '@/components/DestinationRow';
@@ -48,6 +49,11 @@ export default function Explore() {
   const [category, setCategory] = useState<string | null>(params.category ?? null);
   const [gemsOnly, setGemsOnly] = useState(params.gems === '1');
   const [mode, setMode] = useState<Mode>(startMode(params));
+  const insets = useSafeAreaInsets();
+  const { height: screenH } = useWindowDimensions();
+  const mapH = Math.round(Math.min(screenH * 0.66, 600));
+  // Measured height of the header floating over the map (pins are fitted below it).
+  const [headerH, setHeaderH] = useState(260);
   const [focused, setFocused] = useState<string | null>(null);
   const [sheet, setSheet] = useState(0); // >0 = open; bumping it remounts the sheet with current filters
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -98,102 +104,135 @@ export default function Explore() {
   const active = (category ? 1 : 0) + (gemsOnly ? 1 : 0);
   const mapped = results.slice(0, 9);
 
+  const header = (
+    <>
+      <Txt size={34} weight={700}>
+        {t('এক্সপ্লোর')}
+      </Txt>
+
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View
+          style={{
+            flex: 1,
+            height: 58,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingHorizontal: 16,
+            backgroundColor: colors.white,
+            borderRadius: 20,
+            borderWidth: 2,
+            borderBottomWidth: 5,
+            borderColor: colors.ink,
+          }}
+        >
+          <SearchIcon size={22} color={colors.ink} strokeWidth={2.3} />
+          <TextInput
+            value={query}
+            onChangeText={onQuery}
+            placeholder={t('জায়গা, জেলা, উপজেলা বা গ্রাম')}
+            placeholderTextColor={colors.text3}
+            returnKeyType="search"
+            style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 600), color: colors.ink, paddingVertical: 0 }}
+            accessibilityLabel={t('গন্তব্য খুঁজুন')}
+          />
+          {query ? (
+            <Pressable onPress={() => onQuery('')} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('মুছুন')}>
+              <CloseIcon size={18} color={colors.text3} strokeWidth={2.4} />
+            </Pressable>
+          ) : null}
+        </View>
+        <Raised
+          face={colors.ink}
+          base="#000000"
+          depth={5}
+          radius={20}
+          onPress={() => {
+            setSheet((k) => k + 1);
+            setFiltersOpen(true);
+          }}
+          label={t('ফিল্টার')}
+          faceStyle={{ width: 58, height: 53, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <FilterIcon size={22} color={colors.lime} strokeWidth={2.4} />
+          {active ? (
+            <View
+              style={{
+                position: 'absolute',
+                top: -4,
+                right: -4,
+                minWidth: 20,
+                height: 20,
+                borderRadius: 10,
+                backgroundColor: colors.lime,
+                borderWidth: 2,
+                borderColor: colors.paper,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Txt size={11} weight={700} style={{ lineHeight: 14 }}>
+                {n(active)}
+              </Txt>
+            </View>
+          ) : null}
+        </Raised>
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Segment label={t('তালিকা')} active={mode === 'list'} onPress={() => setMode('list')} />
+        <Segment label={t('মানচিত্র')} active={mode === 'map'} onPress={() => setMode('map')} />
+        <Segment label={t('ঋতু অনুযায়ী')} active={mode === 'season'} onPress={() => setMode('season')} />
+      </View>
+
+      {category || gemsOnly ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {category ? <ActiveFilter label={t(CATEGORIES.find((c) => c.key === category)?.label ?? category)} onClear={() => setCategory(null)} /> : null}
+          {gemsOnly ? <ActiveFilter label={t('লুকানো রত্ন')} onClear={() => setGemsOnly(false)} /> : null}
+        </View>
+      ) : null}
+    </>
+  );
+
   return (
-    <TabScreen gap={16}>
-      <Pad gap={16}>
-        <Txt size={34} weight={700}>
-          {t('এক্সপ্লোর')}
-        </Txt>
-
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View
-            style={{
-              flex: 1,
-              height: 58,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-              paddingHorizontal: 16,
-              backgroundColor: colors.white,
-              borderRadius: 20,
-              borderWidth: 2,
-              borderBottomWidth: 5,
-              borderColor: colors.ink,
-            }}
-          >
-            <SearchIcon size={22} color={colors.ink} strokeWidth={2.3} />
-            <TextInput
-              value={query}
-              onChangeText={onQuery}
-              placeholder={t('জায়গা, জেলা, উপজেলা বা গ্রাম')}
-              placeholderTextColor={colors.text3}
-              returnKeyType="search"
-              style={{ flex: 1, fontSize: 17, fontFamily: uiFont(lang, 600), color: colors.ink, paddingVertical: 0 }}
-              accessibilityLabel={t('গন্তব্য খুঁজুন')}
-            />
-            {query ? (
-              <Pressable onPress={() => onQuery('')} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('মুছুন')}>
-                <CloseIcon size={18} color={colors.text3} strokeWidth={2.4} />
-              </Pressable>
-            ) : null}
-          </View>
-          <Raised
-            face={colors.ink}
-            base="#000000"
-            depth={5}
-            radius={20}
-            onPress={() => {
-              setSheet((k) => k + 1);
-              setFiltersOpen(true);
-            }}
-            label={t('ফিল্টার')}
-            faceStyle={{ width: 58, height: 53, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <FilterIcon size={22} color={colors.lime} strokeWidth={2.4} />
-            {active ? (
-              <View
-                style={{
-                  position: 'absolute',
-                  top: -4,
-                  right: -4,
-                  minWidth: 20,
-                  height: 20,
-                  borderRadius: 10,
-                  backgroundColor: colors.lime,
-                  borderWidth: 2,
-                  borderColor: colors.paper,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Txt size={11} weight={700} style={{ lineHeight: 14 }}>
-                  {n(active)}
-                </Txt>
-              </View>
-            ) : null}
-          </Raised>
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Segment label={t('তালিকা')} active={mode === 'list'} onPress={() => setMode('list')} />
-          <Segment label={t('মানচিত্র')} active={mode === 'map'} onPress={() => setMode('map')} />
-          <Segment label={t('ঋতু অনুযায়ী')} active={mode === 'season'} onPress={() => setMode('season')} />
-        </View>
-
-        {category || gemsOnly ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {category ? <ActiveFilter label={t(CATEGORIES.find((c) => c.key === category)?.label ?? category)} onClear={() => setCategory(null)} /> : null}
-            {gemsOnly ? <ActiveFilter label={t('লুকানো রত্ন')} onClear={() => setGemsOnly(false)} /> : null}
-          </View>
-        ) : null}
-
-        {mode === 'map' ? (
+    <TabScreen gap={16} padTop={mode !== 'map'}>
+      {mode === 'map' ? (
+        // Map mode: the map is the page's backdrop, edge to edge, with the header floating over it
+        // and a soft fade into the page below (no box).
+        <View style={{ height: mapH, marginBottom: -36 }}>
           <TileMap
-            height={186}
+            height={mapH}
+            radius={0}
+            insetTop={headerH}
+            attribution={false}
             points={mapped.map((d, i) => ({ key: d.slug, lat: d.lat, lng: d.lng, label: n(i + 1), tone: focused === d.slug || (!focused && i === 0) ? 'teal' : 'ink' }))}
             onPointPress={(slug) => setFocused(slug === focused ? null : slug)}
           />
-        ) : null}
+          <Svg pointerEvents="none" width="100%" height={mapH} style={{ position: 'absolute', left: 0, top: 0 }} preserveAspectRatio="none" viewBox={`0 0 10 ${mapH}`}>
+            <Defs>
+              <LinearGradient id="exploreFade" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={colors.paper} stopOpacity={0.94} />
+                <Stop offset={String((headerH * 0.55) / mapH)} stopColor={colors.paper} stopOpacity={0.7} />
+                <Stop offset={String((headerH + 10) / mapH)} stopColor={colors.paper} stopOpacity={0} />
+                <Stop offset="0.8" stopColor={colors.paper} stopOpacity={0} />
+                <Stop offset="1" stopColor={colors.paper} stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width="10" height={mapH} fill="url(#exploreFade)" />
+          </Svg>
+          <Txt size={9} font="label" color={colors.text3} style={{ position: 'absolute', right: 14, bottom: 44 }}>
+            © MapTiler © OpenStreetMap
+          </Txt>
+          <View
+            onLayout={(e) => setHeaderH(Math.round(e.nativeEvent.layout.height + e.nativeEvent.layout.y))}
+            style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 16 }}
+          >
+            <Pad gap={16}>{header}</Pad>
+          </View>
+        </View>
+      ) : null}
+      <Pad gap={16}>
+        {mode !== 'map' ? header : null}
 
         {mode === 'season' ? (
           <Txt size={15} color={colors.text2}>

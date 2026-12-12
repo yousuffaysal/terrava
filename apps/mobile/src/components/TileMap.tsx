@@ -59,6 +59,7 @@ export function TileMap({
   layer,
   mapStyle = STYLE,
   attribution = true,
+  insetTop = 0,
 }: {
   points: MapPoint[];
   height?: number;
@@ -77,18 +78,22 @@ export function TileMap({
   mapStyle?: string;
   /** Draw the built-in attribution; turn off only when the caller shows its own. */
   attribution?: boolean;
+  /** Height covered by content floating over the top of the map; points are fitted below it. */
+  insetTop?: number;
 }) {
   const [w, setW] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setW(Math.round(e.nativeEvent.layout.width));
 
   let body: ReactNode = null;
   if (w > 0 && mapConfigured && (points.length || fixedCenter)) {
-    const auto = points.length ? fit(points, w, height, 34, maxZoom) : { center: fixedCenter!, zoom: fixedZoom ?? 10 };
+    const visibleH = Math.max(height - insetTop, 80);
+    const auto = points.length ? fit(points, w, visibleH, 34, maxZoom) : { center: fixedCenter!, zoom: fixedZoom ?? 10 };
     const center = fixedCenter ?? auto.center;
     const z = fixedZoom ?? auto.zoom;
     const c = project(center.lat, center.lng, z);
     const left = c.x - w / 2;
-    const top = c.y - height / 2;
+    // Centre the fitted area in the part of the map below the inset.
+    const top = c.y - insetTop - visibleH / 2;
     const n = 2 ** z;
     const tiles: ReactNode[] = [];
     for (let tx = Math.floor(left / TILE); tx <= Math.floor((left + w) / TILE); tx++) {
