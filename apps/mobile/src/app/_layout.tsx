@@ -7,9 +7,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 
 import { GroupSosWatcher } from '@/components/GroupSosWatcher';
+import { NewsAlertPopup } from '@/components/news';
 import { queryClient } from '@/lib/queryClient';
 import { SplashIntro } from '@/components/SplashIntro';
 import { ThemeCurtain } from '@/components/ThemeCurtain';
+import { useIntroDone } from '@/store/news';
 import { useLangStore } from '@/i18n';
 import { Sentry } from '@/lib/sentry';
 import { useAuthListener } from '@/services/auth';
@@ -60,7 +62,10 @@ function IntroOverlay() {
   const [show, setShow] = useState(true);
   const [fade] = useState(() => new Animated.Value(1));
   const done = useCallback(() => {
-    Animated.timing(fade, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => setShow(false));
+    Animated.timing(fade, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => {
+      setShow(false);
+      useIntroDone.getState().setDone();
+    });
   }, [fade]);
   if (!show) return null;
   return (
@@ -101,9 +106,11 @@ function App() {
         <Stack.Screen name="group/[id]/tools" />
         <Stack.Screen name="group/sos/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="j/[code]" />
+        <Stack.Screen name="news" />
       </Stack>
       <GroupSosWatcher />
       <ThemeCurtain />
+      <NewsAlertPopup />
       <IntroOverlay />
     </QueryClientProvider>
   );

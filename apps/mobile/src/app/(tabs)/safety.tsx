@@ -35,6 +35,7 @@ import { Linking, Modal, Pressable, RefreshControl, ScrollView, Switch, TextInpu
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HazardList, LEVEL_TONE, LiveConditions } from '@/components/LiveConditions';
+import { NewsDigest } from '@/components/news';
 import { Pad, TabScreen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { Card } from '@/components/ui';
@@ -248,6 +249,10 @@ export default function Safety() {
               </Pressable>
             );
           })}
+        </View>
+
+        <View style={{ marginTop: 8 }}>
+          <NewsDigest slug={dest?.slug} districtSlug={dest?.districtSlug} />
         </View>
 
         <View style={{ gap: 10, marginTop: 8 }}>
