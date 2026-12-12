@@ -372,3 +372,34 @@ export function Button3D({
     </Raised>
   );
 }
+
+/**
+ * An outlined box standing on a ledge, drawn as two nested views (outline colour outside, face
+ * inside) instead of uneven border widths. Content is clipped to the inner face, so it can never
+ * cover or cut the outline at the rounded corners (iOS clips to the outer edge otherwise).
+ */
+export function Framed({
+  children,
+  radius: r = 24,
+  outline = colors.outline,
+  line = 2,
+  depth = 5,
+  face = colors.surface,
+  style,
+  faceStyle,
+}: {
+  children: ReactNode;
+  radius?: number;
+  outline?: string;
+  line?: number;
+  depth?: number;
+  face?: string;
+  style?: StyleProp<ViewStyle>;
+  faceStyle?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[{ backgroundColor: outline, borderRadius: r, padding: line, paddingBottom: line + depth }, style]}>
+      <View style={[{ backgroundColor: face, borderRadius: r - line, overflow: 'hidden' }, faceStyle]}>{children}</View>
+    </View>
+  );
+}

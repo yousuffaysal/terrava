@@ -39,7 +39,7 @@ import {
 import { Pad, TabScreen } from '@/components/Screen';
 import { TRAVEL_STYLE_ICON } from '@/components/travelStyle';
 import { Txt } from '@/components/Txt';
-import { Avatar, Button3D, Card, SectionHeader } from '@/components/ui';
+import { Avatar, Button3D, Card, Framed, SectionHeader } from '@/components/ui';
 import { toBanglaDigits, useLangStore, useT } from '@/i18n';
 import { signOut, useSession } from '@/services/auth';
 import { photoOf, useDestinations, type Destination } from '@/services/destinations';
@@ -263,7 +263,7 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
   ];
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ borderRadius: 32, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 6 }}>
+      <Framed radius={32} outline={colors.border} depth={4}>
         {/* Theme band with drifting contour lines */}
         <View style={{ height: 92, backgroundColor: th.band }}>
           <Svg width="100%" height="92" viewBox="0 0 360 92" preserveAspectRatio="none" style={{ position: 'absolute' }}>
@@ -382,7 +382,7 @@ function ProfileHeader({ profile, subtitle, onEdit, onShare }: { profile: Profil
             </View>
           ) : null}
         </View>
-      </View>
+      </Framed>
       <Modal visible={photoSheet} transparent animationType="fade" onRequestClose={() => setPhotoSheet(false)}>
         <Pressable onPress={() => setPhotoSheet(false)} style={{ flex: 1, backgroundColor: 'rgba(20,21,24,0.45)', justifyContent: 'flex-end', padding: 16 }}>
           <View style={{ backgroundColor: colors.paper, borderRadius: 28, padding: 16, gap: 10, marginBottom: 20 }}>
@@ -795,7 +795,7 @@ function MadeBy() {
     setOpen(!open);
   };
   return (
-    <View style={{ backgroundColor: colors.deepGreen, borderRadius: 24, overflow: 'hidden', borderBottomWidth: 6, borderBottomColor: '#03352E' }}>
+    <Framed radius={24} outline="#03352E" line={0} depth={6} face={colors.deepGreen}>
       <Pressable onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
         {/* the flag, drawn: green field, red sun a little left of centre */}
         <View style={{ width: 52, height: 38, borderRadius: 8, backgroundColor: '#006A4E', justifyContent: 'center', paddingLeft: 13, borderWidth: 2, borderColor: 'rgba(255,255,255,0.18)' }}>
@@ -839,7 +839,7 @@ function MadeBy() {
           </View>
         </Reanimated.View>
       ) : null}
-    </View>
+    </Framed>
   );
 }
 

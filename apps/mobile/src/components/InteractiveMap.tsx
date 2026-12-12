@@ -63,8 +63,8 @@ export const LAYERS: { key: MapLayer; style: string; ext: 'png' | 'jpg'; label: 
 /** The chosen layer is shared by the inline and full-screen maps for the session. */
 export const useMapLayer = create<{ layer: MapLayer; set: (l: MapLayer) => void }>((set) => ({ layer: 'streets', set: (layer) => set({ layer }) }));
 
-type LatLng = { lat: number; lng: number };
-type View3 = LatLng & { zoom: number };
+export type LatLng = { lat: number; lng: number };
+export type View3 = LatLng & { zoom: number };
 
 function project(lat: number, lng: number, z: number) {
   const s = TILE * 2 ** z;
@@ -81,7 +81,7 @@ function unproject(x: number, y: number, z: number): LatLng {
 const clampZ = (z: number) => Math.min(MAX_Z, Math.max(MIN_Z, z));
 
 /** Screen geometry of a committed view: where world pixels land on screen. */
-function frame(v: View3, w: number, h: number) {
+export function frame(v: View3, w: number, h: number) {
   const z = Math.floor(v.zoom);
   const s = 2 ** (v.zoom - z);
   const c = project(v.lat, v.lng, z);
@@ -98,7 +98,13 @@ function frame(v: View3, w: number, h: number) {
 
 export type Marker = { key: string; lat: number; lng: number; node: ReactNode; ax: number; ay: number };
 
-export type MapHandle = { zoomBy: (k: number) => void; flyTo: (p: LatLng, zoom?: number) => void };
+export type MapHandle = {
+  zoomBy: (k: number) => void;
+  /** Cinematic flight: eases out to see both ends, glides over, settles in. `instant` jumps. */
+  flyTo: (p: LatLng, zoom?: number, opts?: { instant?: boolean }) => void;
+};
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function MapCanvas({
   center,
@@ -107,6 +113,9 @@ export function MapCanvas({
   oneFinger = false,
   onSingleTap,
   onInteract,
+  onViewChange,
+  underlay,
+  tiles: tileOverride,
   ref,
 }: {
   center: LatLng;
@@ -114,8 +123,15 @@ export function MapCanvas({
   markers?: Marker[];
   /** true: one finger pans (full screen). false: two fingers needed (inline in a scroll view). */
   oneFinger?: boolean;
-  onSingleTap?: () => void;
-  /** Called with true while the user is moving the map (to pause a parent scroll view). */
+  /** Single tap with its point on the map view (pins are hit-tested by the caller). */
+  onSingleTap?: (x: number, y: number) => void;
+  /** The settled view after a gesture or flight (not every animation frame). */
+  onViewChange?: (v: View3, size: { w: number; h: number }) => void;
+  /** A fixed MapTiler style for this map (ignores the shared layer choice), e.g. a muted backdrop. */
+  tiles?: { style: string; ext: 'png' | 'jpg' };
+  /** Drawn on the tile layer (moves and scales with it), e.g. shaded areas; gets the committed projector. */
+  underlay?: (toXY: (lat: number, lng: number) => { x: number; y: number }) => ReactNode;
+  /** Called with true while a finger is moving the map (to pause a parent scroll view). */
   onInteract?: (active: boolean) => void;
   ref?: Ref<MapHandle>;
 }) {
@@ -133,7 +149,9 @@ export function MapCanvas({
 
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
-    setSize({ w: Math.round(width), h: Math.round(height) });
+    const next = { w: Math.round(width), h: Math.round(height) };
+    setSize(next);
+    onViewChange?.(viewRef.current, next);
   };
 
   const viewRef = useRef(view);
@@ -149,7 +167,57 @@ export function MapCanvas({
     const v = viewRef.current;
     if (!w || !h) return;
     const p = frame(v, w, h).fromXY((w / 2 - x) / s, (h / 2 - y) / s);
-    setView({ lat: Math.max(-85, Math.min(85, p.lat)), lng: p.lng, zoom: clampZ(v.zoom + Math.log2(s)) });
+    const next = { lat: Math.max(-85, Math.min(85, p.lat)), lng: p.lng, zoom: clampZ(v.zoom + Math.log2(s)) };
+    cancelFlight();
+    setView(next);
+    onViewChange?.(next, sizeRef.current);
+  };
+
+  // Flight runs on the JS thread, re-rendering tiles per frame at fractional zoom.
+  const flight = useRef<number | null>(null);
+  const cancelFlight = () => {
+    if (flight.current != null) cancelAnimationFrame(flight.current);
+    flight.current = null;
+  };
+  const fly = (p: LatLng, zTarget: number | undefined, instant?: boolean) => {
+    cancelFlight();
+    const v0 = viewRef.current;
+    const z1 = clampZ(zTarget ?? v0.zoom);
+    const { w, h } = sizeRef.current;
+    if (instant || !w || !h) {
+      const next = { ...p, zoom: z1 };
+      setView(next);
+      onViewChange?.(next, sizeRef.current);
+      return;
+    }
+    const a = project(v0.lat, v0.lng, 0);
+    const b = project(p.lat, p.lng, 0);
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    // Zoom out far enough that both ends fit on screen at the top of the arc.
+    const zFit = d > 0 ? Math.log2((Math.min(w, h) * 0.8) / d) : z1;
+    const dip = Math.max(0, Math.min(v0.zoom, z1) - zFit);
+    const span = Math.abs(z1 - v0.zoom) + dip * 2;
+    const ms = Math.min(2600, Math.max(900, 700 + span * 230));
+    const t0 = Date.now();
+    const step = () => {
+      const t = Math.min(1, (Date.now() - t0) / ms);
+      const e = ease(t);
+      // Position moves mostly while high up, so the ground doesn't streak past.
+      const pe = ease(Math.min(1, Math.max(0, (t - 0.12) / 0.7)));
+      const x = a.x + (b.x - a.x) * pe;
+      const y = a.y + (b.y - a.y) * pe;
+      const ll = unproject(x, y, 0);
+      const zoom = clampZ(v0.zoom + (z1 - v0.zoom) * e - dip * Math.sin(Math.PI * t));
+      const next = { lat: ll.lat, lng: ll.lng, zoom };
+      viewRef.current = next;
+      setView(next);
+      if (t < 1) flight.current = requestAnimationFrame(step);
+      else {
+        flight.current = null;
+        onViewChange?.(next, sizeRef.current);
+      }
+    };
+    flight.current = requestAnimationFrame(step);
   };
 
   // New tiles are on screen: drop the transform (layout effect = same paint as far as possible).
@@ -179,17 +247,18 @@ export function MapCanvas({
 
   useImperativeHandle(ref, () => ({
     zoomBy: (k: number) => animateTo(k, sizeRef.current.w / 2, sizeRef.current.h / 2),
-    flyTo: (p: LatLng, z?: number) => setView({ ...p, zoom: clampZ(z ?? viewRef.current.zoom) }),
+    flyTo: (p: LatLng, z?: number, opts?: { instant?: boolean }) => fly(p, z, opts?.instant),
   }));
 
   const pan = usePanGesture({
     minPointers: oneFinger ? 1 : 2,
     onTouchesDown: (e) => {
       'worklet';
-      if (!oneFinger && e.numberOfTouches >= 2) scheduleOnRN(setInteract, true);
+      if (oneFinger || e.numberOfTouches >= 2) scheduleOnRN(setInteract, true);
     },
     onActivate: () => {
       'worklet';
+      if (active.get() === 0) scheduleOnRN(cancelFlight);
       active.set(active.get() + 1);
     },
     onUpdate: (e) => {
@@ -204,13 +273,14 @@ export function MapCanvas({
     },
     onFinalize: () => {
       'worklet';
-      if (!oneFinger) scheduleOnRN(setInteract, false);
+      scheduleOnRN(setInteract, false);
     },
   });
 
   const pinch = usePinchGesture({
     onActivate: () => {
       'worklet';
+      if (active.get() === 0) scheduleOnRN(cancelFlight);
       active.set(active.get() + 1);
       prevPinch.set(1);
     },
@@ -253,9 +323,9 @@ export function MapCanvas({
 
   const singleTap = useTapGesture({
     enabled: !!onSingleTap,
-    onActivate: () => {
+    onActivate: (e) => {
       'worklet';
-      if (onSingleTap) scheduleOnRN(onSingleTap);
+      if (onSingleTap) scheduleOnRN(onSingleTap, e.x, e.y);
     },
   });
 
@@ -269,8 +339,9 @@ export function MapCanvas({
   const { w, h } = size;
   let tiles: ReactNode[] = [];
   let pins: ReactNode[] = [];
+  let under: ReactNode = null;
   if (w && h && interactiveMapConfigured) {
-    const L = LAYERS.find((l) => l.key === layer) ?? LAYERS[0];
+    const L = tileOverride ? { key: tileOverride.style, ...tileOverride } : (LAYERS.find((l) => l.key === layer) ?? LAYERS[0]);
     const draw = (zt: number, prefix: string) => {
       const out: ReactNode[] = [];
       if (zt < 0) return out;
@@ -301,6 +372,7 @@ export function MapCanvas({
     // A lower-resolution layer underneath (usually cached) hides gaps while new tiles load.
     tiles = [...draw(z - 1, 'b'), ...draw(z, '')];
     const f = frame(view, w, h);
+    under = underlay ? underlay(f.toXY) : null;
     pins = markers.map((m) => {
       const p = f.toXY(m.lat, m.lng);
       return <Pin key={m.key} x={p.x - m.ax} y={p.y - m.ay} ax={m.ax} ay={m.ay} ox={ox} oy={oy} sc={sc} node={m.node} />;
@@ -311,7 +383,10 @@ export function MapCanvas({
     <GestureHandlerRootView style={{ flex: 1 }}>
       <GestureDetector gesture={gesture}>
         <View onLayout={onLayout} style={{ flex: 1, overflow: 'hidden', backgroundColor: themed('#DCE4D2', '#1F3A30') }} collapsable={false}>
-          <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: w, height: h, transformOrigin: 'top left' }, layerStyle]}>{tiles}</Animated.View>
+          <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: w, height: h, transformOrigin: 'top left' }, layerStyle]}>
+            {tiles}
+            {under}
+          </Animated.View>
           {pins}
         </View>
       </GestureDetector>

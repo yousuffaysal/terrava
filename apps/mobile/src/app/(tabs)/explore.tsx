@@ -6,16 +6,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DestinationRow } from '@/components/DestinationRow';
 import { CheckIcon, CloseIcon, FilterIcon, HillsIcon, HistoryIcon, IslandIcon, NatureIcon, PinIcon, SearchIcon, SeaIcon, TeaIcon } from '@/components/icons';
 import { Reveal } from '@/components/Reveal';
 import { Pad, TabScreen } from '@/components/Screen';
+import { ExploreMap, FullExploreMap } from '@/components/ExploreMap';
 import { TileMap } from '@/components/TileMap';
 import { Txt } from '@/components/Txt';
-import { Button3D, Raised } from '@/components/ui';
+import { Button3D, Framed, Raised } from '@/components/ui';
 import { useT } from '@/i18n';
 import { placesNear, useArea, type Area } from '@/services/areaSearch';
 import { distanceKm, isInSeason, useDestinations, type Destination } from '@/services/destinations';
@@ -51,10 +51,11 @@ export default function Explore() {
   const [mode, setMode] = useState<Mode>(startMode(params));
   const insets = useSafeAreaInsets();
   const { height: screenH } = useWindowDimensions();
-  const mapH = Math.round(Math.min(screenH * 0.66, 600));
+  const mapH = Math.round(Math.min(screenH * 0.64, 620));
+  const [mapBusy, setMapBusy] = useState(false);
+  const [fullMap, setFullMap] = useState(false);
   // Measured height of the header floating over the map (pins are fitted below it).
   const [headerH, setHeaderH] = useState(260);
-  const [focused, setFocused] = useState<string | null>(null);
   const [sheet, setSheet] = useState(0); // >0 = open; bumping it remounts the sheet with current filters
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
@@ -102,7 +103,6 @@ export default function Explore() {
   };
 
   const active = (category ? 1 : 0) + (gemsOnly ? 1 : 0);
-  const mapped = results.slice(0, 9);
 
   const header = (
     <>
@@ -194,41 +194,42 @@ export default function Explore() {
     </>
   );
 
+  const filterSheet = (
+    <FilterSheet
+      key={sheet}
+      open={filtersOpen}
+      onClose={() => setFiltersOpen(false)}
+      category={category}
+      gemsOnly={gemsOnly}
+      count={(c, g) => (data?.items ?? []).filter((d) => (!c || d.categories.includes(c)) && (!g || d.hiddenGem) && (mode !== 'season' || isInSeason(d))).length}
+      onApply={(c, g) => {
+        setCategory(c);
+        setGemsOnly(g);
+        setFiltersOpen(false);
+      }}
+    />
+  );
+
+  // Map mode: the top ~62% of the screen is a live map with the header floating over it; the list
+  // follows below. One finger moves the map (the page holds still meanwhile); expand for full screen.
+  const mapPlaces = mode === 'map' ? (area && near.length ? [...near.map((x) => x.d), ...results.filter((d) => !near.some((x) => x.d.slug === d.slug))] : results) : [];
   return (
-    <TabScreen gap={16} padTop={mode !== 'map'}>
+    <TabScreen gap={16} padTop={mode !== 'map'} scrollEnabled={!mapBusy}>
       {mode === 'map' ? (
-        // Map mode: the map is the page's backdrop, edge to edge, with the header floating over it
-        // and a soft fade into the page below (no box).
-        <View style={{ height: mapH, marginBottom: -36 }}>
-          <TileMap
+        <View style={{ marginBottom: -24 }}>
+          <ExploreMap
+            places={mapPlaces}
             height={mapH}
-            radius={0}
-            insetTop={headerH}
-            attribution={false}
-            points={mapped.map((d, i) => ({ key: d.slug, lat: d.lat, lng: d.lng, label: n(i + 1), tone: focused === d.slug || (!focused && i === 0) ? 'teal' : 'ink' }))}
-            onPointPress={(slug) => setFocused(slug === focused ? null : slug)}
+            headerH={headerH}
+            onExpand={() => setFullMap(true)}
+            onInteract={setMapBusy}
+            header={
+              <View onLayout={(e) => setHeaderH(Math.round(e.nativeEvent.layout.height + insets.top + 16))} pointerEvents="box-none">
+                <Pad gap={16}>{header}</Pad>
+              </View>
+            }
           />
-          <Svg pointerEvents="none" width="100%" height={mapH} style={{ position: 'absolute', left: 0, top: 0 }} preserveAspectRatio="none" viewBox={`0 0 10 ${mapH}`}>
-            <Defs>
-              <LinearGradient id="exploreFade" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={colors.paper} stopOpacity={0.94} />
-                <Stop offset={String((headerH * 0.55) / mapH)} stopColor={colors.paper} stopOpacity={0.7} />
-                <Stop offset={String((headerH + 10) / mapH)} stopColor={colors.paper} stopOpacity={0} />
-                <Stop offset="0.8" stopColor={colors.paper} stopOpacity={0} />
-                <Stop offset="1" stopColor={colors.paper} stopOpacity={1} />
-              </LinearGradient>
-            </Defs>
-            <Rect x="0" y="0" width="10" height={mapH} fill="url(#exploreFade)" />
-          </Svg>
-          <Txt size={9} font="label" color={colors.text3} style={{ position: 'absolute', right: 14, bottom: 44 }}>
-            © MapTiler © OpenStreetMap
-          </Txt>
-          <View
-            onLayout={(e) => setHeaderH(Math.round(e.nativeEvent.layout.height + e.nativeEvent.layout.y))}
-            style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 16 }}
-          >
-            <Pad gap={16}>{header}</Pad>
-          </View>
+          {fullMap ? <FullExploreMap places={mapPlaces} onClose={() => setFullMap(false)} /> : null}
         </View>
       ) : null}
       <Pad gap={16}>
@@ -270,7 +271,7 @@ export default function Explore() {
         ) : (
           results.slice(0, shown).map((d, i) => (
             <Reveal key={d.slug} delay={Math.min(i % PAGE, 3) * 60}>
-              <DestinationRow d={d} index={mode === 'map' && i < mapped.length ? i : undefined} highlight={focused === d.slug} />
+              <DestinationRow d={d} />
             </Reveal>
           ))
         )}
@@ -283,19 +284,7 @@ export default function Explore() {
         ) : null}
       </Pad>
 
-      <FilterSheet
-        key={sheet}
-        open={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
-        category={category}
-        gemsOnly={gemsOnly}
-        count={(c, g) => (data?.items ?? []).filter((d) => (!c || d.categories.includes(c)) && (!g || d.hiddenGem) && (mode !== 'season' || isInSeason(d))).length}
-        onApply={(c, g) => {
-          setCategory(c);
-          setGemsOnly(g);
-          setFiltersOpen(false);
-        }}
-      />
+      {filterSheet}
     </TabScreen>
   );
 }
@@ -499,7 +488,7 @@ function AreaCard({ area, near }: { area: Area; near: { d: Destination; km: numb
   const { t, lang, n } = useT();
   const pts = near.slice(0, 9);
   return (
-    <View style={{ backgroundColor: colors.surface, borderRadius: 26, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 6, overflow: 'hidden' }}>
+    <Framed radius={26} outline={colors.border} depth={4}>
       <TileMap
         height={190}
         radius={0}
@@ -526,6 +515,6 @@ function AreaCard({ area, near }: { area: Area; near: { d: Destination; km: numb
       <Txt size={10} color={colors.text4} style={{ position: 'absolute', top: 6, left: 10 }}>
         {t('এলাকা খোঁজা: MapTiler / OpenStreetMap')}
       </Txt>
-    </View>
+    </Framed>
   );
 }
