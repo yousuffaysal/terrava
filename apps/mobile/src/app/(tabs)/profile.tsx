@@ -38,14 +38,16 @@ import { Pad, TabScreen } from '@/components/Screen';
 import { TRAVEL_STYLE_ICON } from '@/components/travelStyle';
 import { Txt } from '@/components/Txt';
 import { Avatar, Button3D, Card, Framed, SectionHeader, avatarSource } from '@/components/ui';
-import { PassportBook, PassportPreview, type PassportEntry, type PassportHolder } from '@/components/Passport';
+import { buildPassportData, type PassportVisit } from '@/components/passport/data';
+import { AVATAR_URIS } from '@/components/passport/passportAvatars';
+import { PassportCard } from '@/components/passport/PassportCard';
 import { DISTRICTS } from '@/data/districts';
 import { toBanglaDigits, useLangStore, useT } from '@/i18n';
 import { signOut, useSession } from '@/services/auth';
 import { photoOf, useDestinations, type Destination } from '@/services/destinations';
 import { cardFileUrl, useMyCards } from '@/services/shareCards';
 import { useMyLocation } from '@/services/location';
-import { badges, passportStats, useActivityCounts, useDistricts, useVisits, type Badge, type BadgeKey, type PassportStats } from '@/services/passport';
+import { badges, passportStats, useActivityCounts, useDistricts, useVisits, type Badge, type BadgeKey, type PassportStats, type Visit } from '@/services/passport';
 import { THEMES, TRAVEL_STYLES, pickPhoto, useProfile, useSetPhoto, type Profile as ProfileRow } from '@/services/profile';
 import { useSavedIds } from '@/services/saved';
 import { switchScheme, useTheme } from '@/store/theme';
@@ -66,6 +68,49 @@ const BADGE_ICON: Record<BadgeKey, IconC> = {
 };
 
 
+/** Everything the passport book shows, from this traveller's own profile, check-ins and badges. */
+function passportFor(
+  p: ProfileRow,
+  visits: Visit[],
+  byId: Map<string, Destination>,
+  stats: PassportStats,
+  activity: { reports: number; groupsLed: number },
+) {
+  const list: PassportVisit[] = visits.flatMap((v) => {
+    const d = byId.get(v.destinationId);
+    if (!d) return [];
+    const dist = d.districtSlug ? DISTRICTS[d.districtSlug] : null;
+    return [
+      {
+        id: v.destinationId,
+        date: v.visitedOn,
+        verified: v.verified,
+        name: d.name,
+        categories: d.categories,
+        lat: d.lat,
+        lng: d.lng,
+        country: d.countryCode,
+        district: dist ? { bn: dist.bn, en: dist.en } : null,
+      },
+    ];
+  });
+  const en = new Map(badges(stats, activity, 'en').map((b) => [b.key, b.label]));
+  return buildPassportData({
+    userId: p.id,
+    displayName: p.displayName,
+    username: p.username,
+    photo: AVATAR_URIS[p.avatar] ?? (avatarSource(p.avatar) as { uri: string }).uri,
+    homeArea: p.homeArea,
+    createdAt: p.createdAt,
+    travelStyleBn: TRAVEL_STYLES.find((s) => s.key === p.travelStyle)?.label ?? null,
+    visits: list,
+    districts: stats.districts.size,
+    divisions: stats.divisions.size,
+    streak: stats.streak,
+    badges: badges(stats, activity, 'bn').map((b) => ({ key: b.key, earned: b.earned, label: { bn: b.label, en: en.get(b.key) ?? b.label } })),
+  });
+}
+
 export default function Profile() {
   const { t, lang, n } = useT();
   const toggleLang = useLangStore((s) => s.toggle);
@@ -79,33 +124,13 @@ export default function Profile() {
   const activity = useActivityCounts().data ?? { reports: 0, groupsLed: 0 };
   const [sheet, setSheet] = useState<null | 'districts' | 'badges'>(null);
   const [allSaved, setAllSaved] = useState(false);
-  const [book, setBook] = useState(false);
 
   const items = data?.items ?? [];
   const stats = passportStats(visits, items, districts);
   const list = badges(stats, activity, lang);
   const earned = list.filter((b) => b.earned).length;
   const byId = new Map(items.filter((d) => d.id).map((d) => [d.id!, d]));
-  const entries: PassportEntry[] = visits.flatMap((v) => {
-    const d = byId.get(v.destinationId);
-    if (!d) return [];
-    const dist = d.districtSlug ? DISTRICTS[d.districtSlug] : null;
-    return [{ id: v.destinationId, name: d.name, district: dist ? { bn: dist.bn, en: dist.en } : null, date: v.visitedOn, verified: v.verified }];
-  });
-  const firstVerified = visits.filter((v) => v.verified).map((v) => v.visitedOn).sort()[0] ?? null;
-  const holder = (p: ProfileRow): PassportHolder => ({
-    id: p.id,
-    name: p.displayName,
-    latinName: /[A-Za-z]/.test(p.displayName) ? p.displayName : p.username,
-    photo: avatarSource(p.avatar),
-    home: p.homeArea ?? '',
-    issued: p.createdAt,
-    verified: !!firstVerified,
-    verifiedOn: firstVerified,
-    districts: stats.districts.size,
-    divisions: stats.divisions.size,
-    places: stats.places.length,
-  });
+  const passport = profile ? passportFor(profile, visits, byId, stats, activity) : null;
   const savedPlaces = items.filter((d) => d.id && saved.data?.has(d.id));
 
   const since = profile ? new Date(profile.createdAt).getFullYear() : null;
@@ -157,13 +182,12 @@ export default function Profile() {
 
         {profile && (
           <View style={{ gap: 10 }}>
-            <PassportPreview holder={holder(profile)} entries={entries} onOpen={() => setBook(true)} />
+            {passport && <PassportCard data={passport} districts={stats.districts.size} countries={stats.countries} streak={stats.streak} />}
             <Pressable onPress={() => setSheet('districts')} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start', paddingTop: 6 }}>
               <Txt size={14.5} weight={700} color={colors.text2}>
-                {t('ট্যাপ করে পাসপোর্ট খুলুন · ৬৪ জেলার তালিকা →')}
+                {t('৬৪ জেলার তালিকা দেখুন →')}
               </Txt>
             </Pressable>
-            <PassportBook visible={book} onClose={() => setBook(false)} holder={holder(profile)} entries={entries} />
           </View>
         )}
 

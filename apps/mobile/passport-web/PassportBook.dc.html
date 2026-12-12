@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Sora:wght@400;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600;700&amp;family=Galada&amp;family=Tiro+Bangla&amp;family=Mrs+Saint+Delafield&amp;display=swap" rel="stylesheet">
+
+</helmet>
+<div ref="{{ rootRef }}" onPointerMove="{{ onMove }}" onPointerLeave="{{ onLeave }}" onTouchStart="{{ onTs }}" onTouchEnd="{{ onTe }}" style="display:flex;flex-direction:column;align-items:center;gap:22px;font-family:'Anek Bangla',sans-serif;--sx:40%;--hx:0">
+<div style="position:relative;width:{{ boxW }}px;height:{{ boxH }}px;flex:none">
+<div ref="{{ tiltRef }}" style="position:absolute;inset:0;transition:transform .35s cubic-bezier(.2,.8,.2,1)">
+<div style="position:absolute;inset:0;transform-origin:50% 50%;transform:{{ rotT }};transition:{{ rotTr }}">
+<div style="position:absolute;left:0;top:0;width:880px;height:624px;transform-origin:0 0;transform:{{ stageT }};transition:transform .9s cubic-bezier(.45,.05,.25,1);perspective:2600px;perspective-origin:440px 50%">
+
+<div data-face="cover" onClick="{{ fNext }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:5px 20px 20px 5px;background:radial-gradient(130% 95% at 28% 18%,#125446 0%,#0A3A32 48%,#05241F 100%);box-shadow:2px 1px 0 #F1EBDA,4px 2px 0 #E0D8C2,6px 3px 0 #0A3530,0 34px 60px -14px rgba(0,0,0,.7);cursor:pointer;transform:{{ fs.cover.t }};z-index:{{ fs.cover.z }};opacity:{{ fs.cover.op }};transition:{{ fs.cover.tr }};visibility:{{ fs.cover.v }};display:{{ fs.cover.d }}">
+<svg width="440" height="624" style="position:absolute;left:0;top:0;mix-blend-mode:overlay;opacity:.6"><defs><filter id="tpLeather" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="4" seed="9" result="n"></feTurbulence><feDiffuseLighting in="n" lighting-color="#FFFFFF" surfaceScale="1.9"><feDistantLight azimuth="235" elevation="52"></feDistantLight></feDiffuseLighting></filter><filter id="tpCrease" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.028" numOctaves="3" seed="4" result="n"></feTurbulence><feDiffuseLighting in="n" lighting-color="#FFFFFF" surfaceScale="5"><feDistantLight azimuth="235" elevation="62"></feDistantLight></feDiffuseLighting></filter><pattern id="tpKanD" width="44" height="44" patternUnits="userSpaceOnUse" x="48" y="40"><path d="M22 8C26 14 26 18 22 22C18 18 18 14 22 8ZM22 36C26 30 26 26 22 22C18 26 18 30 22 36ZM8 22C14 18 18 18 22 22C18 26 14 26 8 22ZM36 22C30 18 26 18 22 22C26 26 30 26 36 22ZM0 0L5 5M44 0L39 5M0 44L5 39M44 44L39 39" fill="none" stroke="#000000" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2.4 2.1" stroke-linecap="round"></path></pattern><pattern id="tpKanL" width="44" height="44" patternUnits="userSpaceOnUse" x="48.8" y="40.8"><path d="M22 8C26 14 26 18 22 22C18 18 18 14 22 8ZM22 36C26 30 26 26 22 22C18 26 18 30 22 36ZM8 22C14 18 18 18 22 22C18 26 14 26 8 22ZM36 22C30 18 26 18 22 22C26 26 30 26 36 22ZM0 0L5 5M44 0L39 5M0 44L5 39M44 44L39 39" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="2.4 2.1" stroke-linecap="round"></path></pattern></defs><rect width="440" height="624" filter="url(#tpLeather)"></rect></svg>
+<svg width="440" height="624" style="position:absolute;left:0;top:0;mix-blend-mode:soft-light;opacity:.55"><rect width="440" height="624" filter="url(#tpCrease)"></rect></svg>
+<svg width="440" height="624" style="position:absolute;left:0;top:0"><path d="M48 40H410V584H48ZM78 70V554H380V70Z" fill-rule="evenodd" fill="url(#tpKanL)" opacity=".35"></path><path d="M48 40H410V584H48ZM78 70V554H380V70Z" fill-rule="evenodd" fill="url(#tpKanD)"></path><rect x="78.5" y="70.5" width="301" height="483" rx="6" fill="none" stroke="#000000" stroke-opacity=".35" stroke-width="1.2"></rect><rect x="79.5" y="71.5" width="301" height="483" rx="6" fill="none" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1"></rect><rect x="15.6" y="15.6" width="408" height="592" rx="13" fill="none" stroke="#000000" stroke-opacity=".5" stroke-width="2.2" stroke-dasharray="6.5 4.5"></rect><rect x="15" y="15" width="408" height="592" rx="13" fill="none" stroke="#C9D64A" stroke-width="1.7" stroke-dasharray="6.5 4.5" stroke-linecap="round"></rect></svg>
+<div style="position:absolute;left:30px;top:0;bottom:0;width:5px;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.15) 50%,rgba(255,255,255,.1))"></div>
+<div style="position:absolute;left:48px;right:30px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:98px 0 92px;box-sizing:border-box;text-align:center">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<div style="white-space:nowrap;font:700 28px/1.1 'Anek Bangla',sans-serif;background:linear-gradient(100deg,#7A5A22 0%,#C9A24E 16%,#F7E6A6 28%,#B38937 40%,#EBD083 54%,#8C6A2A 68%,#E2C478 82%,#7A5A22 100%);background-size:260% 100%;background-position:var(--sx) 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))">বাংলাদেশ ভ্রমণ</div>
+<div style="white-space:nowrap;font:600 10px 'Sora',sans-serif;letter-spacing:.34em;background:linear-gradient(100deg,#7A5A22 0%,#C9A24E 16%,#F7E6A6 28%,#B38937 40%,#EBD083 54%,#8C6A2A 68%,#E2C478 82%,#7A5A22 100%);background-size:260% 100%;background-position:var(--sx) 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))">TRAVELLER OF BANGLADESH</div>
+</div>
+<svg width="214" height="214" viewBox="0 0 200 200" style="display:block;filter:drop-shadow(0 1.2px 0 rgba(0,0,0,.6)) drop-shadow(0 -0.6px 0 rgba(255,240,200,.2))"><defs><linearGradient id="tpGoldC" data-gold="1" x1="0" y1="0" x2="1" y2=".35" spreadMethod="reflect"><stop offset="0" stop-color="#7A5A22"></stop><stop offset=".22" stop-color="#D8B460"></stop><stop offset=".38" stop-color="#FBEBB0"></stop><stop offset=".52" stop-color="#B38937"></stop><stop offset=".72" stop-color="#EDD58C"></stop><stop offset="1" stop-color="#8C6A2A"></stop></linearGradient></defs><path d="{{ g.em.stalks }}" fill="none" stroke="url(#tpGoldC)" stroke-width="1.5"></path><path d="{{ g.em.blades }}" fill="url(#tpGoldC)"></path><path d="{{ g.em.grains }}" fill="url(#tpGoldC)" stroke="#0A3A32" stroke-width=".5"></path><path d="{{ g.em.jute }}" fill="url(#tpGoldC)" stroke="#0A3A32" stroke-width=".8"></path><path d="{{ g.em.vein }}" fill="none" stroke="#0A3A32" stroke-width=".9"></path><path d="{{ g.em.shOuter }}" fill="url(#tpGoldC)" stroke="#0A3A32" stroke-width="1.4"></path><path d="{{ g.em.shInner }}" fill="url(#tpGoldC)" stroke="#0A3A32" stroke-width="1.2"></path><path d="{{ g.em.waves }}" fill="none" stroke="url(#tpGoldC)" stroke-width="2.4" stroke-linecap="round"></path><path d="{{ g.em.tie }}" fill="url(#tpGoldC)" stroke="#0A3A32" stroke-width=".8"></path><path d="{{ g.em.ring }}" fill="none" stroke="url(#tpGoldC)" stroke-width="2"></path><path d="{{ g.em.beads }}" fill="url(#tpGoldC)"></path><path d="{{ g.em.stars }}" fill="url(#tpGoldC)"></path></svg>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+<div style="font:700 46px/1.05 'Anek Bangla',sans-serif;background:linear-gradient(100deg,#7A5A22 0%,#C9A24E 16%,#F7E6A6 28%,#B38937 40%,#EBD083 54%,#8C6A2A 68%,#E2C478 82%,#7A5A22 100%);background-size:260% 100%;background-position:var(--sx) 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1.2px 0 rgba(0,0,0,.6))">পাসপোর্ট</div>
+<div style="font:600 16px 'Sora',sans-serif;letter-spacing:.55em;padding-left:.55em;background:linear-gradient(100deg,#7A5A22 0%,#C9A24E 16%,#F7E6A6 28%,#B38937 40%,#EBD083 54%,#8C6A2A 68%,#E2C478 82%,#7A5A22 100%);background-size:260% 100%;background-position:var(--sx) 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))">PASSPORT</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+<svg width="40" height="26" viewBox="0 0 40 26" style="display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))"><rect x="1.5" y="1.5" width="37" height="23" rx="3" fill="none" stroke="url(#tpGoldC)" stroke-width="2"></rect><circle cx="20" cy="13" r="6" fill="none" stroke="url(#tpGoldC)" stroke-width="2"></circle><path d="M1.5 13H14M26 13H38.5" stroke="url(#tpGoldC)" stroke-width="2"></path></svg>
+
+</div>
+</div>
+<div style="position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.1) 48%,rgba(255,255,255,0) 60%);background-size:260% 100%;background-position:var(--sx) 0;pointer-events:none"></div>
+<div style="position:absolute;inset:0;border-radius:5px 20px 20px 5px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.06),inset 0 0 60px rgba(0,0,0,.5),inset 0 0 7px rgba(0,0,0,.6);pointer-events:none"></div>
+</div>
+
+<sc-if value="{{ full }}" hint-placeholder-val="{{ false }}">
+
+<div data-face="inside" onClick="{{ fPrev }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:20px 5px 5px 20px;background:#0D4A3F;box-shadow:-2px 2px 0 #0A3530,0 22px 44px -14px rgba(0,0,0,.55);cursor:pointer;transform:{{ fs.inside.t }};z-index:{{ fs.inside.z }};opacity:{{ fs.inside.op }};transition:{{ fs.inside.tr }};visibility:{{ fs.inside.v }};display:{{ fs.inside.d }}">
+<svg width="440" height="624" style="position:absolute;left:0;top:0"><defs><pattern id="tpKanE" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M22 8C26 14 26 18 22 22C18 18 18 14 22 8ZM22 36C26 30 26 26 22 22C18 26 18 30 22 36ZM8 22C14 18 18 18 22 22C18 26 14 26 8 22ZM36 22C30 18 26 18 22 22C26 26 30 26 36 22ZM0 0L5 5M44 0L39 5M0 44L5 39M44 44L39 39" fill="none" stroke="#E9DDB8" stroke-width="1" stroke-dasharray="2.4 2.2" stroke-linecap="round"></path></pattern></defs><rect width="440" height="624" fill="url(#tpKanE)" opacity=".34"></rect></svg>
+<div style="position:absolute;left:30px;right:50px;top:70px;bottom:78px;background:#F6EFDC;border-radius:6px;box-shadow:0 0 0 5px #0D4A3F,0 0 0 6.5px #E9DDB8,0 10px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 30px;box-sizing:border-box;text-align:center;color:#1F2B27">
+<svg width="64" height="64" viewBox="0 0 200 200" style="display:block;flex:none"><path d="{{ g.em.stalks }}" fill="none" stroke="#0D4A3F" stroke-width="1.5"></path><path d="{{ g.em.blades }}" fill="#0D4A3F"></path><path d="{{ g.em.grains }}" fill="#0D4A3F" stroke="#F6EFDC" stroke-width=".5"></path><path d="{{ g.em.jute }}" fill="#0D4A3F" stroke="#F6EFDC" stroke-width=".8"></path><path d="{{ g.em.vein }}" fill="none" stroke="#F6EFDC" stroke-width=".9"></path><path d="{{ g.em.shOuter }}" fill="#0D4A3F" stroke="#F6EFDC" stroke-width="1.4"></path><path d="{{ g.em.shInner }}" fill="#0D4A3F" stroke="#F6EFDC" stroke-width="1.2"></path><path d="{{ g.em.waves }}" fill="none" stroke="#0D4A3F" stroke-width="2.4" stroke-linecap="round"></path><path d="{{ g.em.tie }}" fill="#0D4A3F" stroke="#F6EFDC" stroke-width=".8"></path><path d="{{ g.em.ring }}" fill="none" stroke="#0D4A3F" stroke-width="2"></path><path d="{{ g.em.beads }}" fill="#0D4A3F"></path><path d="{{ g.em.stars }}" fill="#0D4A3F"></path></svg>
+<div style="display:flex;flex-direction:column;gap:0"><div style="font:700 24px/1.15 'Anek Bangla',sans-serif;color:#0B3F37">অনুরোধ</div><div style="font:600 8.5px 'Sora',sans-serif;letter-spacing:.42em;color:#5B6B63">REQUEST</div></div>
+<div style="font:500 14.5px/1.6 'Anek Bangla',sans-serif;text-wrap:pretty">এই পাসপোর্টের বাহক একজন পথিক। বাংলাদেশের পাহাড়, নদী, বন আর সমুদ্রের কাছে অনুরোধ, তাঁকে নিরাপদে চলতে দিন এবং প্রয়োজনে সাহায্য করুন।</div>
+<svg width="70" height="10" viewBox="0 0 70 10"><path d="M0 5H26M44 5H70" stroke="#0D4A3F" stroke-width="1" stroke-dasharray="2 2"></path><path d="M35 0C38 3 38 6 35 10C32 6 32 3 35 0Z" fill="#0D4A3F"></path></svg>
+<div style="font:400 10.5px/1.65 'Sora',sans-serif;color:#46534D;text-wrap:pretty">The bearer of this passport is a traveller. The hills, rivers, forests and seas of Bangladesh are requested to let them pass safely and to help them when needed.</div>
+<div style="font:600 8px 'Sora',sans-serif;letter-spacing:.24em;color:#5B6B63;white-space:nowrap;margin-top:6px">DHAKA · BANGLADESH</div>
+</div>
+<div style="position:absolute;left:30px;right:50px;bottom:34px;text-align:center;font:600 8px 'Sora',sans-serif;letter-spacing:.2em;color:#E9DDB8;opacity:.75">এই পাসপোর্টে ১০টি পাতা · THIS PASSPORT CONTAINS 10 PAGES</div>
+<div style="position:absolute;right:0;top:0;bottom:0;width:60px;background:linear-gradient(270deg,rgba(0,0,0,.4),rgba(0,0,0,.1) 40%,rgba(0,0,0,0));pointer-events:none"></div>
+</div>
+
+<div data-face="data" onClick="{{ dataClick }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:2px 10px 10px 2px;background:linear-gradient(160deg,#EDF4EC 0%,#F7F1E3 48%,#F3EAF1 100%);box-shadow:2px 2px 0 -.5px #ECE6D4,4px 3px 0 -1px #DAD2BC,0 22px 44px -14px rgba(0,0,0,.55);cursor:pointer;transform:{{ fs.data.t }};z-index:{{ fs.data.z }};opacity:{{ fs.data.op }};transition:{{ fs.data.tr }};visibility:{{ fs.data.v }};display:{{ fs.data.d }}">
+<svg width="0" height="0" style="position:absolute"><defs><filter id="tpInkA" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="11" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 0 0 0 -0.95" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="21" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.8 0 0 0 2.25" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter></defs></svg>
+<svg width="440" height="624" style="position:absolute;left:0;top:0" fill="none"><path d="{{ g.fib.data.a }}" stroke="#D84A63" stroke-width=".7" opacity=".5"></path><path d="{{ g.fib.data.b }}" stroke="#3B6CD6" stroke-width=".7" opacity=".5"></path><path d="{{ g.perf }}" fill="#3A2F22" opacity=".6"></path></svg>
+<div style="position:absolute;left:0;top:0;width:624px;height:440px;transform-origin:0 0;transform:translate(0,624px) rotate(-90deg)">
+<svg width="624" height="440" style="position:absolute;left:0;top:0" fill="none"><path d="{{ g.rosL }}" stroke="#0F6B5C" stroke-width=".5" opacity=".2"></path><path d="{{ g.wavesL1 }}" stroke="#0F6B5C" stroke-width=".5" opacity=".2"></path><path d="{{ g.wavesL2 }}" stroke="#8A4FA0" stroke-width=".5" opacity=".2"></path><g transform="translate(420 70) scale(.22)"><path d="{{ g.mapD }}" fill="#0F6B5C" fill-opacity=".05" stroke="#0F6B5C" stroke-opacity=".18" stroke-width="3"></path></g></svg>
+<svg width="230" height="230" viewBox="0 0 200 200" style="position:absolute;left:250px;top:60px;opacity:.07"><path d="{{ g.em.stalks }}" fill="none" stroke="#0F6B5C" stroke-width="1.5"></path><path d="{{ g.em.blades }}" fill="#0F6B5C"></path><path d="{{ g.em.grains }}" fill="#0F6B5C" stroke="#F4EFE6" stroke-width=".5"></path><path d="{{ g.em.jute }}" fill="#0F6B5C" stroke="#F4EFE6" stroke-width=".8"></path><path d="{{ g.em.vein }}" fill="none" stroke="#F4EFE6" stroke-width=".9"></path><path d="{{ g.em.shOuter }}" fill="#0F6B5C" stroke="#F4EFE6" stroke-width="1.4"></path><path d="{{ g.em.shInner }}" fill="#0F6B5C" stroke="#F4EFE6" stroke-width="1.2"></path><path d="{{ g.em.waves }}" fill="none" stroke="#0F6B5C" stroke-width="2.4" stroke-linecap="round"></path><path d="{{ g.em.tie }}" fill="#0F6B5C" stroke="#F4EFE6" stroke-width=".8"></path><path d="{{ g.em.ring }}" fill="none" stroke="#0F6B5C" stroke-width="2"></path><path d="{{ g.em.beads }}" fill="#0F6B5C"></path><path d="{{ g.em.stars }}" fill="#0F6B5C"></path></svg>
+<div style="position:absolute;left:22px;top:12px;display:flex;align-items:center;gap:10px"><svg width="36" height="36" viewBox="0 0 200 200" style="display:block;flex:none"><path d="{{ g.em.stalks }}" fill="none" stroke="#0F6B5C" stroke-width="1.5"></path><path d="{{ g.em.blades }}" fill="#0F6B5C"></path><path d="{{ g.em.grains }}" fill="#0F6B5C" stroke="#EEF2EA" stroke-width=".5"></path><path d="{{ g.em.jute }}" fill="#0F6B5C" stroke="#EEF2EA" stroke-width=".8"></path><path d="{{ g.em.vein }}" fill="none" stroke="#EEF2EA" stroke-width=".9"></path><path d="{{ g.em.shOuter }}" fill="#0F6B5C" stroke="#EEF2EA" stroke-width="1.4"></path><path d="{{ g.em.shInner }}" fill="#0F6B5C" stroke="#EEF2EA" stroke-width="1.2"></path><path d="{{ g.em.waves }}" fill="none" stroke="#0F6B5C" stroke-width="2.4" stroke-linecap="round"></path><path d="{{ g.em.tie }}" fill="#0F6B5C" stroke="#EEF2EA" stroke-width=".8"></path><path d="{{ g.em.ring }}" fill="none" stroke="#0F6B5C" stroke-width="2"></path><path d="{{ g.em.beads }}" fill="#0F6B5C"></path><path d="{{ g.em.stars }}" fill="#0F6B5C"></path></svg><div style="display:flex;flex-direction:column"><div style="font:400 19px/1.15 'Tiro Bangla',serif;color:#0B4A40;white-space:nowrap">ভ্রমণ পাসপোর্ট</div><div style="font:400 9.5px 'Tiro Bangla',serif;letter-spacing:.2em;color:#3F5E57;white-space:nowrap">TRAVEL PASSPORT · BANGLADESH</div></div></div>
+<div style="position:absolute;right:22px;top:14px;display:flex;align-items:flex-end;gap:20px">
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">টাইপ</span> / TYPE</div><div style="font:700 14px 'Sora',sans-serif;letter-spacing:.04em;color:#15191A;white-space:nowrap">P</div></div>
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">কোড</span> / CODE</div><div style="font:700 14px 'Sora',sans-serif;letter-spacing:.04em;color:#15191A;white-space:nowrap">BGD</div></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">পাসপোর্ট নং</span> / PASSPORT NO.</div><div style="font:700 17px 'Sora',sans-serif;letter-spacing:.08em;color:#B3261E">{{ h.no }}</div></div>
+</div>
+<div style="position:absolute;left:22px;right:22px;top:56px;height:6px;overflow:hidden;white-space:nowrap;font:500 4px/6px 'Sora',sans-serif;letter-spacing:.3px;color:#0F6B5C;opacity:.7">{{ micro }}</div>
+<div style="position:absolute;left:22px;top:70px;width:140px;height:178px;overflow:hidden;mix-blend-mode:multiply;border-radius:3px">
+<img src="{{ photo }}" alt="" style="position:absolute;left:-69px;top:0;width:278px;height:278px;object-fit:cover;filter:grayscale(1) contrast(1.2) brightness(1.06);display:block">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.2) 0 1px,rgba(255,255,255,0) 1px 2.3px)"></div>
+<svg width="140" height="178" style="position:absolute;left:0;top:0" fill="none"><path d="{{ g.photoWaves }}" stroke="#0F6B5C" stroke-width=".55" opacity=".45"></path></svg>
+</div>
+<svg width="70" height="70" viewBox="0 0 70 70" style="position:absolute;left:124px;top:48px;pointer-events:none" fill="none"><g transform="translate(.8 .8)" stroke="#FFFFFF" stroke-opacity=".8"><circle cx="35" cy="35" r="31" stroke-width="1.4"></circle><circle cx="35" cy="35" r="25" stroke-width=".8" stroke-dasharray="1.6 1.6"></circle></g><g stroke="#000000" stroke-opacity=".22"><circle cx="35" cy="35" r="31" stroke-width="1.4"></circle><circle cx="35" cy="35" r="25" stroke-width=".8" stroke-dasharray="1.6 1.6"></circle></g><svg x="13" y="13" width="44" height="44" viewBox="0 0 200 200"><g transform="translate(4 4)"><path fill="none" stroke="#FFFFFF" stroke-width="4" d="{{ g.em.stalks }}"></path><path fill="none" stroke="#FFFFFF" stroke-width="4" d="{{ g.em.blades }}"></path><path fill="none" stroke="#FFFFFF" stroke-width="4" d="{{ g.em.grains }}"></path><path fill="none" stroke="#FFFFFF" stroke-width="4" d="{{ g.em.jute }}"></path><path fill="none" stroke="#FFFFFF" stroke-width="4" d="{{ g.em.shOuter }}"></path><path fill="none" stroke="#FFFFFF" stroke-width="4" d="{{ g.em.shInner }}"></path><path fill="none" stroke="#FFFFFF" stroke-width="4" d="{{ g.em.waves }}"></path><path fill="none" stroke="#FFFFFF" stroke-width="4" d="{{ g.em.ring }}"></path><path fill="none" stroke="#FFFFFF" stroke-width="4" d="{{ g.em.stars }}"></path></g><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4" d="{{ g.em.stalks }}"></path><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4" d="{{ g.em.blades }}"></path><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4" d="{{ g.em.grains }}"></path><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4" d="{{ g.em.jute }}"></path><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4" d="{{ g.em.shOuter }}"></path><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4" d="{{ g.em.shInner }}"></path><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4" d="{{ g.em.waves }}"></path><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4" d="{{ g.em.ring }}"></path><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4" d="{{ g.em.stars }}"></path></svg></svg>
+<div style="position:absolute;left:104px;top:190px;width:74px;height:74px;border-radius:50%;background:conic-gradient(from calc(var(--hx) * 1deg),#FF9AD5,#9AE6FF,#C6FF9A,#FFF29A,#FFB59A,#D2A8FF,#FF9AD5);opacity:.42;mix-blend-mode:hard-light;-webkit-mask:radial-gradient(circle,#000 60%,transparent 71%);mask:radial-gradient(circle,#000 60%,transparent 71%);pointer-events:none"><svg width="76" height="76" style="position:absolute;left:0;top:0" fill="none"><path d="{{ g.rosHolo }}" stroke="#FFFFFF" stroke-width=".6" opacity=".9"></path></svg></div>
+<div style="position:absolute;left:182px;top:70px;width:200px;display:flex;flex-direction:column;gap:7px">
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">পদবি</span> / SURNAME</div><div style="font:700 14px 'Sora',sans-serif;letter-spacing:.04em;color:#15191A;white-space:nowrap">{{ h.sur }}</div></div>
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">নাম</span> / GIVEN NAMES</div><div style="font:700 14px 'Sora',sans-serif;letter-spacing:.04em;color:#15191A;white-space:nowrap">{{ h.given }}</div></div>
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">নাম (বাংলায়)</span> / NAME IN BANGLA</div><div style="font:700 17px/1.2 'Anek Bangla',sans-serif;color:#15191A;white-space:nowrap">{{ h.bn }}</div></div>
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">জাতীয়তা</span> / NATIONALITY</div><div style="font:700 14px 'Sora',sans-serif;letter-spacing:.04em;color:#15191A;white-space:nowrap">BANGLADESHI</div></div>
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">নিজ জেলা</span> / HOME DISTRICT</div><div style="font:700 14px 'Sora',sans-serif;letter-spacing:.04em;color:#15191A;white-space:nowrap">{{ h.home }}</div></div>
+</div>
+<div style="position:absolute;left:392px;top:70px;width:150px;display:flex;flex-direction:column;gap:7px">
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">ভ্রমণ শুরু</span> / TRAVELLER SINCE</div><div style="font:700 13px 'Sora',sans-serif;color:#15191A;white-space:nowrap">{{ h.since }}</div></div>
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">প্রদানের তারিখ</span> / DATE OF ISSUE</div><div style="font:700 13px 'Sora',sans-serif;color:#15191A;white-space:nowrap">{{ h.issue }}</div></div>
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">মেয়াদ</span> / VALID UNTIL</div><div style="font:700 13px/1.2 'Anek Bangla',sans-serif;color:#15191A;white-space:nowrap">যতদিন পথ আছে</div></div>
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">কর্তৃপক্ষ</span> / AUTHORITY</div><div style="font:700 13px 'Sora',sans-serif;color:#15191A;white-space:nowrap">DHAKA</div></div>
+<div style="display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">ভ্রমণের ধরন</span> / TRAVEL STYLE</div><div style="font:700 13px/1.2 'Anek Bangla',sans-serif;color:#15191A;white-space:nowrap">{{ tx.style }}</div></div>
+</div>
+<div style="position:absolute;left:548px;top:74px;width:54px;height:70px;overflow:hidden;opacity:.34;mix-blend-mode:multiply"><img src="{{ photo }}" alt="" style="position:absolute;left:-27px;top:0;width:108px;height:108px;object-fit:cover;filter:grayscale(1) contrast(1.4);display:block"><div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1px,rgba(255,255,255,0) 1px 2.4px)"></div></div>
+<div style="position:absolute;left:22px;top:256px;width:170px;display:flex;flex-direction:column"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">স্বাক্ষর</span> / SIGNATURE</div><div style="font:400 34px/1 'Mrs Saint Delafield',cursive;color:#1F2E66;transform:rotate(-4deg);transform-origin:0 50%;margin-top:2px;white-space:nowrap">{{ h.sign }}</div></div>
+<div style="position:absolute;left:182px;right:22px;top:262px;display:flex;flex-direction:column;gap:5px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#3F5E57;white-space:nowrap"><span style="font:600 9px 'Anek Bangla',sans-serif">ভ্রমণকৃত জেলা</span> / DISTRICTS VISITED</div><div style="font:700 13px 'Anek Bangla',sans-serif;color:#0B4A40">{{ tx.dcount }}</div></div>
+<div style="display:flex;gap:1.9px"><sc-for list="{{ ticks }}" as="t" hint-placeholder-count="0"><div style="width:4.6px;height:12px;border-radius:1px;box-sizing:border-box;background:{{ t.bg }};border:1px solid {{ t.bd }}"></div></sc-for></div>
+</div>
+<div style="position:absolute;left:0;right:0;top:314px;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.45) 16%)"></div>
+<div style="position:absolute;left:22px;top:342px;font:600 20.5px/34px 'IBM Plex Mono',monospace;letter-spacing:.65px;color:#1A1E1F;white-space:pre">{{ mrz1 }}<br>{{ mrz2 }}</div>
+<sc-if value="{{ verified }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:96px;top:124px;width:150px;height:150px;transform:{{ seal.tf }};opacity:{{ seal.op }};transition:{{ seal.tr }};mix-blend-mode:multiply;color:#2F3CA0;pointer-events:none">
+<svg width="150" height="150" viewBox="0 0 150 150" style="display:block;overflow:visible"><defs><path id="tpSealA" d="M20 75A55 55 0 0 1 130 75"></path><path id="tpSealB" d="M15 75A60 60 0 0 0 135 75"></path></defs><g filter="url(#tpInkA)"><circle cx="75" cy="75" r="72" fill="none" stroke="currentColor" stroke-width="3.6"></circle><circle cx="75" cy="75" r="66" fill="none" stroke="currentColor" stroke-width="1"></circle><circle cx="75" cy="75" r="44" fill="none" stroke="currentColor" stroke-width="1.6"></circle><text fill="currentColor" style="font:700 12.5px 'Anek Bangla',sans-serif"><textPath href="#tpSealA" startOffset="50%" text-anchor="middle">ভ্রমণ যাচাই দপ্তর · ঢাকা</textPath></text><text fill="currentColor" style="font:700 8.5px 'Sora',sans-serif;letter-spacing:2px"><textPath href="#tpSealB" startOffset="50%" text-anchor="middle">COMMUNITY VERIFIED</textPath></text><path d="M12 75l3-3 3 3-3 3zM132 75l3-3 3 3-3 3z" fill="currentColor"></path><path d="M62 54l9 8 16-16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path><text x="75" y="86" text-anchor="middle" fill="currentColor" style="font:800 19px 'Anek Bangla',sans-serif">যাচাইকৃত</text></g><path d="M18 118C30 96 40 92 44 104C48 116 34 124 40 108C46 92 60 86 62 100C64 112 70 96 80 94C92 92 84 112 98 104C108 98 116 92 134 96" fill="none" stroke="#1D2A6B" stroke-width="1.7" stroke-linecap="round" opacity=".85"></path></svg><div style="position:absolute;left:0;top:94px;width:150px;text-align:center;font:600 9px/1 'IBM Plex Mono',monospace;color:currentColor">{{ tx.vdate }}</div>
+</div>
+</sc-if>
+</div>
+<div style="position:absolute;left:0;top:0;bottom:0;width:60px;background:linear-gradient(90deg,rgba(40,30,10,.26),rgba(40,30,10,.07) 38%,rgba(40,30,10,0));pointer-events:none"></div>
+<div style="position:absolute;inset:0;background:#160A30;mix-blend-mode:multiply;opacity:{{ uvDim }};transition:opacity .6s;pointer-events:none"></div>
+<div style="position:absolute;inset:0;opacity:{{ uvOp }};transition:opacity .6s;pointer-events:none">
+<svg width="440" height="624" style="position:absolute;left:0;top:0;filter:drop-shadow(0 0 2.5px rgba(108,255,176,.85))" fill="none"><g transform="translate(150 150) scale(.32)"><path d="{{ g.mapD }}" stroke="#6CFFB0" stroke-width="5"></path></g><path d="{{ g.fib.data.u1 }}" stroke="#FF5FD2" stroke-width="1"></path><path d="{{ g.fib.data.u2 }}" stroke="#5FFFE0" stroke-width="1"></path><path d="{{ g.fib.data.u3 }}" stroke="#FFF25F" stroke-width="1"></path></svg>
+<div style="position:absolute;left:0;top:0;width:624px;height:440px;transform-origin:0 0;transform:translate(0,624px) rotate(-90deg)">
+<svg width="624" height="440" style="position:absolute;left:0;top:0;filter:drop-shadow(0 0 2.5px rgba(255,106,213,.9))" fill="none"><path d="{{ g.rosL }}" stroke="#FF6AD5" stroke-width=".5" opacity=".6"></path></svg>
+<div style="position:absolute;left:548px;top:74px;width:54px;height:70px;overflow:hidden;mix-blend-mode:screen"><img src="{{ photo }}" alt="" style="position:absolute;left:-27px;top:0;width:108px;height:108px;object-fit:cover;filter:grayscale(1) invert(1) sepia(1) saturate(8) hue-rotate(70deg) brightness(1.2);display:block"></div>
+</div>
+</div>
+</div>
+
+<div data-face="endorse" onClick="{{ fPrev }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:10px 2px 2px 10px;background:linear-gradient(170deg,#F6EFE2 0%,#EEF3EA 60%,#F2ECE2 100%);box-shadow:-2px 2px 0 -.5px #ECE6D4,-4px 3px 0 -1px #DAD2BC,0 22px 44px -14px rgba(0,0,0,.55);cursor:pointer;transform:{{ fs.endorse.t }};z-index:{{ fs.endorse.z }};opacity:{{ fs.endorse.op }};transition:{{ fs.endorse.tr }};visibility:{{ fs.endorse.v }};display:{{ fs.endorse.d }}">
+<svg width="0" height="0" style="position:absolute"><defs><filter id="tpInkB" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="15" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.3 0 0 0 -0.9" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="33" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.7 0 0 0 2.2" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter><filter id="tpInkC" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="2" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.8" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="1" seed="19" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.5 0 0 0 -1" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="48" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.9 0 0 0 2.3" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter></defs></svg>
+<svg width="440" height="624" style="position:absolute;left:0;top:0" fill="none"><path d="{{ g.rosEnd }}" stroke="#8A5A2B" stroke-width=".5" opacity=".17"></path><path d="{{ g.wavesEnd }}" stroke="#2E7D5B" stroke-width=".5" opacity=".16"></path><path d="{{ g.fib.endorse.a }}" stroke="#D84A63" stroke-width=".7" opacity=".5"></path><path d="{{ g.fib.endorse.b }}" stroke="#3B6CD6" stroke-width=".7" opacity=".5"></path><g transform="translate(440 0) scale(-1 1)"><path d="{{ g.perf }}" fill="#3A2F22" opacity=".6"></path></g></svg>
+<div style="position:absolute;right:44px;top:20px;text-align:right;display:flex;flex-direction:column"><div style="white-space:nowrap;font:700 16px/1.15 'Anek Bangla',sans-serif;color:#5A3A1A">অর্জন ও অনুমোদন</div><div style="font:600 7.5px 'Sora',sans-serif;letter-spacing:.24em;white-space:nowrap;color:#7A6550">ENDORSEMENTS</div></div>
+<div style="position:absolute;left:24px;right:44px;top:60px;height:6px;overflow:hidden;white-space:nowrap;font:500 4px/6px 'Sora',sans-serif;letter-spacing:.3px;color:#8A5A2B;opacity:.7">{{ micro }}</div>
+<div style="position:absolute;left:30px;top:84px;width:140px;height:156px;transform:{{ e1.tf }};opacity:{{ e1.op }};transition:{{ e1.tr }}">
+<svg width="140" height="156" viewBox="0 0 140 156" style="display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(60,40,10,.3))"><defs><linearGradient id="tpGoldE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8C6A2A"></stop><stop offset=".3" stop-color="#F3DD95"></stop><stop offset=".5" stop-color="#B88E3C"></stop><stop offset=".72" stop-color="#F7E7AE"></stop><stop offset="1" stop-color="#8A6828"></stop></linearGradient></defs><path d="M46 104L30 154L46 142L58 156L66 110Z" fill="#096759"></path><path d="M94 104L110 154L94 142L82 156L74 110Z" fill="#B9C93A"></path><path d="{{ g.scallop }}" fill="url(#tpGoldE)"></path><circle cx="70" cy="70" r="46" fill="none" stroke="#6B4A12" stroke-opacity=".55" stroke-width="1.4"></circle><circle cx="70.6" cy="70.6" r="46" fill="none" stroke="#FFF6D0" stroke-opacity=".6" stroke-width="1"></circle><g transform="translate(55 30) scale(1.25)" fill="none" stroke="#6B4A12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ tx.medal.ic }}"></path></g></svg>
+<div style="position:absolute;left:0;top:70px;width:140px;text-align:center;font:800 15px/1 'Anek Bangla',sans-serif;color:#5E3F0C;white-space:nowrap">{{ tx.medal.bn }}</div><div style="position:absolute;left:0;top:90px;width:140px;text-align:center;font:700 7px/1 'Sora',sans-serif;letter-spacing:1.6px;color:#6B4A12;white-space:nowrap">{{ tx.medal.en }}</div>
+</div>
+<div style="position:absolute;left:244px;top:94px;width:118px;height:118px;transform:{{ e2.tf }};opacity:{{ e2.op }};transition:{{ e2.tr }}">
+<div style="position:absolute;left:-6px;top:58px;width:22px;height:20px;border-radius:50% 40% 55% 45%;background:radial-gradient(circle at 40% 35%,#D9473D,#8E1A18)"></div>
+<div style="position:absolute;right:-4px;top:24px;width:16px;height:16px;border-radius:45% 55% 40% 60%;background:radial-gradient(circle at 40% 35%,#D9473D,#8E1A18)"></div>
+<div style="position:absolute;left:40px;bottom:-7px;width:26px;height:18px;border-radius:50% 45% 60% 40%;background:radial-gradient(circle at 40% 35%,#D9473D,#8E1A18)"></div>
+<div style="position:absolute;inset:0;border-radius:47% 53% 50% 50% / 52% 46% 54% 48%;background:radial-gradient(circle at 34% 30%,#E2574B 0%,#B3241F 45%,#7A1114 100%);box-shadow:inset -4px -6px 10px rgba(0,0,0,.35),inset 4px 5px 8px rgba(255,180,160,.35),0 3px 5px rgba(60,10,10,.35)"></div>
+<div style="position:absolute;inset:16px;border-radius:50%;box-shadow:inset 2px 3px 4px rgba(0,0,0,.42),inset -2px -2px 3px rgba(255,170,150,.35);display:flex;flex-direction:column;align-items:center;justify-content:center">
+<div style="font:800 40px/1 'Anek Bangla',sans-serif;color:#9A1E1B;text-shadow:-1px -1px 0 rgba(60,0,0,.5),1px 1px 0 rgba(255,150,130,.55)">{{ tx.divN }}</div>
+<div style="font:700 11px/1.1 'Anek Bangla',sans-serif;color:#9A1E1B;text-shadow:-1px -1px 0 rgba(60,0,0,.45),1px 1px 0 rgba(255,150,130,.5)">বিভাগ</div>
+</div>
+</div>
+<sc-for list="{{ st.endorse }}" as="s" hint-placeholder-count="0"><div style="position:absolute;left:{{ s.x }}px;top:{{ s.y }}px;transform:{{ s.tf }};opacity:{{ s.op }};transition:{{ s.tr }};mix-blend-mode:{{ s.bl }};-webkit-mask-image:{{ s.mk }};mask-image:{{ s.mk }}"><dc-import name="PassportStamp" s="{{ s }}" hint-size="1px,1px"></dc-import></div></sc-for>
+<div style="position:absolute;left:30px;right:60px;top:418px;display:flex;flex-direction:column;gap:3px">
+<div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#7A6550"><span style="font:600 9px 'Anek Bangla',sans-serif">পর্যবেক্ষণ</span> / OBSERVATIONS</div>
+<div style="font:500 12.5px/1.45 'Anek Bangla',sans-serif;color:#2A2622">{{ tx.obsBn }}</div>
+<div style="font:500 10px/1.4 'IBM Plex Mono',monospace;color:#2A2622">{{ tx.obsEn }}</div>
+<div style="position:absolute;right:-6px;top:22px;font:400 30px/1 'Mrs Saint Delafield',cursive;color:#1F2E66;transform:rotate(-8deg)">{{ tx.officer }}</div>
+</div>
+<div style="position:absolute;left:30px;right:60px;top:490px;border:1.2px dashed #8A5A2B;border-radius:10px;padding:9px 12px 10px;display:flex;flex-direction:column;gap:7px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font:700 11.5px 'Anek Bangla',sans-serif;color:#5A3A1A">{{ tx.streakBn }}</div><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.2em;color:#7A6550">{{ tx.streakEn }}</div></div>
+<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:2px"><sc-for list="{{ months }}" as="m" hint-placeholder-count="0"><div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:15px;height:15px;border-radius:50%;box-sizing:border-box;background:{{ m.bg }};box-shadow:{{ m.sh }};border:{{ m.bd }}"></div><div style="font:600 8px 'Anek Bangla',sans-serif;color:#5A3A1A">{{ m.m }}</div></div></sc-for></div>
+</div>
+<div style="position:absolute;left:24px;right:44px;bottom:14px;text-align:center;font:600 9px 'Sora',sans-serif;letter-spacing:.3em;color:#7A6550">০৩</div>
+<div style="position:absolute;right:0;top:0;bottom:0;width:60px;background:linear-gradient(270deg,rgba(40,30,10,.26),rgba(40,30,10,.07) 38%,rgba(40,30,10,0));pointer-events:none"></div>
+<div style="position:absolute;inset:0;background:#160A30;mix-blend-mode:multiply;opacity:{{ uvDim }};transition:opacity .6s;pointer-events:none"></div>
+<div style="position:absolute;inset:0;opacity:{{ uvOp }};transition:opacity .6s;pointer-events:none"><svg width="440" height="624" style="position:absolute;left:0;top:0;filter:drop-shadow(0 0 2.5px rgba(95,230,255,.9))" fill="none"><path d="{{ g.rosEnd }}" stroke="#5FE6FF" stroke-width=".6" opacity=".8"></path><path d="{{ g.fib.endorse.u1 }}" stroke="#FF5FD2" stroke-width="1"></path><path d="{{ g.fib.endorse.u2 }}" stroke="#5FFFE0" stroke-width="1"></path><path d="{{ g.fib.endorse.u3 }}" stroke="#FFF25F" stroke-width="1"></path></svg></div>
+</div>
+
+<div data-face="s1" onClick="{{ fNext }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:2px 10px 10px 2px;background:linear-gradient(165deg,#EAF3EC 0%,#F5F1E6 60%,#EEF2F4 100%);box-shadow:2px 2px 0 -.5px #ECE6D4,4px 3px 0 -1px #DAD2BC,0 22px 44px -14px rgba(0,0,0,.55);cursor:pointer;transform:{{ fs.s1.t }};z-index:{{ fs.s1.z }};opacity:{{ fs.s1.op }};transition:{{ fs.s1.tr }};visibility:{{ fs.s1.v }};display:{{ fs.s1.d }}">
+<svg width="0" height="0" style="position:absolute"><defs><filter id="tpInkA" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="11" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 0 0 0 -0.95" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="21" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.8 0 0 0 2.25" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter><filter id="tpInkB" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="15" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.3 0 0 0 -0.9" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="33" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.7 0 0 0 2.2" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter><filter id="tpInkC" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="2" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.8" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="1" seed="19" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.5 0 0 0 -1" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="48" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.9 0 0 0 2.3" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter></defs></svg>
+<svg width="440" height="624" style="position:absolute;left:0;top:0" fill="none"><path d="{{ g.cont1 }}" stroke="#2E7D5B" stroke-width=".6" opacity=".2"></path><path d="{{ g.fib.s1.a }}" stroke="#D84A63" stroke-width=".7" opacity=".5"></path><path d="{{ g.fib.s1.b }}" stroke="#3B6CD6" stroke-width=".7" opacity=".5"></path><path d="{{ g.perf }}" fill="#3A2F22" opacity=".6"></path></svg>
+<div style="position:absolute;left:44px;top:20px;display:flex;flex-direction:column"><div style="white-space:nowrap;font:700 16px/1.15 'Anek Bangla',sans-serif;color:#1E5A40">যাত্রার সিল</div><div style="font:600 7.5px 'Sora',sans-serif;letter-spacing:.24em;white-space:nowrap;color:#4F6B5E">{{ tx.sub1 }}</div></div>
+<div style="position:absolute;left:44px;right:24px;top:60px;height:6px;overflow:hidden;white-space:nowrap;font:500 4px/6px 'Sora',sans-serif;letter-spacing:.3px;color:#2E7D5B;opacity:.7">{{ micro }}</div>
+<sc-for list="{{ st.s1 }}" as="s" hint-placeholder-count="0"><div style="position:absolute;left:{{ s.x }}px;top:{{ s.y }}px;transform:{{ s.tf }};opacity:{{ s.op }};transition:{{ s.tr }};mix-blend-mode:{{ s.bl }};-webkit-mask-image:{{ s.mk }};mask-image:{{ s.mk }}"><dc-import name="PassportStamp" s="{{ s }}" hint-size="1px,1px"></dc-import></div></sc-for><sc-if value="{{ emptyS1 }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:140px;top:232px;width:160px;height:160px;transform:rotate(-6deg)"><svg width="160" height="160" viewBox="0 0 160 160" fill="none" style="position:absolute;left:0;top:0"><circle cx="80" cy="80" r="74" stroke="#8D897E" stroke-width="1.3" stroke-dasharray="5 6" stroke-linecap="round"></circle></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:400 20px/1.2 'Galada',cursive;color:#6F6A5F">প্রথম সিল<br>কোথায়?</div></div></sc-if>
+<div style="position:absolute;left:226px;top:142px;transform:rotate(-7deg);display:flex;flex-direction:column;gap:2px;opacity:{{ noteOp.s1 }};transition:opacity .4s 1.1s"><div style="font:400 23px/1.1 'Galada',cursive;color:#23347A">{{ tx.note1 }}</div><svg width="90" height="30" viewBox="0 0 90 30" fill="none"><path d="M86 4C60 6 34 12 10 24M10 24l10-1M10 24l4-9" stroke="#23347A" stroke-width="1.5" stroke-linecap="round"></path></svg></div>
+<div style="position:absolute;left:44px;right:24px;bottom:14px;text-align:center;font:600 9px 'Sora',sans-serif;letter-spacing:.3em;color:#4F6B5E">০৪</div>
+<div style="position:absolute;left:0;top:0;bottom:0;width:60px;background:linear-gradient(90deg,rgba(40,30,10,.26),rgba(40,30,10,.07) 38%,rgba(40,30,10,0));pointer-events:none"></div>
+<div style="position:absolute;inset:0;background:#160A30;mix-blend-mode:multiply;opacity:{{ uvDim }};transition:opacity .6s;pointer-events:none"></div>
+<div style="position:absolute;inset:0;opacity:{{ uvOp }};transition:opacity .6s;pointer-events:none"><svg width="440" height="624" style="position:absolute;left:0;top:0;filter:drop-shadow(0 0 2.5px rgba(255,106,213,.9))" fill="none"><g transform="translate(40 150) scale(1.8)"><path fill="none" stroke="#FF6AD5" stroke-width=".9" d="{{ g.em.stalks }}"></path><path fill="none" stroke="#FF6AD5" stroke-width=".9" d="{{ g.em.blades }}"></path><path fill="none" stroke="#FF6AD5" stroke-width=".9" d="{{ g.em.grains }}"></path><path fill="none" stroke="#FF6AD5" stroke-width=".9" d="{{ g.em.jute }}"></path><path fill="none" stroke="#FF6AD5" stroke-width=".9" d="{{ g.em.shOuter }}"></path><path fill="none" stroke="#FF6AD5" stroke-width=".9" d="{{ g.em.shInner }}"></path><path fill="none" stroke="#FF6AD5" stroke-width=".9" d="{{ g.em.waves }}"></path><path fill="none" stroke="#FF6AD5" stroke-width=".9" d="{{ g.em.ring }}"></path><path fill="none" stroke="#FF6AD5" stroke-width=".9" d="{{ g.em.stars }}"></path></g><path d="{{ g.cont1 }}" stroke="#6CFFB0" stroke-width=".6" opacity=".6"></path><path d="{{ g.fib.s1.u1 }}" stroke="#FF5FD2" stroke-width="1"></path><path d="{{ g.fib.s1.u2 }}" stroke="#5FFFE0" stroke-width="1"></path><path d="{{ g.fib.s1.u3 }}" stroke="#FFF25F" stroke-width="1"></path></svg></div>
+</div>
+
+<div data-face="s2" onClick="{{ fPrev }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:10px 2px 2px 10px;background:linear-gradient(170deg,#F7EEE3 0%,#F3EBE8 50%,#EDF1EA 100%);box-shadow:-2px 2px 0 -.5px #ECE6D4,-4px 3px 0 -1px #DAD2BC,0 22px 44px -14px rgba(0,0,0,.55);cursor:pointer;transform:{{ fs.s2.t }};z-index:{{ fs.s2.z }};opacity:{{ fs.s2.op }};transition:{{ fs.s2.tr }};visibility:{{ fs.s2.v }};display:{{ fs.s2.d }}">
+<svg width="0" height="0" style="position:absolute"><defs><filter id="tpInkA" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="11" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 0 0 0 -0.95" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="21" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.8 0 0 0 2.25" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter><filter id="tpInkB" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="15" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.3 0 0 0 -0.9" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="33" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.7 0 0 0 2.2" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter><filter id="tpInkC" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="2" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.8" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="1" seed="19" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.5 0 0 0 -1" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="48" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.9 0 0 0 2.3" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter></defs></svg>
+<svg width="440" height="624" style="position:absolute;left:0;top:0" fill="none"><g transform="translate(40 70) scale(.44)"><path d="{{ g.mapD }}" stroke="#A0522D" stroke-width="2.2" opacity=".28"></path><path d="{{ g.rvD }}" stroke="#2D6A8F" stroke-width="1.6" opacity=".18"></path></g><path d="{{ g.fib.s2.a }}" stroke="#D84A63" stroke-width=".7" opacity=".5"></path><path d="{{ g.fib.s2.b }}" stroke="#3B6CD6" stroke-width=".7" opacity=".5"></path><g transform="translate(440 0) scale(-1 1)"><path d="{{ g.perf }}" fill="#3A2F22" opacity=".6"></path></g></svg>
+<div style="position:absolute;right:44px;top:20px;text-align:right;display:flex;flex-direction:column"><div style="white-space:nowrap;font:700 16px/1.15 'Anek Bangla',sans-serif;color:#7A3A1E">যাত্রার সিল</div><div style="font:600 7.5px 'Sora',sans-serif;letter-spacing:.24em;white-space:nowrap;color:#7A6550">{{ tx.sub2 }}</div></div>
+<div style="position:absolute;left:24px;right:44px;top:60px;height:6px;overflow:hidden;white-space:nowrap;font:500 4px/6px 'Sora',sans-serif;letter-spacing:.3px;color:#A0522D;opacity:.7">{{ micro }}</div>
+<sc-for list="{{ st.s2 }}" as="s" hint-placeholder-count="0"><div style="position:absolute;left:{{ s.x }}px;top:{{ s.y }}px;transform:{{ s.tf }};opacity:{{ s.op }};transition:{{ s.tr }};mix-blend-mode:{{ s.bl }};-webkit-mask-image:{{ s.mk }};mask-image:{{ s.mk }}"><dc-import name="PassportStamp" s="{{ s }}" hint-size="1px,1px"></dc-import></div></sc-for>
+<div style="position:absolute;left:24px;right:44px;bottom:14px;text-align:center;font:600 9px 'Sora',sans-serif;letter-spacing:.3em;color:#7A6550">০৫</div>
+<div style="position:absolute;right:0;top:0;bottom:0;width:60px;background:linear-gradient(270deg,rgba(40,30,10,.26),rgba(40,30,10,.07) 38%,rgba(40,30,10,0));pointer-events:none"></div>
+<div style="position:absolute;inset:0;background:#160A30;mix-blend-mode:multiply;opacity:{{ uvDim }};transition:opacity .6s;pointer-events:none"></div>
+<div style="position:absolute;inset:0;opacity:{{ uvOp }};transition:opacity .6s;pointer-events:none"><svg width="440" height="624" style="position:absolute;left:0;top:0;filter:drop-shadow(0 0 2.5px rgba(108,255,176,.9))" fill="none"><g transform="translate(40 70) scale(.44)"><path d="{{ g.mapD }}" stroke="#6CFFB0" stroke-width="3.5"></path><path d="{{ g.rvD }}" stroke="#5FE6FF" stroke-width="2.4"></path></g><path d="{{ g.fib.s2.u1 }}" stroke="#FF5FD2" stroke-width="1"></path><path d="{{ g.fib.s2.u2 }}" stroke="#5FFFE0" stroke-width="1"></path><path d="{{ g.fib.s2.u3 }}" stroke="#FFF25F" stroke-width="1"></path></svg></div>
+</div>
+
+<div data-face="s3" onClick="{{ fNext }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:2px 10px 10px 2px;background:linear-gradient(165deg,#EEECF5 0%,#F5F1E8 55%,#EAF2EE 100%);box-shadow:2px 2px 0 -.5px #ECE6D4,4px 3px 0 -1px #DAD2BC,0 22px 44px -14px rgba(0,0,0,.55);cursor:pointer;transform:{{ fs.s3.t }};z-index:{{ fs.s3.z }};opacity:{{ fs.s3.op }};transition:{{ fs.s3.tr }};visibility:{{ fs.s3.v }};display:{{ fs.s3.d }}">
+<svg width="0" height="0" style="position:absolute"><defs><filter id="tpInkA" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="11" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 0 0 0 -0.95" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="21" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.8 0 0 0 2.25" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter><filter id="tpInkB" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="15" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.3 0 0 0 -0.9" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="33" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.7 0 0 0 2.2" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter><filter id="tpInkC" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="2" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.8" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="1" seed="19" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.5 0 0 0 -1" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="48" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.9 0 0 0 2.3" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter></defs></svg>
+<svg width="440" height="624" style="position:absolute;left:0;top:0" fill="none"><path d="{{ g.ros3 }}" stroke="#5B4B9A" stroke-width=".5" opacity=".17"></path><path d="{{ g.waves3 }}" stroke="#5B4B9A" stroke-width=".5" opacity=".15"></path><path d="{{ g.fib.s3.a }}" stroke="#D84A63" stroke-width=".7" opacity=".5"></path><path d="{{ g.fib.s3.b }}" stroke="#3B6CD6" stroke-width=".7" opacity=".5"></path><path d="{{ g.perf }}" fill="#3A2F22" opacity=".6"></path></svg>
+<div style="position:absolute;left:44px;top:20px;display:flex;flex-direction:column"><div style="white-space:nowrap;font:700 16px/1.15 'Anek Bangla',sans-serif;color:#3E3480">যাত্রার সিল</div><div style="font:600 7.5px 'Sora',sans-serif;letter-spacing:.24em;white-space:nowrap;color:#5E5A78">{{ tx.sub3 }}</div></div>
+<div style="position:absolute;left:44px;right:24px;top:60px;height:6px;overflow:hidden;white-space:nowrap;font:500 4px/6px 'Sora',sans-serif;letter-spacing:.3px;color:#5B4B9A;opacity:.7">{{ micro }}</div>
+<sc-for list="{{ st.s3 }}" as="s" hint-placeholder-count="0"><div style="position:absolute;left:{{ s.x }}px;top:{{ s.y }}px;transform:{{ s.tf }};opacity:{{ s.op }};transition:{{ s.tr }};mix-blend-mode:{{ s.bl }};-webkit-mask-image:{{ s.mk }};mask-image:{{ s.mk }}"><dc-import name="PassportStamp" s="{{ s }}" hint-size="1px,1px"></dc-import></div></sc-for>
+<div style="position:absolute;left:248px;top:476px;transform:rotate(5deg);font:400 21px/1.15 'Galada',cursive;color:#7A1F4F;opacity:{{ noteOp.s3 }};transition:opacity .4s 1.3s">{{ tx.note3 }}</div>
+<div style="position:absolute;left:44px;right:24px;bottom:14px;text-align:center;font:600 9px 'Sora',sans-serif;letter-spacing:.3em;color:#5E5A78">০৬</div>
+<div style="position:absolute;left:0;top:0;bottom:0;width:60px;background:linear-gradient(90deg,rgba(40,30,10,.26),rgba(40,30,10,.07) 38%,rgba(40,30,10,0));pointer-events:none"></div>
+<div style="position:absolute;inset:0;background:#160A30;mix-blend-mode:multiply;opacity:{{ uvDim }};transition:opacity .6s;pointer-events:none"></div>
+<div style="position:absolute;inset:0;opacity:{{ uvOp }};transition:opacity .6s;pointer-events:none"><svg width="440" height="624" style="position:absolute;left:0;top:0;filter:drop-shadow(0 0 2.5px rgba(255,242,95,.9))" fill="none"><path d="{{ g.ros3 }}" stroke="#FFF25F" stroke-width=".55" opacity=".75"></path><path d="{{ g.fib.s3.u1 }}" stroke="#FF5FD2" stroke-width="1"></path><path d="{{ g.fib.s3.u2 }}" stroke="#5FFFE0" stroke-width="1"></path><path d="{{ g.fib.s3.u3 }}" stroke="#FFF25F" stroke-width="1"></path></svg></div>
+</div>
+
+<div data-face="s4" onClick="{{ fPrev }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:10px 2px 2px 10px;background:linear-gradient(170deg,#EAF1F6 0%,#F4F0E6 55%,#F3EAEA 100%);box-shadow:-2px 2px 0 -.5px #ECE6D4,-4px 3px 0 -1px #DAD2BC,0 22px 44px -14px rgba(0,0,0,.55);cursor:pointer;transform:{{ fs.s4.t }};z-index:{{ fs.s4.z }};opacity:{{ fs.s4.op }};transition:{{ fs.s4.tr }};visibility:{{ fs.s4.v }};display:{{ fs.s4.d }}">
+<svg width="0" height="0" style="position:absolute"><defs><filter id="tpInkA" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="11" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 0 0 0 -0.95" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="21" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.8 0 0 0 2.25" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter><filter id="tpInkB" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="f"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="f" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="15" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.3 0 0 0 -0.9" result="gm"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="33" result="b"></feTurbulence><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.7 0 0 0 2.2" result="bm"></feColorMatrix><feComposite in="d" in2="gm" operator="in" result="d2"></feComposite><feComposite in="d2" in2="bm" operator="in"></feComposite></filter></defs></svg>
+<svg width="440" height="624" style="position:absolute;left:0;top:0" fill="none"><path d="{{ g.waves4 }}" stroke="#2D6A8F" stroke-width=".5" opacity=".16"></path><path d="{{ g.ros4 }}" stroke="#2D6A8F" stroke-width=".5" opacity=".16"></path><path d="{{ g.fib.s4.a }}" stroke="#D84A63" stroke-width=".7" opacity=".5"></path><path d="{{ g.fib.s4.b }}" stroke="#3B6CD6" stroke-width=".7" opacity=".5"></path><g transform="translate(440 0) scale(-1 1)"><path d="{{ g.perf }}" fill="#3A2F22" opacity=".6"></path></g></svg>
+<div style="position:absolute;right:44px;top:20px;text-align:right;display:flex;flex-direction:column"><div style="white-space:nowrap;font:700 16px/1.15 'Anek Bangla',sans-serif;color:#1F4E6E">আন্তর্জাতিক</div><div style="font:600 7.5px 'Sora',sans-serif;letter-spacing:.24em;white-space:nowrap;color:#55687A">INTERNATIONAL · VISAS</div></div>
+<div style="position:absolute;left:24px;right:44px;top:60px;height:6px;overflow:hidden;white-space:nowrap;font:500 4px/6px 'Sora',sans-serif;letter-spacing:.3px;color:#2D6A8F;opacity:.7">{{ micro }}</div>
+<sc-for list="{{ st.s4 }}" as="s" hint-placeholder-count="0"><div style="position:absolute;left:{{ s.x }}px;top:{{ s.y }}px;transform:{{ s.tf }};opacity:{{ s.op }};transition:{{ s.tr }};mix-blend-mode:{{ s.bl }};-webkit-mask-image:{{ s.mk }};mask-image:{{ s.mk }}"><dc-import name="PassportStamp" s="{{ s }}" hint-size="1px,1px"></dc-import></div></sc-for>
+<div style="position:absolute;left:46px;top:420px;width:160px;height:160px;transform:rotate(-6deg)"><svg width="160" height="160" viewBox="0 0 160 160" fill="none" style="position:absolute;left:0;top:0"><circle cx="80" cy="80" r="74" stroke="#8D897E" stroke-width="1.3" stroke-dasharray="5 6" stroke-linecap="round"></circle></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:400 20px/1.2 'Galada',cursive;color:#6F6A5F">পরের সিল<br>কোথায়?</div></div>
+<div style="position:absolute;left:24px;right:44px;bottom:14px;text-align:center;font:600 9px 'Sora',sans-serif;letter-spacing:.3em;color:#55687A">০৭</div>
+<div style="position:absolute;right:0;top:0;bottom:0;width:60px;background:linear-gradient(270deg,rgba(40,30,10,.26),rgba(40,30,10,.07) 38%,rgba(40,30,10,0));pointer-events:none"></div>
+<div style="position:absolute;inset:0;background:#160A30;mix-blend-mode:multiply;opacity:{{ uvDim }};transition:opacity .6s;pointer-events:none"></div>
+<div style="position:absolute;inset:0;opacity:{{ uvOp }};transition:opacity .6s;pointer-events:none"><svg width="440" height="624" style="position:absolute;left:0;top:0;filter:drop-shadow(0 0 2.5px rgba(95,230,255,.9))" fill="none"><path d="{{ g.ros4 }}" stroke="#5FE6FF" stroke-width=".55" opacity=".8"></path><path d="{{ g.fib.s4.u1 }}" stroke="#FF5FD2" stroke-width="1"></path><path d="{{ g.fib.s4.u2 }}" stroke="#5FFFE0" stroke-width="1"></path><path d="{{ g.fib.s4.u3 }}" stroke="#FFF25F" stroke-width="1"></path></svg></div>
+</div>
+
+<div data-face="insideBack" onClick="{{ fNext }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:5px 20px 20px 5px;background:#0D4A3F;box-shadow:2px 2px 0 #0A3530,0 22px 44px -14px rgba(0,0,0,.55);cursor:pointer;transform:{{ fs.insideBack.t }};z-index:{{ fs.insideBack.z }};opacity:{{ fs.insideBack.op }};transition:{{ fs.insideBack.tr }};visibility:{{ fs.insideBack.v }};display:{{ fs.insideBack.d }}">
+<svg width="440" height="624" style="position:absolute;left:0;top:0"><defs><pattern id="tpKanF" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M22 8C26 14 26 18 22 22C18 18 18 14 22 8ZM22 36C26 30 26 26 22 22C18 26 18 30 22 36ZM8 22C14 18 18 18 22 22C18 26 14 26 8 22ZM36 22C30 18 26 18 22 22C26 26 30 26 36 22ZM0 0L5 5M44 0L39 5M0 44L5 39M44 44L39 39" fill="none" stroke="#E9DDB8" stroke-width="1" stroke-dasharray="2.4 2.2" stroke-linecap="round"></path></pattern></defs><rect width="440" height="624" fill="url(#tpKanF)" opacity=".34"></rect></svg>
+<div style="position:absolute;left:50px;right:30px;top:70px;bottom:78px;background:#F6EFDC;border-radius:6px;box-shadow:0 0 0 5px #0D4A3F,0 0 0 6.5px #E9DDB8,0 10px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px;padding:26px 26px;box-sizing:border-box;color:#1F2B27">
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center"><div style="font:700 22px/1.15 'Anek Bangla',sans-serif;color:#0B3F37">জরুরি প্রয়োজনে</div><div style="font:600 8.5px 'Sora',sans-serif;letter-spacing:.36em;color:#5B6B63">IN CASE OF EMERGENCY</div></div>
+<div style="display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:12px;background:#0D4A3F;color:#F6EFDC"><div style="font:800 34px/1 'Sora',sans-serif;color:#CDE84A">999</div><div style="display:flex;flex-direction:column"><div style="font:700 14px/1.2 'Anek Bangla',sans-serif">জাতীয় জরুরি সেবা</div><div style="font:600 8px 'Sora',sans-serif;letter-spacing:.14em;opacity:.8">NATIONAL EMERGENCY SERVICE</div></div></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div style="font:700 13.5px/1.3 'Anek Bangla',sans-serif">অ্যাপের SOS বাটন</div><div style="font:500 12.5px/1.45 'Anek Bangla',sans-serif;color:#3D4944">অ্যাপের লাল বাটন ডানে টেনে দিলে আপনার লাইভ লোকেশন তিনজন কাছের মানুষের কাছে চলে যাবে।</div></div>
+<div style="display:flex;flex-direction:column;gap:12px;margin-top:2px">
+<div style="display:flex;flex-direction:column;gap:3px"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#5B6B63"><span style="font:600 9px 'Anek Bangla',sans-serif">জরুরি যোগাযোগ</span> / EMERGENCY CONTACT</div><div style="height:22px;border-bottom:1px solid #9AA59F"></div></div>
+<div style="display:flex;gap:16px"><div style="flex:1;display:flex;flex-direction:column;gap:3px"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#5B6B63"><span style="font:600 9px 'Anek Bangla',sans-serif">রক্তের গ্রুপ</span> / BLOOD GROUP</div><div style="height:22px;border-bottom:1px solid #9AA59F"></div></div><div style="flex:1;display:flex;flex-direction:column;gap:3px"><div style="font:600 7px 'Sora',sans-serif;letter-spacing:.06em;color:#5B6B63"><span style="font:600 9px 'Anek Bangla',sans-serif">অ্যালার্জি</span> / ALLERGIES</div><div style="height:22px;border-bottom:1px solid #9AA59F"></div></div></div>
+</div>
+<div style="margin-top:auto;font:500 11.5px/1.5 'Anek Bangla',sans-serif;color:#3D4944;text-align:center;text-wrap:pretty">এই পাসপোর্ট কেউ পেলে অনুগ্রহ করে নিকটস্থ থানায় অথবা অ্যাপের মাধ্যমে বাহককে জানান।</div>
+</div>
+<div style="position:absolute;left:0;top:0;bottom:0;width:60px;background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(0,0,0,.1) 40%,rgba(0,0,0,0));pointer-events:none"></div>
+</div>
+
+<div data-face="back" onClick="{{ fPrev }}" style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:20px 5px 5px 20px;background:radial-gradient(130% 95% at 70% 18%,#17604F 0%,#0C4239 48%,#062A24 100%);box-shadow:-2px 1px 0 #F1EBDA,-4px 2px 0 #E0D8C2,-6px 3px 0 #0A3530,0 34px 60px -14px rgba(0,0,0,.7);cursor:pointer;transform:{{ fs.back.t }};z-index:{{ fs.back.z }};opacity:{{ fs.back.op }};transition:{{ fs.back.tr }};visibility:{{ fs.back.v }};display:{{ fs.back.d }}">
+<svg width="440" height="624" style="position:absolute;left:0;top:0;mix-blend-mode:overlay;opacity:.9"><defs><filter id="tpLeather2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="4" seed="13" result="n"></feTurbulence><feDiffuseLighting in="n" lighting-color="#FFFFFF" surfaceScale="1.9"><feDistantLight azimuth="235" elevation="52"></feDistantLight></feDiffuseLighting></filter><linearGradient id="tpGoldB" data-gold="1" x1="0" y1="0" x2="1" y2=".35" spreadMethod="reflect"><stop offset="0" stop-color="#7A5A22"></stop><stop offset=".22" stop-color="#D8B460"></stop><stop offset=".38" stop-color="#FBEBB0"></stop><stop offset=".52" stop-color="#B38937"></stop><stop offset=".72" stop-color="#EDD58C"></stop><stop offset="1" stop-color="#8C6A2A"></stop></linearGradient></defs><rect width="440" height="624" filter="url(#tpLeather2)"></rect></svg>
+<svg width="440" height="624" style="position:absolute;left:0;top:0"><g transform="translate(131 150) scale(.22)"><path d="{{ g.mapD }}" fill="#FFFFFF" fill-opacity=".06" transform="translate(4 4)"></path><path d="{{ g.mapD }}" fill="#000000" fill-opacity=".32"></path></g><rect x="16.6" y="15.6" width="408" height="592" rx="13" fill="none" stroke="#000000" stroke-opacity=".5" stroke-width="2.2" stroke-dasharray="6.5 4.5"></rect><rect x="16" y="15" width="408" height="592" rx="13" fill="none" stroke="#C9D64A" stroke-width="1.7" stroke-dasharray="6.5 4.5" stroke-linecap="round"></rect></svg>
+<div style="position:absolute;right:30px;top:0;bottom:0;width:5px;background:linear-gradient(270deg,rgba(0,0,0,.5),rgba(0,0,0,.15) 50%,rgba(255,255,255,.1))"></div>
+<div style="position:absolute;left:30px;right:48px;bottom:84px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+<div style="font:600 18px/1.2 'Anek Bangla',sans-serif;background:linear-gradient(100deg,#7A5A22 0%,#C9A24E 16%,#F7E6A6 28%,#B38937 40%,#EBD083 54%,#8C6A2A 68%,#E2C478 82%,#7A5A22 100%);background-size:260% 100%;background-position:var(--sx) 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))">ঘুরে আসুন, নিশ্চিন্তে</div>
+<div style="width:96px;height:20px;background:linear-gradient(100deg,#7A5A22 0%,#C9A24E 16%,#F7E6A6 28%,#B38937 40%,#EBD083 54%,#8C6A2A 68%,#E2C478 82%,#7A5A22 100%);background-size:260% 100%;background-position:var(--sx) 0;-webkit-mask:var(--tp-wordmark) center/contain no-repeat;mask:var(--tp-wordmark) center/contain no-repeat"></div>
+</div>
+<div style="position:absolute;inset:0;background:linear-gradient(245deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.09) 48%,rgba(255,255,255,0) 60%);background-size:260% 100%;background-position:var(--sx) 0;pointer-events:none"></div>
+<div style="position:absolute;inset:0;border-radius:20px 5px 5px 20px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.06),inset 0 0 60px rgba(0,0,0,.5),inset 0 0 7px rgba(0,0,0,.6);pointer-events:none"></div>
+</div>
+
+<sc-for list="{{ blanks }}" as="b" hint-placeholder-count="0"><div style="position:absolute;left:440px;top:0;width:440px;height:624px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:10px 2px 2px 10px;background:{{ b.bg }};transform:{{ b.t }};z-index:{{ b.z }};opacity:{{ b.op }};transition:{{ b.tr }};visibility:{{ b.v }};display:{{ b.d }};pointer-events:none"><div style="position:absolute;right:0;top:0;bottom:0;width:60px;background:linear-gradient(270deg,rgba(40,30,10,.3),rgba(40,30,10,0))"></div></div></sc-for>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+<sc-if value="{{ controls }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;color:{{ ink }}">
+<div onClick="{{ prev }}" style="width:46px;height:46px;border-radius:16px;background:#F5F4EF;color:#141518;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #9E9B91;opacity:{{ prevOp }}" style-active="transform:translateY(3px);box-shadow:0 1px 0 #9E9B91"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></div>
+<div style="min-width:136px;display:flex;flex-direction:column;align-items:center;gap:0"><div style="font:700 15px/1.3 'Anek Bangla',sans-serif;white-space:nowrap">{{ label }}</div><div style="font:600 10px 'Sora',sans-serif;letter-spacing:.16em;opacity:.65;white-space:nowrap">{{ pos }}</div></div>
+<div onClick="{{ next }}" style="width:46px;height:46px;border-radius:16px;background:#F5F4EF;color:#141518;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #9E9B91;opacity:{{ nextOp }}" style-active="transform:translateY(3px);box-shadow:0 1px 0 #9E9B91"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+<div style="width:1px;height:30px;background:currentColor;opacity:.2;margin:0 4px"></div>
+<div onClick="{{ toggleUV }}" style="height:46px;padding:0 16px;border-radius:16px;background:{{ uvBg }};color:{{ uvFg }};display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 4px 0 {{ uvSh }};font:700 14px 'Anek Bangla',sans-serif;white-space:nowrap" style-active="transform:translateY(3px)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"></path></svg>UV আলো</div>
+<div onClick="{{ dlView }}" style="height:46px;padding:0 16px;border-radius:16px;background:#CDE84A;color:#141518;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 4px 0 #8FA22B;font:700 14px 'Anek Bangla',sans-serif;white-space:nowrap" style-active="transform:translateY(3px);box-shadow:0 1px 0 #8FA22B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"></path></svg>{{ dlLabel }}</div>
+<div onClick="{{ dlAll }}" style="height:46px;padding:0 14px;border-radius:16px;border:1.5px solid currentColor;display:flex;align-items:center;gap:8px;cursor:pointer;font:600 14px 'Anek Bangla',sans-serif;white-space:nowrap;box-sizing:border-box;opacity:.85">{{ dlAllLabel }}</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:980,&quot;height&quot;:820},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;spread&quot;,&quot;single&quot;,&quot;cover&quot;],&quot;default&quot;:&quot;spread&quot;,&quot;tsType&quot;:&quot;'spread'|'single'|'cover'&quot;},&quot;scale&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;min&quot;:0.2,&quot;max&quot;:1.5,&quot;step&quot;:0.01,&quot;default&quot;:1,&quot;tsType&quot;:&quot;number&quot;},&quot;controls&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;verified&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;keyboard&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;boolean&quot;},&quot;ink&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;photo&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;surname&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;FAYSAL&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;givenName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;YOUSUF&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;nameBn&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;ইউসুফ ফয়সাল&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onUV&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;function&quot;}}">
+class Component extends DCLogic {
+  state = { n: 0, anim: -1, dir: 1, uv: false, seen: {}, all: false, busy: '', rot: false };
+  rootRef = React.createRef();
+  tiltRef = React.createRef();
+  K = ['cover', 'inside', 'data', 'endorse', 's1', 's2', 's3', 's4', 'insideBack', 'back'];
+  IC = {
+    mtn: 'M2 20l7-12 4 6 3-4 6 10z M7.6 11.6l1.4 1 1.4-1',
+    tea: 'M5 19C5 11 11 5 19 5c0 8-6 14-14 14z M5 19l8-8',
+    wave: 'M2 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2 M2 18c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2 M14 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+    tree: 'M12 21v-8 M12 13c-4 0-7-2.5-7-6 2 0 4 1 5 2 0-3 1-5 2-6 1 1 2 3 2 6 1-1 3-2 5-2 0 3.5-3 6-7 6z M7 21c1.5-2 3-3 5-3s3.5 1 5 3',
+    ruin: 'M3 20h18 M5 20v-4h14v4 M7 16v-4h10v4 M9 12V9h6v3 M12 9V5',
+    house: 'M3 21h18 M4 21V10l8-5 8 5v11 M8 21v-6h2v6 M14 21v-6h2v6 M4 10h16',
+    fish: 'M3 12c3-4 8-5 12-3l4-3v12l-4-3c-4 2-9 1-12-3z M14 11h.01',
+    stone: 'M3 18c3 0 3-2 6-2s3 2 6 2 3-2 6-2 M5 12a2.5 2 0 1 0 5 0 2.5 2 0 1 0-5 0 M12 11a3.5 2.5 0 1 0 7 0 3.5 2.5 0 1 0-7 0',
+    haor: 'M2 18c2.5 0 2.5-1.5 5-1.5S9.5 18 12 18s2.5-1.5 5-1.5 2.5 1.5 5 1.5 M6 10c2-2 4-2 4 0 0-2 2-2 4 0 M12 6c1.5-1.5 3-1.5 3 0 0-1.5 1.5-1.5 3 0',
+    plane: 'M21 4L3 11l6 2 2 6 3-4 4 3z M9 13l12-9',
+    dzong: 'M4 21V11h16v10 M2 11l10-6 10 6 M9 21v-5h6v5 M6 14h2 M16 14h2',
+    flag: 'M5 21V4 M5 4h11l-2 4 2 4H5'
+  };
+  // TERRAVA: every value on the pages comes from the signed-in traveller (window.__PASSPORT, set by the app).
+  pd() { return window.__PASSPORT || {}; }
+  componentDidMount() {
+    if (!window.BD_MAP) this.mt = setInterval(() => { if (window.BD_MAP) { clearInterval(this.mt); this._g = null; this.forceUpdate(); } }, 250);
+    this.kd = e => { if (e.key === 'ArrowRight') this.go(1); else if (e.key === 'ArrowLeft') this.go(-1); };
+    if (this.props.keyboard) window.addEventListener('keydown', this.kd);
+    this.t0 = setTimeout(() => this.markSeen(), 400);
+  }
+  componentWillUnmount() { clearInterval(this.mt); clearTimeout(this.at); clearTimeout(this.t0); window.removeEventListener('keydown', this.kd); }
+  mode() { return this.props.mode || 'spread'; }
+  maxN() { const m = this.mode(); return m === 'single' ? 9 : m === 'cover' ? 0 : 5; }
+  visible(n) {
+    const K = this.K, m = this.mode();
+    if (m === 'cover') return ['cover'];
+    if (m === 'single') return [K[n]];
+    if (n === 0) return ['cover'];
+    if (n === 5) return ['back'];
+    return [K[2 * n - 1], K[2 * n]];
+  }
+  go(d) {
+    const n0 = this.state.n, n = Math.max(0, Math.min(this.maxN(), n0 + d));
+    if (n === n0) return;
+    this.untilt();
+    clearTimeout(this.at);
+    let done = false;
+    const run = () => { if (done) return; done = true; this.setState({ n }, () => { this.at = setTimeout(() => { this.setState({ anim: -1 }); this.markSeen(); }, 920); }); };
+    this.setState({ anim: d > 0 ? n0 : n, dir: d > 0 ? 1 : -1, rot: false }, () => { requestAnimationFrame(() => requestAnimationFrame(run)); setTimeout(run, 60); });
+  }
+  markSeen() {
+    const seen = Object.assign({}, this.state.seen); let c = false;
+    this.visible(this.state.n).forEach(k => { if (!seen[k]) { seen[k] = 1; c = true; } });
+    if (c) this.setState({ seen });
+  }
+  rotOn(n) { const m = this.mode(); return (m === 'spread' && n === 1 && this.state.rot) || (m === 'single' && n === 2); }
+  untilt() { const t = this.tiltRef.current; if (t) t.style.transform = ''; }
+  geo() {
+    if (this._g && this._gv === this.pd().ver) return this._g;
+    const M = window.BD_MAP;
+    let sd = 20261212;
+    const rnd = () => { sd |= 0; sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const f = v => (Math.round(v * 10) / 10).toString();
+    const line = p => 'M' + p.map(q => f(q[0]) + ' ' + f(q[1])).join('L');
+    const hypo = (cx, cy, R, r, d, turns, sc) => { const p = [], N = 1500; for (let i = 0; i <= N; i++) { const t = i / N * Math.PI * 2 * turns; p.push([cx + ((R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t)) * sc, cy + ((R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t)) * sc]); } return line(p); };
+    const ros = (cx, cy, rad) => hypo(cx, cy, 11, 4, 6, 4, rad / 13) + hypo(cx, cy, 11, 4, 4.6, 4, rad * .86 / 11.6) + hypo(cx, cy, 13, 5, 4, 5, rad * .58 / 12);
+    const waves = (y0, n, gap, amp, per, ph, x0 = -10, x1 = 450) => { let d = ''; for (let i = 0; i < n; i++) { const p = []; for (let x = x0; x <= x1; x += 5) p.push([x, y0 + i * gap + amp * Math.sin(x / per + i * ph)]); d += line(p); } return d; };
+    const cont = (cx, cy, n, step) => { let d = ''; for (let k = 1; k <= n; k++) { const p = []; for (let a = 0; a <= 360; a += 4) { const t = a * Math.PI / 180, rr = k * step * (1 + .16 * Math.sin(3 * t + k * .4) + .08 * Math.sin(5 * t - k * .7) + .05 * Math.cos(2 * t + k)); p.push([cx + rr * Math.cos(t), cy + rr * Math.sin(t) * .82]); } d += line(p) + 'Z'; } return d; };
+    const fib = n => { const o = { a: '', b: '', u1: '', u2: '', u3: '' }, ks = ['a', 'b', 'u1', 'u2', 'u3']; for (let i = 0; i < n; i++) { const x = rnd() * 440, y = rnd() * 624, a = rnd() * Math.PI, l = 5 + rnd() * 9, c = rnd() * 4 - 2, x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; o[ks[i % 5]] += 'M' + f(x) + ' ' + f(y) + 'Q' + f((x + x2) / 2 + c) + ' ' + f((y + y2) / 2 + c) + ' ' + f(x2) + ' ' + f(y2); } return o; };
+    const DIG = { '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'], '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'], '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'], '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'], '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'], '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'], '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'], '6': ['00110', '01000', '10000', '11110', '10001', '10001', '01110'], '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'], '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'] };
+    const circ = (cx, cy, r) => 'M' + f(cx - r) + ' ' + f(cy) + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0';
+    let perf = ''; const pd = String(this.pd().no || 'TV0000000').replace(/\D/g, '').slice(-7).padStart(7, '0'), pp = 2.3; [...pd].forEach((ch, ci) => DIG[ch].forEach((row, ri) => [...row].forEach((v, cj) => { if (v === '1') perf += circ(322 + (ci * 6 + cj) * pp, 22 + ri * pp, .72); })));
+    let dotsOn = '', dotsOff = '';
+    for (let i = 0; i < 64; i++) { const a = (-90 + i * 360 / 64) * Math.PI / 180, c = circ(100 + 93 * Math.cos(a), 100 + 93 * Math.sin(a), 2.3); if (i < (this.pd().districts || 0)) dotsOn += c; else dotsOff += c; }
+    const leaf = [[0, -8.5], [3.4, -4], [3.4, 4], [0, 8.5], [-3.4, 4], [-3.4, -4]];
+    const tp = (pts, cx, cy, rot, mx) => pts.map(([x, y]) => { const c = Math.cos(rot), s = Math.sin(rot), X = x * c - y * s, Y = x * s + y * c; return [mx ? 200 - (cx + X) : cx + X, cy + Y]; });
+    const lp = q => 'M' + f(q[0][0]) + ' ' + f(q[0][1]) + 'C' + [1, 2, 3].map(i => f(q[i][0]) + ' ' + f(q[i][1])).join(' ') + 'C' + [4, 5, 0].map(i => f(q[i][0]) + ' ' + f(q[i][1])).join(' ') + 'Z';
+    let wreath = '', stem = '';
+    [false, true].forEach(mx => {
+      for (let j = 0; j < 12; j++) {
+        const deg = 118 + j * 10, a = deg * Math.PI / 180, alt = j % 2 ? 1 : -1, r = 80 + alt * 4.5;
+        const rot = Math.atan2(Math.cos(a), -Math.sin(a)) + Math.PI / 2 + alt * .5;
+        wreath += lp(tp(leaf, 100 + r * Math.cos(a), 100 + r * Math.sin(a), mx ? -rot : rot, mx));
+      }
+      const a1 = 112 * Math.PI / 180, a2 = 232 * Math.PI / 180;
+      const x1 = 100 + 80 * Math.cos(a1), y1 = 100 + 80 * Math.sin(a1), x2 = 100 + 80 * Math.cos(a2), y2 = 100 + 80 * Math.sin(a2);
+      stem += mx ? 'M' + f(200 - x1) + ' ' + f(y1) + 'A80 80 0 0 0 ' + f(200 - x2) + ' ' + f(y2) : 'M' + f(x1) + ' ' + f(y1) + 'A80 80 0 0 1 ' + f(x2) + ' ' + f(y2);
+    });
+    const petal = [[0, 0], [4.6, -5], [4.6, -11], [0, -16], [-4.6, -11], [-4.6, -5]];
+    let shapla = '';
+    [-62, -40, -20, 0, 20, 40, 62].forEach(dg => { shapla += lp(tp(petal, 100, 184, dg * Math.PI / 180, false)); });
+    let scallop = ''; { const N = 26; const p = []; for (let i = 0; i <= N * 8; i++) { const t = i / (N * 8) * Math.PI * 2, r = 58 + 3.4 * Math.abs(Math.cos(t * N / 2)); p.push([70 + r * Math.cos(t), 70 + r * Math.sin(t)]); } scallop = line(p) + 'Z'; }
+    const rv = M && M.rv ? (typeof M.rv === 'string' ? M.rv : Array.isArray(M.rv) ? M.rv.map(x => typeof x === 'string' ? x : (x && x.d) || '').join('') : '') : '';
+    let pw = ''; for (let i = 0; i < 6; i++) { const p = []; for (let x = -4; x <= 134; x += 4) p.push([x, 10 + i * 30 + 5 * Math.sin(x / 9 + i)]); pw += line(p); }
+    const em = (() => {
+      const P = (q, cx, cy, rot, sc) => q.map(([x, y]) => { x *= sc; y *= sc; const c = Math.cos(rot), sn = Math.sin(rot); return [cx + x * c - y * sn, cy + x * sn + y * c]; });
+      const MX = q => q.map(([x, y]) => [200 - x, y]);
+      const petal = [[0, 0], [6.5, -9], [7, -26], [0, -38], [-7, -26], [-6.5, -9]];
+      const grain = [[0, -5.2], [2.3, -2.6], [2.3, 2.6], [0, 5.2], [-2.3, 2.6], [-2.3, -2.6]];
+      const blade = [[0, 0], [3, -11], [2.2, -27], [0, -40], [-2.2, -27], [-3, -11]];
+      const jl = [[0, 0], [9, -9], [8, -25], [0, -36], [-8, -25], [-9, -9]];
+      let shOuter = '', shInner = '', stalks = '', grains = '', blades = '', jute = '', vein = '';
+      [-68, 68, -46, 46, -23, 23, 0].forEach(d => { shOuter += lp(P(petal, 100, 130, d * Math.PI / 180, .8)); });
+      [-34, 34, -12, 12].forEach(d => { shInner += lp(P(petal, 100, 128, d * Math.PI / 180, .58)); });
+      const RAD = Math.PI / 180;
+      [[70, 102, 248, 30], [58, 108, 236, 22]].forEach(([r, a0, a1, cnt]) => {
+        [false, true].forEach(mx => {
+          const M2 = q => mx ? MX(q) : q;
+          const pa = M2([[100 + r * Math.cos(a0 * RAD), 100 + r * Math.sin(a0 * RAD)], [100 + r * Math.cos(a1 * RAD), 100 + r * Math.sin(a1 * RAD)]]);
+          stalks += 'M' + f(pa[0][0]) + ' ' + f(pa[0][1]) + 'A' + r + ' ' + r + ' 0 0 ' + (mx ? 0 : 1) + ' ' + f(pa[1][0]) + ' ' + f(pa[1][1]);
+          for (let i = 0; i < cnt; i++) {
+            const th = (a0 + 12 + (a1 - a0 - 12) * i / (cnt - 1)) * RAD;
+            const x = 100 + r * Math.cos(th), y = 100 + r * Math.sin(th), ang = Math.atan2(Math.cos(th), -Math.sin(th));
+            [-1, 1].forEach(sd => { grains += lp(M2(P(grain, x - Math.sin(ang) * sd * 3.3, y + Math.cos(ang) * sd * 3.3, ang + Math.PI / 2 + sd * .55, 1))); });
+          }
+          const th = a1 * RAD, ang = Math.atan2(Math.cos(th), -Math.sin(th));
+          grains += lp(M2(P(grain, 100 + r * Math.cos(th) + Math.cos(ang) * 3, 100 + r * Math.sin(th) + Math.sin(ang) * 3, ang + Math.PI / 2, 1)));
+        });
+      });
+      [false, true].forEach(mx => { const M2 = q => mx ? MX(q) : q; blades += lp(M2(P(blade, 90, 170, -0.95, 1))) + lp(M2(P(blade, 94, 172, -0.55, .8))); });
+      [-40, 0, 40].forEach(d => { const r = d * Math.PI / 180; jute += lp(P(jl, 100, 82, r, .72)); const v = P([[0, -3], [0, -29]], 100, 82, r, .72); vein += 'M' + f(v[0][0]) + ' ' + f(v[0][1]) + 'L' + f(v[1][0]) + ' ' + f(v[1][1]); });
+      const waves = 'M70 140q5-4 10 0t10 0 10 0 10 0 10 0 10 0M78 148q5-4 10 0t10 0 10 0 10 0M86 156q5-4 10 0t10 0 10 0';
+      const tie = 'M84 166Q100 161 116 166L116 174Q100 169 84 174Z';
+      const ring = circ(100, 100, 96) + circ(100, 100, 85);
+      let beads = ''; for (let a = 0; a < 360; a += 6) beads += circ(100 + 90.5 * Math.cos(a * RAD), 100 + 90.5 * Math.sin(a * RAD), 1.7);
+      let stars = ''; [-27, -9, 9, 27].forEach(dx => { const cx = 100 + dx, cy = 34 + Math.abs(dx) * .28; let d = ''; for (let k = 0; k < 10; k++) { const rr = k % 2 ? 1.6 : 4, aa = (-90 + k * 36) * RAD; d += (k ? 'L' : 'M') + f(cx + rr * Math.cos(aa)) + ' ' + f(cy + rr * Math.sin(aa)); } stars += d + 'Z'; });
+      return { shOuter, shInner, stalks, grains, blades, jute, vein, waves, tie, ring, beads, stars };
+    })();
+    const dist = {};
+    if (M && M.dc) {
+      const pts = this.pd().pts || {};
+      Object.keys(pts).forEach(k => {
+        const [px, py] = pts[k]; let bi = 0, bd = 1e9;
+        M.dc.forEach((c, i) => { const d = (c[0] - px) ** 2 + (c[1] - py) ** 2; if (d < bd) { bd = d; bi = i; } });
+        const d = M.districts[bi], nums = d.match(/-?[\d.]+/g).map(Number);
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (let i = 0; i < nums.length - 1; i += 2) { x0 = Math.min(x0, nums[i]); x1 = Math.max(x1, nums[i]); y0 = Math.min(y0, nums[i + 1]); y1 = Math.max(y1, nums[i + 1]); }
+        const sc = Math.min(60 / (x1 - x0), 48 / (y1 - y0)), tx = 85 - (x0 + x1) / 2 * sc, ty = 78 - (y0 + y1) / 2 * sc;
+        dist[k] = { dist: d, dt: 'translate(' + f(tx) + ' ' + f(ty) + ') scale(' + sc.toFixed(4) + ')', dsw: (1.4 / sc).toFixed(2), px: f(tx + px * sc), py: f(ty + py * sc) };
+      });
+    }
+    const g = {
+      em, dist, rosL: ros(430, 190, 150), wavesL1: waves(2, 12, 4, 3, 26, .4, -10, 640).replace(/^/, ''), wavesL2: waves(300, 6, 4, 4, 32, .35, -10, 640),
+      dotsOn, dotsOff, wreath, stem, shapla, scallop, perf, photoWaves: pw,
+      rosData: ros(300, 220, 150), rosHolo: hypo(38, 38, 11, 4, 6, 4, 2.6),
+      wavesTop: waves(6, 12, 4, 3, 24, .4), wavesMrz: waves(500, 6, 4, 4, 30, .35),
+      rosEnd: ros(220, 300, 170), wavesEnd: waves(560, 10, 4, 3, 26, .4),
+      cont1: cont(300, 390, 14, 21), ros3: ros(220, 330, 190), waves3: waves(80, 14, 4, 4, 28, .3),
+      ros4: ros(330, 520, 120), waves4: waves(70, 20, 6, 5, 34, .25),
+      mapD: M ? M.d : '', rvD: rv,
+      fib: { data: fib(60), endorse: fib(60), s1: fib(60), s2: fib(60), s3: fib(60), s4: fib(60) }
+    };
+    if (M) { this._g = g; this._gv = this.pd().ver; }
+    return g;
+  }
+  stampsDef() {
+    const I = this.IC, D = this.pd().stamps || {};
+    const out = {};
+    ['endorse', 's1', 's2', 's3', 's4'].forEach(k => { out[k] = (D[k] || []).map(x => Object.assign({}, x, { ic: I[x.ic] || x.ic || '' })); });
+    return out;
+  }
+  perfPost() {
+    if (this._pp) return this._pp;
+    let d = ''; const c = (x, y) => { d += 'M' + (x - 3.4) + ' ' + y + 'a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0'; };
+    for (let x = 4; x <= 128; x += 9.4) { c(x, 0); c(x, 164); }
+    for (let y = 4; y <= 160; y += 9.4) { c(0, y); c(132, y); }
+    return (this._pp = d);
+  }
+  async lib() {
+    if (window.htmlToImage) return window.htmlToImage;
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    return window.htmlToImage;
+  }
+  async shot(k, pr) {
+    const h = await this.lib();
+    const el = this.rootRef.current.querySelector('[data-face="' + k + '"]');
+    return h.toCanvas(el, { pixelRatio: pr, width: 440, height: 624, style: { transform: 'none', transition: 'none', opacity: '1', visibility: 'visible', display: 'block', left: '0', top: '0', boxShadow: 'none' } });
+  }
+  save(cv, name) {
+    if (window.ReactNativeWebView) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'save', name: name.replace(/\.png$/, '.jpg'), data: cv.toDataURL('image/jpeg', .92) })); return; }
+    cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/png');
+  }
+  sheet(cs, cols, P, name) {
+    const w = 440 * P, h = 624 * P, pad = 70 * P, gap = 36 * P, rows = Math.ceil(cs.length / cols);
+    const cv = document.createElement('canvas'); cv.width = pad * 2 + cols * w + (cols - 1) * gap; cv.height = pad * 2 + rows * h + (rows - 1) * gap;
+    const x = cv.getContext('2d'); x.fillStyle = this.state.uv ? '#0B0618' : '#161A19'; x.fillRect(0, 0, cv.width, cv.height);
+    x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 40 * P; x.shadowOffsetY = 16 * P;
+    cs.forEach((c, i) => x.drawImage(c, pad + (i % cols) * (w + gap), pad + Math.floor(i / cols) * (h + gap), w, h));
+    this.save(cv, name);
+  }
+  async dl(kind) {
+    if (this.state.busy) return;
+    this.setState({ busy: kind });
+    try {
+      if (kind === 'all') {
+        this.setState({ all: true }); await new Promise(r => setTimeout(r, 900));
+        const cs = []; for (const k of this.K) cs.push(await this.shot(k, 2));
+        this.sheet(cs, 5, 2, 'terrava-passport-all-pages.png');
+      } else {
+        const ks = this.visible(this.state.n), cs = [];
+        for (const k of ks) cs.push(await this.shot(k, 3));
+        const P = 3, w = 440 * P, h = 624 * P, pad = 60 * P;
+        const cv = document.createElement('canvas'); cv.width = pad * 2 + w * cs.length; cv.height = pad * 2 + h;
+        const x = cv.getContext('2d'); x.fillStyle = this.state.uv ? '#0B0618' : '#161A19'; x.fillRect(0, 0, cv.width, cv.height);
+        x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 40 * P; x.shadowOffsetY = 16 * P;
+        cs.forEach((c, i) => x.drawImage(c, pad + i * w, pad, w, h));
+        let out = cv;
+        if (this.rotOn(this.state.n)) { out = document.createElement('canvas'); out.width = cv.height; out.height = cv.width; const o = out.getContext('2d'); o.translate(cv.height, 0); o.rotate(Math.PI / 2); o.drawImage(cv, 0, 0); }
+        this.save(out, 'terrava-passport-' + ks.join('-') + '.png');
+      }
+    } catch (e) { console.error('Passport export failed', e); }
+    this.setState({ busy: '' });
+  }
+  renderVals() {
+    const S = this.state, mode = this.mode(), sp = mode === 'spread', n = S.n, K = this.K;
+    const s = this.props.scale ?? (mode === 'single' ? .76 : 1);
+    const ease = 'cubic-bezier(.45,.05,.25,1)';
+    const mk = (leaf, back) => {
+      const fl = leaf < n, a = fl ? -180 : 0;
+      const t = back ? 'rotateY(' + a + 'deg) translateX(440px) rotateY(180deg)' : 'rotateY(' + a + 'deg)';
+      const z = leaf === S.anim ? 300 : fl ? 10 + leaf : 100 - leaf;
+      const op = (mode === 'single' && fl) ? 0 : 1;
+      const tr = mode === 'single' ? (S.dir > 0 ? 'transform .9s ' + ease + ', opacity .25s .62s' : 'transform .9s ' + ease + ', opacity .05s') : 'transform .9s ' + ease;
+      const v = (back ? fl : !fl) ? 'visible' : 'hidden';
+      return { t, z, op, tr: tr + ', visibility 0s linear .45s', v, d: (v === 'hidden' && leaf !== S.anim) ? 'none' : 'block' };
+    };
+    const fs = {};
+    K.forEach((k, i) => { fs[k] = mode === 'cover' ? { t: 'none', z: 1, op: k === 'cover' ? 1 : 0, tr: 'none', v: k === 'cover' ? 'visible' : 'hidden', d: k === 'cover' ? 'block' : 'none' } : sp ? mk(Math.floor(i / 2), i % 2 === 1) : mk(i, false); });
+    const blanks = mode === 'single' ? K.map((k, i) => Object.assign(mk(i, true), { bg: i === 0 ? '#0D4A3F' : i === 8 ? '#0D4A3F' : '#F1ECDF' })).slice(0, 9) : [];
+    const ox = sp ? (n === 0 ? -220 : n === 5 ? 220 : 0) : -440;
+    const all = S.all || mode === 'cover';
+    const seen = k => all || !!S.seen[k];
+    const pop = (on, d, r, from, ink) => ({ tf: 'rotate(' + r + 'deg) scale(' + (on ? 1 : from || 1.4) + ')', op: on ? (ink || 1) : 0, tr: 'transform .32s cubic-bezier(.3,1.6,.5,1) ' + d + 's, opacity .14s ' + d + 's' });
+    const D = this.stampsDef(), st = {};
+    Object.keys(D).forEach(pg => {
+      const G = this.geo();
+      st[pg] = D[pg].map((x, i) => Object.assign({}, x, (x.dk && G.dist[x.dk]) || {}, pop(seen(pg), .25 + i * .3 + (pg === 'endorse' ? .5 : 0), x.r, null, x.ink), {
+        mk: x.mk || 'none',
+        isCircle: x.type === 'circle', isRect: x.type === 'rect', isOval: x.type === 'oval', isHex: x.type === 'hex', isPill: x.type === 'pill', isArrival: x.type === 'arrival', isPostal: x.type === 'postal',
+        pa: 'tp' + pg + i + 'a', pb: 'tp' + pg + i + 'b', pm: 'tp' + pg + i + 'm', perf: x.type === 'postal' ? this.perfPost() : '', bl: (x.type === 'postal' || x.type === 'ticket') ? 'normal' : 'multiply'
+      }));
+    });
+    const P = this.props;
+    const sur = (P.surname || 'FAYSAL').toUpperCase(), given = (P.givenName || 'YOUSUF').toUpperCase();
+    const cd = str => { const w = [7, 3, 1]; let t = 0; [...str].forEach((c, i) => { const v = c === '<' ? 0 : /\d/.test(c) ? +c : c.charCodeAt(0) - 55; t += v * w[i % 3]; }); return String(t % 10); };
+    const PD = this.pd();
+    const no = PD.no || 'TV0000000', dob = PD.dob || '000000', exp = '991231', pn = ('TERRAVA' + String(PD.no || '').replace(/\D/g, '').slice(-5)).padEnd(14, '<');
+    const mrz1 = ('P<BGD' + sur.replace(/ /g, '<') + '<<' + given.replace(/ /g, '<')).padEnd(44, '<').slice(0, 44);
+    const body = no + cd(no) + 'BGD' + dob + cd(dob) + '<' + exp + cd(exp) + pn + cd(pn);
+    const mrz2 = body + cd(no + cd(no) + dob + cd(dob) + exp + cd(exp) + pn + cd(pn));
+    const labS = ['প্রচ্ছদ', 'অনুরোধ · তথ্য পাতা', 'অর্জন · যাত্রার সিল', 'যাত্রার সিল', 'আন্তর্জাতিক · জরুরি', 'পেছনের প্রচ্ছদ'];
+    const labO = ['প্রচ্ছদ', 'অনুরোধ', 'তথ্য পাতা', 'অর্জন', 'যাত্রার সিল', 'যাত্রার সিল', 'যাত্রার সিল', 'আন্তর্জাতিক', 'জরুরি তথ্য', 'পেছনের প্রচ্ছদ'];
+    const bn = v => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+    const total = sp ? 6 : 10;
+    const mo = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রি', 'মে', 'জুন', 'জুলা', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+    const uv = S.uv;
+    const rotOn = this.rotOn(n);
+    return {
+      rotT: rotOn ? 'rotate(90deg) scale(' + (sp ? 624 / 880 : 440 / 624).toFixed(4) + ')' : 'none',
+      dataClick: sp ? () => this.setState({ rot: !this.state.rot }) : () => { if (!this._swiped) this.go(1); },
+      rotTr: rotOn ? 'transform .8s cubic-bezier(.45,.05,.25,1) ' + (sp ? '0s' : '.6s') : 'transform .6s cubic-bezier(.45,.05,.25,1)',
+      rootRef: this.rootRef, tiltRef: this.tiltRef,
+      boxW: (sp ? 880 : 440) * s, boxH: 624 * s,
+      stageT: 'translateX(' + (ox * s) + 'px) scale(' + s + ')',
+      fs, blanks, full: mode !== 'cover', st,
+      g: this.geo(),
+      seal: pop(seen('data'), .45, -14, 1.6),
+      e1: pop(seen('endorse'), .2, -6, 1.3), e2: pop(seen('endorse'), .45, 9, 1.5),
+      noteOp: { s1: seen('s1') && PD.note1 ? 1 : 0, s3: seen('s3') && PD.note3 ? 1 : 0 },
+      emptyS1: !(PD.stamps && PD.stamps.s1 && PD.stamps.s1.length),
+      verified: P.verified ?? true,
+      photo: P.photo || PD.photo || '',
+      h: { sur, given, bn: P.nameBn || '', no, home: PD.home || 'BANGLADESH', since: PD.since || '', issue: PD.issue || '', sign: P.signature || '' },
+      tx: {
+        style: PD.style || '', dcount: PD.dcount || '', vdate: PD.vdate || '',
+        medal: Object.assign({ bn: '', en: '', ic: '' }, PD.medal, { ic: (PD.medal && this.IC[PD.medal.ic]) || this.IC.flag }),
+        divN: PD.divN || '', obsBn: PD.obsBn || '', obsEn: PD.obsEn || '', officer: PD.officer || 'T.V.',
+        streakBn: PD.streakBn || '', streakEn: PD.streakEn || '',
+        sub1: PD.sub1 || 'JOURNEY STAMPS', sub2: PD.sub2 || 'JOURNEY STAMPS', sub3: PD.sub3 || 'JOURNEY STAMPS',
+        note1: PD.note1 || '', note3: PD.note3 || ''
+      },
+      mrz1, mrz2,
+      micro: 'TERRAVA·ঘুরে আসুন নিশ্চিন্তে·BGD·'.repeat(14),
+      ticks: Array.from({ length: 64 }, (_, i) => ({ bg: i < (PD.districts || 0) ? '#0F6B5C' : 'transparent', bd: i < (PD.districts || 0) ? '#0F6B5C' : 'rgba(15,107,92,.35)' })),
+      months: mo.map((m, i) => { const on = !!(PD.months && PD.months[i]); return { m, bg: on ? 'radial-gradient(circle at 45% 40%,#BDB39B,#8F866F)' : 'transparent', sh: on ? 'inset 1px 2px 2px rgba(0,0,0,.5),0 0.5px 0 rgba(255,255,255,.7)' : 'none', bd: on ? '0 solid transparent' : '1px dashed #8A5A2B' }; }),
+      uvOp: uv ? 1 : 0, uvDim: uv ? .86 : 0,
+      controls: P.controls ?? true, ink: P.ink || '#F5F4EF',
+      label: sp ? labS[n] : labO[n] || '', pos: bn(n + 1) + ' / ' + bn(total) + (sp && n === 1 ? (S.rot ? ' · আবার ক্লিকে সোজা' : ' · তথ্য পাতায় ক্লিকে ঘোরান') : ''),
+      prevOp: n === 0 ? .35 : 1, nextOp: n === this.maxN() ? .35 : 1,
+      next: () => this.go(1), prev: () => this.go(-1),
+      // Phone: a tap on any page turns forward, a swipe turns either way.
+      fNext: () => { if (!this._swiped) this.go(1); }, fPrev: () => { if (!this._swiped) this.go(mode === 'single' ? 1 : -1); },
+      onTs: e => { const t = e.touches[0]; this._t0 = { x: t.clientX, y: t.clientY }; this._swiped = false; },
+      onTe: e => { const t = e.changedTouches[0], s0 = this._t0; if (!s0) return; const dx = t.clientX - s0.x, dy = t.clientY - s0.y; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { this._swiped = true; this.go(dx < 0 ? 1 : -1); setTimeout(() => { this._swiped = false; }, 400); } },
+      toggleUV: () => { const v = !this.state.uv; this.setState({ uv: v }); if (P.onUV) P.onUV(v); },
+      uvBg: uv ? '#8B5CFF' : 'rgba(255,255,255,.1)', uvFg: uv ? '#FFFFFF' : 'currentColor', uvSh: uv ? '#4E2FB0' : 'rgba(0,0,0,.25)',
+      dlView: () => this.dl('view'), dlAll: () => this.dl('all'),
+      dlLabel: S.busy === 'view' ? 'তৈরি হচ্ছে…' : 'এই পাতা ডাউনলোড', dlAllLabel: S.busy === 'all' ? 'তৈরি হচ্ছে…' : 'সব পাতা',
+      onMove: e => {
+        const r = this.rootRef.current; if (!r) return;
+        const b = r.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+        r.style.setProperty('--sx', (50 + x * 90).toFixed(1) + '%');
+        r.style.setProperty('--hx', String(Math.round(x * 220 + y * 140)));
+        r.querySelectorAll('[data-gold]').forEach(gr => gr.setAttribute('gradientTransform', 'translate(' + (x * .8).toFixed(3) + ' 0)'));
+        const t = this.tiltRef.current;
+        if (t && sp && (this.state.n === 0 || this.state.n === 5) && !P.noTilt) t.style.transform = 'perspective(1800px) rotateX(' + (-y * 10).toFixed(2) + 'deg) rotateY(' + (x * 14).toFixed(2) + 'deg)';
+      },
+      onLeave: () => { this.untilt(); const r = this.rootRef.current; if (r) r.style.setProperty('--sx', '40%'); }
+    };
+  }
+}
+</script>
+</body>
+</html>
